@@ -91,7 +91,9 @@ def _rec(st, m):
         if not who:   # no buttons in this copy of the message: the caption says whose clip it is
             first = base.split("\n", 1)[0]
             who = first.split()[-1] if first.startswith("📎") and first.split() else "own"
-        rec = {"base": base, "who": who, "notes": [], "done": {}}
+        tg_ok = any(b.get("callback_data") == "tg"
+                    for row in (m.get("reply_markup") or {}).get("inline_keyboard", []) for b in row)
+        rec = {"base": base, "who": who, "notes": [], "done": {}, "tg_ok": tg_ok}
         st["msgs"][mid] = rec
     elif not rec["base"] and m.get("caption"):
         rec["base"] = m["caption"]
@@ -106,7 +108,7 @@ def _buttons(rec, item):
         row.append(("🚫 Убрать из очереди", "unq"))
     elif not item and "post" not in done:
         row.append(("✅ Выложить", f"post:{rec['who']}"))
-    if rec["who"] == "own" and "tg" not in done:
+    if rec["who"] == "own" and rec.get("tg_ok") and "tg" not in done:
         row.append(("📣 В телегу", "tg"))
     if not done and not item:
         row.append(("❌ Мимо", "skip"))
@@ -202,7 +204,7 @@ def _unqueue(tg, st, mid, rec):
 
 
 def _to_channel(cfg, tg, st, m, mid, rec):
-    if rec["done"].get("tg") or rec["who"] != "own":
+    if rec["done"].get("tg") or rec["who"] != "own" or not rec.get("tg_ok"):
         return
     ch = st.get("channel") or cfg.get("telegram_channel")
     if not ch:
@@ -266,9 +268,9 @@ def _caption_reply(tg, st, msg):
     if it and it["state"] == "queued":
         it["text"] = text[:300]
     if (it and it["state"] != "queued") or rec["done"].get("post"):
-        tip = "клип уже выложен — эта подпись пойдёт только в 📣" if rec["who"] == "own" else "клип уже выложен"
+        tip = "клип уже выложен — эта подпись пойдёт только в 📣" if rec.get("tg_ok") else "клип уже выложен"
     else:
-        tip = "запомнил подпись 👌" + ("" if it else " теперь жми ✅" + (" или 📣" if rec["who"] == "own" else ""))
+        tip = "запомнил подпись 👌" + ("" if it else " теперь жми ✅" + (" или 📣" if rec.get("tg_ok") else ""))
         _note(rec, "✍️ твоя", f"✍️ твоя подпись: {text[:300]}")
         _show(tg, st, mid)
     tg.reply(msg["message_id"], tip, silent=True)
@@ -404,7 +406,8 @@ def _autopick(cfg, tg, st):
             continue
         top = min(clips, key=lambda c: c["rank"])
         m = {"message_id": top["mid"], "caption": top.get("caption") or "", "video": {"file_id": top["file_id"]},
-             "reply_markup": {"inline_keyboard": [[{"callback_data": "post:own"}]]}}
+             "reply_markup": {"inline_keyboard": [[{"callback_data": "post:own"}]
+                                                  + ([{"callback_data": "tg"}] if cfg.get("tg_button") else [])]}}
         mid, rec = _rec(st, m)
         log(f"автовыбор: клип {mid} из «{b['key']}»")
         _queue(cfg, tg, st, m, mid, rec, auto=True)

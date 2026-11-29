@@ -39,6 +39,7 @@ DEFAULTS = {
     "autopick_hours": 12,     # nothing chosen from a stream within this time — queue its #1 clip; 0 = off
     "disclosure": "",         # campaigns: "#ad" goes into the caption and onto the clip
     "campaign_days": 10,      # a streamer sent to the bot is clipped this long
+    "tg_button": False,       # 📣 under own clips: send one to her Telegram channel
     "telegram_channel": "",   # found by itself once the bot is the channel's admin
     "hashtags": "#gta6 #гта6",
     "mention": "",            # e.g. the @ a campaign requires

@@ -287,7 +287,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             hint = (f"\n✅ — в тт, ютуб и инсту {when}, ссылки пришлю — сдай их за 30 минут · ❌ — мимо"
                     "\nжми ✅, только когда ты рядом ближайшие полчаса")
         else:
-            hint = f"\n✅ — в тт, ютуб и инсту {when} · 📣 — в твой канал · ❌ — мимо"
+            hint = f"\n✅ — в тт, ютуб и инсту {when}" + (" · 📣 — в твой канал" if cfg.get("tg_button") else "") + " · ❌ — мимо"
             if cfg.get("autopick_hours"):
                 hint += f"\nне выберешь за {cfg.autopick_hours} ч — сам поставлю в очередь клип №1"
         hint += "\nсвоя подпись: ответь на клип текстом, потом жми кнопку"
@@ -343,7 +343,8 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                 if cfg.get("is_other"):
                     buttons = [[("✅ Выложить", f"post:{cfg.get('channel_key')}"), ("❌ Мимо", "skip")]]
                 else:
-                    buttons = [[("✅ Выложить", "post:own"), ("📣 В телегу", "tg"), ("❌ Мимо", "skip")]]
+                    buttons = [[("✅ Выложить", "post:own")] + ([("📣 В телегу", "tg")] if cfg.get("tg_button") else [])
+                               + [("❌ Мимо", "skip")]]
             sent = {}
 
             def _send():
