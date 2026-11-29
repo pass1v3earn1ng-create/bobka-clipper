@@ -28,10 +28,11 @@ jobs:
 
       - name: Где лежит проект
         run: |
-          if [ -f clipper/__main__.py ]; then P=.; else
+          if [ -f clipper/__main__.py ]; then P=""; else
             P=$(dirname "$(dirname "$(find . -path ./.git -prune -o -type f -path '*/clipper/__main__.py' -print | head -n1)")")
+            P="/${P#./}"
           fi
-          echo "PROJ=$GITHUB_WORKSPACE/${P#./}" >> "$GITHUB_ENV"
+          echo "PROJ=$GITHUB_WORKSPACE$P" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:
@@ -90,10 +91,11 @@ jobs:
 
       - name: Где лежит проект
         run: |
-          if [ -f clipper/__main__.py ]; then P=.; else
+          if [ -f clipper/__main__.py ]; then P=""; else
             P=$(dirname "$(dirname "$(find . -path ./.git -prune -o -type f -path '*/clipper/__main__.py' -print | head -n1)")")
+            P="/${P#./}"
           fi
-          echo "PROJ=$GITHUB_WORKSPACE/${P#./}" >> "$GITHUB_ENV"
+          echo "PROJ=$GITHUB_WORKSPACE$P" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:
