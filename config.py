@@ -32,11 +32,13 @@ DEFAULTS = {
     "send_clean_copy": False,
     "video_max_height": 1080,
     "force_marks": True,      # "клип" in chat always makes it into the batch
-    "autopost": False,        # buttons ✅/❌ under clips; ✅ posts via Upload-Post
-    "post_profile": "bobka",  # profile name in Upload-Post with your own accounts
-    "post_platforms": ["tiktok", "youtube", "instagram"],
+    "autopost": False,        # buttons ✅ 📣 ❌ under clips; ✅ posts via Buffer
+    "post_account": "own",    # which Buffer account: own (secret BUFFER_KEY) or clips (BUFFER_KEY_CLIPS)
     "post_times": ["17:00"],  # own clips: one per slot, in timezone below; [] = post at once
     "timezone": "Europe/Dublin",
+    "autopick_hours": 12,     # nothing chosen from a stream within this time — queue its #1 clip; 0 = off
+    "disclosure": "",         # campaigns: "#ad" goes into the caption and onto the clip
+    "campaign_days": 10,      # a streamer sent to the bot is clipped this long
     "telegram_channel": "",   # found by itself once the bot is the channel's admin
     "hashtags": "#gta6 #гта6",
     "mention": "",            # e.g. the @ a campaign requires
@@ -48,10 +50,11 @@ OTHER_DEFAULTS = {
     "language": None,         # detect by itself
     "english_line": False,
     "force_marks": False,     # big chats spam "clip it" — count it, don't obey it
-    "post_profile": "clips",
-    "post_platforms": ["tiktok", "youtube", "instagram"],
+    "post_account": "clips",
     "post_times": [],         # campaigns: post at once, the link is due within 30 minutes
+    "autopick_hours": 0,      # someone else's clip goes out only when she is there to submit it
     "hashtags": "#gta6",
+    "disclosure": "#ad",      # Content Rewards: a paid clip has to say so
 }
 NULLABLE = ("cam_box", "language")
 
@@ -73,9 +76,6 @@ def _normalize(cfg):
     cfg["strictness"] = min(3.0, max(0.3, float(cfg["strictness"])))
     if isinstance(cfg.get("language"), str) and not cfg["language"].strip():
         cfg["language"] = None
-    if isinstance(cfg.get("post_platforms"), str):
-        cfg["post_platforms"] = [p.strip() for p in cfg["post_platforms"].split(",") if p.strip()]
-    cfg["post_platforms"] = [str(p).strip().lower() for p in cfg.get("post_platforms") or []]
     cfg["post_times"] = _times(cfg.get("post_times"))
     return cfg
 
@@ -125,6 +125,13 @@ def load(path=None):
             log(f"config.yaml не прочитался ({e}), беру настройки по умолчанию")
     cfg["channel"] = str(cfg["channel"]).strip().lower()
     cfg["others"] = _others(cfg.get("others"))
+    listed = {o["channel"] for o in cfg["others"]}
+    try:   # streamers she sent to the bot (state/campaigns.json)
+        from . import campaigns
+        cfg["others"] += [o for o in _others(campaigns.active()) if o["channel"] not in listed
+                          and o["channel"] != cfg["channel"]]
+    except Exception as e:
+        log(f"список кампаний не прочитался ({e})")
     _normalize(cfg)
     cfg["channel_key"] = cfg["channel"]
     cfg["label"] = ""
@@ -132,7 +139,8 @@ def load(path=None):
     cfg["telegram_token"] = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     cfg["telegram_chat"] = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     cfg["anthropic_key"] = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    cfg["upload_post_key"] = os.environ.get("UPLOAD_POST_API_KEY", "").strip()
+    cfg["buffer_keys"] = {"own": os.environ.get("BUFFER_KEY", "").strip(),
+                          "clips": os.environ.get("BUFFER_KEY_CLIPS", "").strip()}
     cfg["models_dir"] = os.environ.get("WHISPER_MODELS_DIR", os.path.join(ROOT, ".models"))
     return Cfg(cfg)
 
@@ -151,11 +159,12 @@ def for_channel(cfg, channel):
         if o["channel"] == ch:
             c = Cfg(copy.deepcopy(dict(cfg)))
             c.update(OTHER_DEFAULTS)
-            c["handle_text"] = f"twitch.tv/{ch}"
             c["cam_box"] = None
             for k, v in o.items():
                 if k in DEFAULTS and k not in ("others", "channel") and (v is not None or k in NULLABLE):
                     c[k] = v
+            if "handle_text" not in o:
+                c["handle_text"] = " · ".join(x for x in (c.get("disclosure"), f"twitch.tv/{ch}") if x)
             _normalize(c)
             c["channel_key"] = ch
             c["label"] = f"📎 чужой канал {ch}\n"

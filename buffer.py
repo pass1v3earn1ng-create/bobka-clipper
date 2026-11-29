@@ -1,0 +1,98 @@
+"""Publishing through Buffer (buffer.com). The free plan gives 3 channels per account and an API key.
+Buffer is an approved partner of TikTok, YouTube and Instagram, so its posts go out public —
+a home-made app is stuck with private-only uploads on TikTok and YouTube until an audit,
+and TikTok does not audit apps for personal use.
+Docs: https://developers.buffer.com (GraphQL)."""
+import time
+
+API = "https://api.buffer.com"
+
+Q_ORGS = "query { account { organizations { id } } }"
+Q_CHANNELS = """query Channels($org: OrganizationId!) {
+  channels(input: {organizationId: $org}) { id service name displayName }
+}"""
+M_CREATE = """mutation CreatePost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    ... on PostActionSuccess { post { id status externalLink } }
+    ... on MutationError { message }
+  }
+}"""
+Q_POST = """query Post($id: PostId!) {
+  post(input: {id: $id}) { id status externalLink sentAt error { message } }
+}"""
+
+
+class BufferError(RuntimeError):
+    pass
+
+
+def _call(key, query, variables=None, tries=3):
+    import requests
+    last = None
+    for attempt in range(tries):
+        try:
+            r = requests.post(API, json={"query": query, "variables": variables or {}},
+                              headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                              timeout=120)
+        except Exception as e:   # network hiccup
+            last = str(e)
+            time.sleep(5 * (attempt + 1))
+            continue
+        if r.status_code == 401:
+            raise BufferError("Buffer не принял ключ — проверь секрет с ключом Buffer")
+        if r.status_code == 429 or r.status_code >= 500:
+            last = f"HTTP {r.status_code}"
+            time.sleep(15 * (attempt + 1))
+            continue
+        try:
+            js = r.json()
+        except ValueError:
+            raise BufferError(f"Buffer ответил не JSON (HTTP {r.status_code})")
+        if js.get("errors"):
+            raise BufferError("; ".join(str(e.get("message")) for e in js["errors"])[:300])
+        return js.get("data") or {}
+    raise BufferError(f"Buffer не отвечает ({last})")
+
+
+def channels(key):
+    """[{id, service, name}] of every channel connected in this Buffer account."""
+    out = []
+    for org in (_call(key, Q_ORGS).get("account") or {}).get("organizations") or []:
+        for ch in _call(key, Q_CHANNELS, {"org": org["id"]}).get("channels") or []:
+            out.append({"id": ch["id"], "service": str(ch.get("service") or "").lower(),
+                        "name": ch.get("displayName") or ch.get("name") or ""})
+    return out
+
+
+def _metadata(service, title):
+    if service == "youtube":
+        return {"youtube": {"title": title[:100], "categoryId": "20",   # 20 = Gaming
+                            "madeForKids": False, "notifySubscribers": True,
+                            "privacy": "public", "type": "short"}}
+    if service == "instagram":
+        return {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+    if service == "tiktok":
+        return {"tiktok": {"title": title[:150]}}
+    return None
+
+
+def create(key, channel, text, video_url, title=None):
+    """Publish a video right now to one channel. Returns the Buffer post id."""
+    inp = {"channelId": channel["id"], "text": text, "schedulingType": "automatic", "mode": "shareNow",
+           "needsApproval": False,
+           "assets": [{"video": {"url": video_url, "metadata": {"thumbnailOffset": 1000}}}]}
+    meta = _metadata(channel["service"], (title or text or "gta 6").strip())
+    if meta:
+        inp["metadata"] = meta
+    res = _call(key, M_CREATE, {"input": inp}, tries=1).get("createPost") or {}
+    post = res.get("post")
+    if not post:
+        raise BufferError(res.get("message") or "Buffer не создал пост")
+    return post["id"]
+
+
+def status(key, post_id):
+    """-> {"status", "link", "error"}; link appears once the network has published the post."""
+    p = _call(key, Q_POST, {"id": post_id}, tries=2).get("post") or {}
+    err = (p.get("error") or {}).get("message")
+    return {"status": str(p.get("status") or ""), "link": p.get("externalLink"), "error": err}

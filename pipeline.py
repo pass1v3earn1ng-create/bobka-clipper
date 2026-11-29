@@ -282,18 +282,25 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     subs_asr = ASR(cfg.whisper_subs, cfg) if cfg.subtitles else None
     hint = ""
     if cfg.get("autopost"):
-        names = {"tiktok": "тт", "youtube": "ютуб", "instagram": "инсту", "facebook": "фб"}
-        where = ", ".join(names.get(p, p) for p in cfg.post_platforms)
         when = f"по очереди в {', '.join(cfg.post_times)}" if cfg.get("post_times") else "сразу"
-        hint = (f"\n✅ — в {where} {when}" + (", ссылки пришлю — сдай их за 30 минут" if cfg.get("is_other")
-                                               else " · 📣 — в твой канал") + " · ❌ — мимо"
-                "\nсвоя подпись: ответь на клип текстом, потом жми кнопку")
+        if cfg.get("is_other"):
+            hint = (f"\n✅ — в тт, ютуб и инсту {when}, ссылки пришлю — сдай их за 30 минут · ❌ — мимо"
+                    "\nжми ✅, только когда ты рядом ближайшие полчаса")
+        else:
+            hint = f"\n✅ — в тт, ютуб и инсту {when} · 📣 — в твой канал · ❌ — мимо"
+            if cfg.get("autopick_hours"):
+                hint += f"\nне выберешь за {cfg.autopick_hours} ч — сам поставлю в очередь клип №1"
+        hint += "\nсвоя подпись: ответь на клип текстом, потом жми кнопку"
     _safe("заголовок", lambda: tg.text(
         cfg.get("label", "") + f"🎬 {src.title}\n{human_len(src.duration)} · лучших моментов: {len(chosen)}. "
         f"присылаю по одному, сверху лучшие" + hint))
 
     budget = float(os.environ.get("CLIPPER_BUDGET_MIN", "250")) * 60
     results = []
+    batch = {"key": f"{cfg.get('channel_key')}:{src.title}"[:120], "at": time.time(),
+             "own": not cfg.get("is_other"), "clips": []}
+    if cfg.get("autopost"):
+        st["batches"] = (st.get("batches") or [])[-29:] + [batch]   # the poster reads these
     for rank_i, c in enumerate(chosen, 1):
         if time.time() - START > budget:
             left = len(chosen) - rank_i + 1
@@ -337,7 +344,15 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                     buttons = [[("✅ Выложить", f"post:{cfg.get('channel_key')}"), ("❌ Мимо", "skip")]]
                 else:
                     buttons = [[("✅ Выложить", "post:own"), ("📣 В телегу", "tg"), ("❌ Мимо", "skip")]]
-            _safe(f"клип {rank_i}", lambda: tg.video(r["path"], msg, 1080, 1920, r["dur"], buttons))
+            sent = {}
+
+            def _send():
+                sent["m"] = tg.video(r["path"], msg, 1080, 1920, r["dur"], buttons)
+            _safe(f"клип {rank_i}", _send)
+            m = sent.get("m") or {}
+            if cfg.get("autopost") and m.get("message_id"):
+                batch["clips"].append({"mid": m["message_id"], "rank": rank_i, "caption": msg,
+                                       "file_id": (m.get("video") or m.get("document") or {}).get("file_id")})
             if clean:
                 _safe(f"чистый клип {rank_i}", lambda: tg.document(clean, f"#{rank_i} без субтитров"))
         except Exception as e:

@@ -146,7 +146,13 @@ def cmd_file(cfg, args):
 
 def cmd_post(cfg, args):
     from . import poster
-    poster.run(cfg)
+    if args.stage in ("prepare", "all"):
+        deploy = poster.prepare(cfg, args.site)
+        if args.github_output:
+            with open(args.github_output, "a") as f:
+                f.write(f"deploy={'1' if deploy else '0'}\n")
+    if args.stage in ("publish", "all"):
+        poster.publish(cfg, args.pages_url or os.environ.get("PAGES_URL", ""))
 
 
 def cmd_test_telegram(cfg, args):
@@ -174,7 +180,11 @@ def main():
     p.add_argument("--out", default="clips")
     p.add_argument("--no-telegram", action="store_true")
     p.add_argument("--keep", action="store_true")
-    sub.add_parser("post")
+    p = sub.add_parser("post")
+    p.add_argument("--stage", choices=["prepare", "publish", "all"], default="all")
+    p.add_argument("--site", default="site")
+    p.add_argument("--pages-url", default="")
+    p.add_argument("--github-output", default="")
     sub.add_parser("test-telegram")
     args = ap.parse_args()
     cfg = config.load()
