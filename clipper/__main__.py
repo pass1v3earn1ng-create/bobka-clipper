@@ -193,6 +193,11 @@ def cmd_probe(cfg, args):
     vid = twitch.parse_vod_id(t)
     if not vid:
         ch = ("kick:" + kick.channels_in(t)[0]) if "kick.com" in t.lower() else t.rstrip("/").split("/")[-1].lower()
+        if ch.startswith("kick:"):   # show what Kick's API gives, to see which fields can be relied on
+            import json as _json
+            js = kick._get_json(f"https://kick.com/api/v2/channels/{ch[5:]}/videos")
+            first = (js if isinstance(js, list) else (js.get("data") or []))[:1]
+            log("kick item: " + _json.dumps(first, ensure_ascii=False)[:1500])
         vods = twitch.list_vods(ch, 5)
         log(f"{ch}: эфиров {len(vods)}: " + ", ".join(
             f"{v['id']} ({int(v['duration'] // 60)} мин{', идёт' if v['recording'] else ''})" for v in vods))
