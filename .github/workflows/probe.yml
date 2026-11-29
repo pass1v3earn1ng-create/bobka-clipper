@@ -11,7 +11,7 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -33,5 +33,5 @@ jobs:
           TARGET: ${{ inputs.target }}
         run: |
           sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q yt-dlp curl_cffi pyyaml requests
+          pip install -q yt-dlp curl_cffi pyyaml requests numpy
           python -m clipper probe "$TARGET"

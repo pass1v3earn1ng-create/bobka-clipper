@@ -218,6 +218,35 @@ def cmd_probe(cfg, args):
     log(f"кусок 10 с скачался: {os.path.getsize(p) // 1024} КБ")
     auds = [x for x in info.get("formats") or [] if x.get("vcodec") in (None, "none")]
     log(f"отдельных аудиодорожек: {len(auds)}; источник работает")
+    if str(vid).startswith("kick:") or os.environ.get("PROBE_ALIGN"):
+        _probe_align(vid, info, work)
+
+
+def _probe_align(vid, info, work):
+    """Subtitle sync check: does a piece cut from the video sit where the full-stream audio says?"""
+    import numpy as np
+    from . import audio, twitch
+    from .util import run, stream_starts
+    raw = audio.load_raw(twitch.download_audio(vid, work))
+    dur = float(info.get("duration") or 0)
+    log(f"звук целиком: {audio.duration(raw):.1f} с, по данным эфира {dur:.1f} с")
+    fmts = [f for f in info.get("formats") or [] if f.get("height")]
+    high = twitch.pick_video_format(info, 1080)
+    low = min(fmts, key=lambda f: (f["height"], f.get("tbr") or 0))
+    for start in (245.0, 600.0, 1037.0, max(60.0, dur * 0.8)):
+        for name, f in (("1080p", high), (f"{low.get('height')}p", low)):
+            p = os.path.join(work, f"al_{int(start)}.ts")
+            try:
+                twitch.download_piece(f["url"], start, 20, p)
+                f_st, _v, a_st = stream_starts(p)
+                pcm = run(["ffmpeg", "-v", "error", "-i", p, "-t", "12", "-vn", "-ac", "1", "-ar", "16000",
+                           "-f", "s16le", "-"], binary=True, timeout=120).stdout
+                seg = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
+                got, conf = audio.align(seg, raw, start, search=240.0)
+                log(f"  {name} с {start:.0f} с: нашёлся на {got:.2f} (сдвиг {got - start:+.2f} с), "
+                    f"conf {conf:.2f}, начало файла {f_st}, звука {a_st}, звук {len(seg) / 16000:.1f} с")
+            except Exception as e:
+                log(f"  {name} с {start:.0f} с: {e}")
 
 
 def cmd_test_telegram(cfg, args):
