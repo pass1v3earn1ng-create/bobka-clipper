@@ -1,0 +1,26 @@
+{
+ "auto": {},
+ "buffer": {
+  "own": {
+   "at": 1795926616.6109405,
+   "key": "659822161a4a",
+   "list": [
+    {
+     "id": "6b0ba5b38541f09ecbde8454",
+     "name": "BOBKA",
+     "service": "youtube"
+    },
+    {
+     "id": "6b0ba5798541f09ecbde81b9",
+     "name": "1rlandectv",
+     "service": "tiktok"
+    }
+   ]
+  }
+ },
+ "captions": {},
+ "items": {},
+ "msgs": {},
+ "offset": 0,
+ "slots": {}
+}
