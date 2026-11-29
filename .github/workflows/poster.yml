@@ -1,0 +1,56 @@
+name: Выкладка по кнопке
+
+on:
+  schedule:
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: poster
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Где лежит проект
+        run: |
+          if [ -f clipper/__main__.py ]; then P=.; else
+            P=$(dirname "$(dirname "$(find . -path ./.git -prune -o -type f -path '*/clipper/__main__.py' -print | head -n1)")")
+          fi
+          echo "PROJ=$GITHUB_WORKSPACE/${P#./}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Смотрю кнопки и выкладываю
+        working-directory: ${{ env.PROJ }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+        run: |
+          pip install -q requests pyyaml
+          python -m clipper post
+
+      - name: Запоминаю, что уже выложено
+        if: always()
+        run: |
+          git config user.name "clipper-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f "$PROJ/state/poster.json" ] || exit 0
+          git add "$PROJ/state/poster.json"
+          if ! git diff --cached --quiet; then
+            git commit -q -m "выкладка: кнопки"
+            for i in 1 2 3; do
+              git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break
+              sleep 5
+            done
+          fi
