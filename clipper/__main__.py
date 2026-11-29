@@ -2,6 +2,7 @@
 import argparse
 import copy
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -100,7 +101,8 @@ def cmd_run(cfg, args):
         if time.time() - started > 150 * 60:   # leave the rest for the next hourly run
             log(f"уже 2,5 часа в работе — {vid} и дальше нарежу в следующий запуск")
             break
-        work = tempfile.mkdtemp(prefix=f"vod{vid}_")
+        safe = re.sub(r"[^\w.-]+", "_", vid)   # Kick ids look like kick:nick/uuid — not a file name
+        work = tempfile.mkdtemp(prefix=f"vod{safe}_")
         try:
             log(f"=== эфир {vid} ===")
             redo = vid in st.get("redo", [])
@@ -134,7 +136,7 @@ def cmd_run(cfg, args):
             chat_path = twitch.download_chat(vid, os.path.join(work, "chat.json"))
             comments = chat.load(chat_path) if chat_path else []
             res = pipeline.process(src, raw, comments, ccfg, tg, st,
-                                   os.path.join(args.out, vid), work)
+                                   os.path.join(args.out, safe), work)
             state.mark(st, vid, "done", clips=len(res), title=src.title[:80], channel=channel)
             drop_redo(vid)
         except Exception as e:
