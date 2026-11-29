@@ -12,6 +12,23 @@ INTERJ = re.compile(
     r"нет-?нет|да ладно|ты видел|смотри|whoa|wow|omg|oh my god|no{2,})\b", re.I)
 
 
+# campaigns must not make the streamer look bad: moments with slurs are never offered
+SLUR = re.compile(r"\b(fag\w*|retard\w*|tranny|trannies|nigg\w*|homo|(?:is|so|that'?s|real|kinda) gay|gay ass|"
+                  r"пидор\w*|пидар\w*|педик\w*|хохол|хохл(?:ы|ов|ам|ами|ах)|черномаз\w*)\b", re.I)
+ATTACH = re.compile(r"^(?:['’][a-z]+|n['’]t|[,.!?…:;%)])", re.I)   # tokens that stick to the word before
+
+
+def glue(tokens):
+    """Join whisper word tokens: "this" + "'s" -> "this's", not "this 's"."""
+    out = ""
+    for t in tokens:
+        t = t.strip()
+        if not t:
+            continue
+        out += t if (not out or ATTACH.match(t)) else " " + t
+    return out
+
+
 FILLER = re.compile(r"^(?:u+m+|u+h+m*|e+r+m+|h+m+)[.,!?…]*$", re.I)   # um, uh, erm, hmm — cut out, not shown
 
 
@@ -24,7 +41,7 @@ def window_text(segs, start, end):
     return " ".join(s["text"] for s in segs if s["end"] > start and s["start"] < end).strip()
 
 
-def text_score(segs, peak):
+def text_score(segs, peak, swear_w=0.7):
     near = [w for w in all_words(segs) if peak - 12 <= w["start"] <= peak + 6]
     txt = " ".join(w["word"].strip() for w in near).lower()
     f = {
@@ -34,7 +51,7 @@ def text_score(segs, peak):
         "marks": txt.count("!") + txt.count("?"),
         "words": len(near),
     }
-    score = (1.2 * min(f["laugh"], 3) + 0.7 * min(f["swear"], 3) + 0.5 * min(f["inter"], 4)
+    score = (1.2 * min(f["laugh"], 3) + swear_w * min(f["swear"], 3) + 0.5 * min(f["inter"], 4)
              + 0.2 * min(f["marks"], 4) + 0.05 * min(f["words"], 30))
     if f["words"] < 3 and f["laugh"] == 0:
         score -= 1.0
@@ -89,13 +106,13 @@ def subtitle_chunks(words, clip_start, clip_end, max_chars=18, max_words=4):
     def flush():
         if cur:
             out.append({"start": cur[0]["start"], "end": cur[-1]["end"],
-                        "text": " ".join(x["word"].strip() for x in cur),
+                        "text": glue(x["word"] for x in cur),
                         "words": [{"start": max(x["start"], clip_start) - clip_start,
                                    "end": min(x["end"], clip_end) - clip_start,
                                    "text": norm_line(x["word"])} for x in cur if norm_line(x["word"])]})
 
     for w in ws:
-        joined = " ".join(x["word"].strip() for x in cur + [w])
+        joined = glue(x["word"] for x in cur + [w])
         if cur and (len(joined) > max_chars or len(cur) >= max_words
                     or w["start"] - cur[-1]["end"] > 0.45
                     or cur[-1]["word"].strip()[-1:] in ".?!,…"):

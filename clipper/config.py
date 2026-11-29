@@ -54,6 +54,8 @@ DEFAULTS = {
     "cut_gap": 0.9,           # pauses longer than this are cut out
     "hook_full": False,       # the title stays on screen for the whole clip, not only the first seconds
     "yt_category": "20",      # YouTube category: 20 gaming, 22 people & blogs, 24 entertainment
+    "swear_boost": True,      # swearing makes a moment hotter (off for campaigns that want it clean)
+    "avoid_slurs": False,     # never offer moments with slurs (campaigns: don't make the streamer look bad)
     "others": [],
 }
 
@@ -67,6 +69,7 @@ OTHER_DEFAULTS = {
     "autopick_hours": 0,      # someone else's clip goes out only when she is there to submit it
     "hashtags": "#gta6",
     "disclosure": "#ad",      # Content Rewards: a paid clip has to say so
+    "avoid_slurs": True,
 }
 NULLABLE = ("cam_box", "language")
 

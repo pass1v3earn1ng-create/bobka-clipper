@@ -4,6 +4,7 @@ subtitles in the channel style, loudness evened out for phones."""
 import os
 import shutil
 
+from .text import ATTACH
 from .util import FONTS, run
 
 OUT_W, OUT_H = 1080, 1920
@@ -131,8 +132,10 @@ def _karaoke(c):
         e = ws[i + 1]["start"] if i + 1 < len(ws) else c["end"]
         if e - s < 0.04:
             continue
-        txt = " ".join((f"{{{HILITE}}}{_esc(x['text'])}{{{PLAIN}}}" if j == i else _esc(x["text"]))
-                       for j, x in enumerate(ws))
+        txt = ""
+        for j, x in enumerate(ws):
+            piece = f"{{{HILITE}}}{_esc(x['text'])}{{{PLAIN}}}" if j == i else _esc(x["text"])
+            txt += piece if (not txt or ATTACH.match(x["text"] or "")) else " " + piece
         out.append((s, e, txt, i == 0))
     return out or [(c["start"], c["end"], _esc(c["text"]), True)]
 

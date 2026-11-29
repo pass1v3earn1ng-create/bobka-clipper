@@ -6,7 +6,7 @@ Times are seconds from the clip start; `segments` are the parts of the source th
 import numpy as np
 
 from . import audio, captions
-from .text import FILLER
+from .text import FILLER, glue
 
 GAP = 0.9            # pauses longer than this are cut
 KEEP = 0.15          # what stays on each side of a cut
@@ -96,7 +96,7 @@ def apply_times(chunks, segments):
 
 def _hook(words, chunks, peak, dur):
     near = [w["text"] for w in words if peak - 1.8 <= w["start"] <= peak + 2.5]
-    text = captions.clean(" ".join(near))
+    text = captions.clean(glue(near))
     if len(text.split()) < 2 or len(text) < 8:
         text = captions.quote(chunks, dur, 34)
     text = captions._fit(text, 34)

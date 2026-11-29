@@ -137,3 +137,5 @@ others:
     cut_gap: 0.5
     hook_full: true
     yt_category: "22"
+    swear_boost: false        # мат не делает момент лучше: «не выставлять его плохо»
+    clips_max: 6

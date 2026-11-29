@@ -203,7 +203,9 @@ def pick_moments(raw, comments, cfg):
         w0, w1 = max(0.0, c["t"] - pre), min(dur, c["t"] + POST_WIN)
         c.update(id=i, win=(w0, w1))
         c["segs"] = fast.transcribe(audio.slice_f32(raw, w0, w1), w0, beam=1)
-        c["tscore"], c["tfeat"] = text.text_score(c["segs"], c["t"])
+        c["tscore"], c["tfeat"] = text.text_score(c["segs"], c["t"], 0.7 if cfg.get("swear_boost", True) else 0.0)
+        if cfg.get("avoid_slurs") and text.SLUR.search(text.window_text(c["segs"], w0, w1)):
+            c["tfeat"]["slur"] = 1
         if topics:   # what the campaign pays for: credit, funding, money...
             hits = len(topics.findall(text.window_text(c["segs"], w0, w1)))
             c["tfeat"]["topic"] = hits
@@ -243,6 +245,7 @@ def pick_moments(raw, comments, cfg):
         f = c["tfeat"]
         return c["marked"] or f["words"] >= 3 or f["laugh"] >= 1 or c["loud_db"] >= 12
 
+    cands = [c for c in cands if not c["tfeat"].get("slur")]   # campaigns: nothing that makes him look bad
     cap = int(cfg.clips_max)
     force = bool(cfg.get("force_marks", True))
     marked = [c for c in cands if c["marked"]] if force else []
