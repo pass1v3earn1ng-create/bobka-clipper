@@ -24,7 +24,7 @@ import re
 import secrets
 import time
 
-from . import buffer, campaigns, captions, config, state, telegram
+from . import buffer, campaigns, captions, config, kick, state, telegram
 from .util import ROOT, log
 
 STATE = os.path.join(ROOT, "state", "poster.json")
@@ -285,7 +285,9 @@ def _nicks_from_page(url):
         log(f"страница кампании не открылась: {e}")
         return []
     found = re.findall(r"twitch\.tv/([A-Za-z0-9_]{3,25})", html)
-    return list(dict.fromkeys(n.lower() for n in found if n.lower() not in NOT_CHANNELS))
+    names = [n.lower() for n in found if n.lower() not in NOT_CHANNELS]
+    names += [f"kick:{n}" for n in kick.channels_in(html)]
+    return list(dict.fromkeys(names))
 
 
 def _intake(cfg, tg, st, msg):
@@ -295,11 +297,13 @@ def _intake(cfg, tg, st, msg):
         return
     low = text.lower()
     d = campaigns.load()
-    stop = re.match(r"^\s*(стоп|stop|хватит|убери)\s+(?:https?://)?(?:www\.)?(?:twitch\.tv/)?@?([a-z0-9_]{3,25})", low)
+    stop = re.match(r"^\s*(стоп|stop|хватит|убери)\s+(?:https?://)?(?:www\.)?(twitch\.tv/|kick\.com/|kick:)?@?([a-z0-9_-]{2,30})", low)
     if stop:
-        ok = campaigns.remove(d, stop.group(2))
+        name = stop.group(3)
+        keys = [f"kick:{name}"] if (stop.group(2) or "").startswith("kick") else [name, f"kick:{name}"]
+        ok = any([campaigns.remove(d, k) for k in keys])
         campaigns.save(d)
-        tg.reply(msg["message_id"], f"{stop.group(2)} больше не режу 👌" if ok else f"{stop.group(2)} и так не в списке")
+        tg.reply(msg["message_id"], f"{name} больше не режу 👌" if ok else f"{name} и так не в списке")
         return
     if low.strip(" /") in ("buffer", "баффер", "буфер", "сети"):
         if not any(cfg.buffer_keys.values()):
@@ -314,6 +318,7 @@ def _intake(cfg, tg, st, msg):
                  "сейчас никого. пришли ссылку на твич стримера из кампании — и теги из её правил")
         return
     nicks = [n for n in dict.fromkeys(re.findall(r"twitch\.tv/([a-z0-9_]{3,25})", low)) if n not in NOT_CHANNELS]
+    nicks += [f"kick:{n}" for n in dict.fromkeys(kick.channels_in(low))]
     link = re.search(r"https?://\S*(?:contentrewards\.com|whop\.com)\S*", text)
     if not nicks and link:
         nicks = _nicks_from_page(link.group(0))

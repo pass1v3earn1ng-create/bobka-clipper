@@ -74,6 +74,8 @@ def _new_vods(cfg, st, twitch, channel):
             log(f"{channel} {v['id']} старше {cfg.max_vod_age_hours} ч — пропускаю")
             continue
         todo.append(v["id"])
+        if v["id"].startswith("kick:"):   # yt-dlp does not say the Kick channel the way we name it
+            st.setdefault("kick_channel", {})[v["id"]] = channel
         if first_run:
             break   # first time we see this channel: only its newest stream, no backlog
     return todo
@@ -116,6 +118,8 @@ def cmd_run(cfg, args):
                 log("эфир ещё идёт — пропускаю")
                 continue
             channel = str(info.get("uploader_id") or "").lower()
+            if vid.startswith("kick:"):
+                channel = st.get("kick_channel", {}).get(vid) or f"kick:{info.get('channel') or channel}".lower()
             ccfg = config.for_channel(cfg, channel)
             if ccfg.get("is_other"):
                 log(f"чужой канал {channel}: свои настройки кампании")
@@ -181,6 +185,33 @@ def cmd_post(cfg, args):
         poster.publish(cfg, args.pages_url or os.environ.get("PAGES_URL", ""))
 
 
+def cmd_probe(cfg, args):
+    """Check that a source works (Twitch or Kick channel / VOD) without sending anything."""
+    from . import kick, twitch
+    t = args.target.strip()
+    vid = twitch.parse_vod_id(t)
+    if not vid:
+        ch = ("kick:" + kick.channels_in(t)[0]) if "kick.com" in t.lower() else t.rstrip("/").split("/")[-1].lower()
+        vods = twitch.list_vods(ch, 5)
+        log(f"{ch}: эфиров {len(vods)}: " + ", ".join(
+            f"{v['id']} ({int(v['duration'] // 60)} мин{', идёт' if v['recording'] else ''})" for v in vods))
+        vods = [v for v in vods if not v["recording"]]
+        if not vods:
+            return
+        vid = vods[0]["id"]
+    info = twitch.vod_info(vid)
+    log(f"{vid}: «{info.get('title')}», {int((info.get('duration') or 0) // 60)} мин, "
+        f"uploader_id={info.get('uploader_id')} channel={info.get('channel')}, форматов {len(info.get('formats') or [])}")
+    f = twitch.pick_video_format(info, 1080)
+    log(f"видео: {f.get('height')}p {f.get('protocol')}")
+    work = tempfile.mkdtemp()
+    p = os.path.join(work, "probe.ts")
+    twitch.download_piece(f["url"], max(60.0, float(info.get("duration") or 600) / 2), 10, p)
+    log(f"кусок 10 с скачался: {os.path.getsize(p) // 1024} КБ")
+    auds = [x for x in info.get("formats") or [] if x.get("vcodec") in (None, "none")]
+    log(f"отдельных аудиодорожек: {len(auds)}; источник работает")
+
+
 def cmd_test_telegram(cfg, args):
     from . import telegram
     tg = telegram.connect(cfg)
@@ -206,6 +237,8 @@ def main():
     p.add_argument("--out", default="clips")
     p.add_argument("--no-telegram", action="store_true")
     p.add_argument("--keep", action="store_true")
+    pr = sub.add_parser("probe")
+    pr.add_argument("target")
     p = sub.add_parser("post")
     p.add_argument("--stage", choices=["prepare", "publish", "all"], default="all")
     p.add_argument("--site", default="site")
@@ -214,7 +247,7 @@ def main():
     sub.add_parser("test-telegram")
     args = ap.parse_args()
     cfg = config.load()
-    {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file,
+    {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file, "probe": cmd_probe,
      "test-telegram": cmd_test_telegram}[args.cmd](cfg, args)
 
 

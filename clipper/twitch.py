@@ -13,8 +13,18 @@ VOD_RE = re.compile(r"(?:videos/|^v?)(\d{6,})")
 
 
 def parse_vod_id(s):
-    m = VOD_RE.search((s or "").strip())
+    """Twitch VOD → its number; Kick VOD → "kick:<uuid>"."""
+    from . import kick
+    s = (s or "").strip()
+    k = kick.VOD_RE.search(s) or re.match(r"^kick:(" + kick.UUID + ")$", s, re.I)
+    if k:
+        return f"kick:{k.group(1).lower()}"
+    m = VOD_RE.search(s)
     return m.group(1) if m else None
+
+
+def vod_url(vid):
+    return f"https://kick.com/video/{vid[5:]}" if vid.startswith("kick:") else f"https://www.twitch.tv/videos/{vid}"
 
 
 def _ydl(extra=None):
@@ -29,6 +39,9 @@ def _ydl(extra=None):
 
 def list_vods(channel, limit=5):
     """Newest past broadcasts first. 'recording' = the stream is still live."""
+    if channel.startswith("kick:"):
+        from . import kick
+        return kick.list_vods(channel[5:], limit)
     url = f"https://www.twitch.tv/{channel}/videos?filter=archives&sort=time"
     with _ydl({"extract_flat": "in_playlist", "playlistend": limit, "skip_download": True}) as y:
         info = y.extract_info(url, download=False) or {}
@@ -49,7 +62,7 @@ def list_vods(channel, limit=5):
 
 def vod_info(vod_id):
     with _ydl({"skip_download": True}) as y:
-        return y.extract_info(f"https://www.twitch.tv/videos/{vod_id}", download=False)
+        return y.extract_info(vod_url(vod_id), download=False)
 
 
 def _is_hls(f):
@@ -70,7 +83,7 @@ def download_audio(vod_id, workdir):
     tmpl = os.path.join(workdir, "audio_src.%(ext)s")
     with _ydl({"format": "bestaudio/worst", "outtmpl": tmpl,
                "concurrent_fragment_downloads": 8}) as y:
-        y.download([f"https://www.twitch.tv/videos/{vod_id}"])
+        y.download([vod_url(vod_id)])
     src = [p for p in glob.glob(os.path.join(workdir, "audio_src.*")) if not p.endswith(".part")]
     if not src:
         raise RuntimeError("звук эфира не скачался")
@@ -90,6 +103,8 @@ def find_tdl():
 
 
 def download_chat(vod_id, out_path):
+    if str(vod_id).startswith("kick:"):
+        return None   # no chat replay for Kick: moments are found by sound and speech
     exe = find_tdl()
     if not exe:
         log("TwitchDownloaderCLI не найден — ищу моменты без чата")

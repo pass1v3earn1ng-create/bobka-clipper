@@ -1,0 +1,37 @@
+name: Проверка источника
+
+# Manual check that a Twitch or Kick channel / stream can be clipped. Sends nothing anywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Канал или эфир: twitch.tv/... или kick.com/..."
+        required: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Где лежит проект
+        run: |
+          if [ -f clipper/__main__.py ]; then P=""; else
+            P=$(dirname "$(dirname "$(find . -path ./.git -prune -o -type f -path '*/clipper/__main__.py' -print | head -n1)")")
+            P="/${P#./}"
+          fi
+          echo "PROJ=$GITHUB_WORKSPACE$P" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Проверяю
+        working-directory: ${{ env.PROJ }}
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q yt-dlp curl_cffi pyyaml requests
+          python -m clipper probe "$TARGET"

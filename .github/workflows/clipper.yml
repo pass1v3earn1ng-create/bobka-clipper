@@ -46,7 +46,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          pip install --quiet --disable-pip-version-check --upgrade yt-dlp pyyaml requests
+          pip install --quiet --disable-pip-version-check --upgrade yt-dlp pyyaml requests curl_cffi
           python -m clipper check --vod "$VOD" --github-output "$GITHUB_OUTPUT"
 
       - name: Проверка связи с Telegram (только при ручном запуске)

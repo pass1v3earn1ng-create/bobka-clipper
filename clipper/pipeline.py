@@ -28,6 +28,8 @@ class TwitchSource:
         self.duration = float(info.get("duration") or 0)
 
     def link(self, t):
+        if str(self.vod_id).startswith("kick:"):
+            return f"https://kick.com/video/{self.vod_id[5:]}"
         return f"https://www.twitch.tv/videos/{self.vod_id}?t={twitch_t(t)}"
 
     def piece(self, start, dur, idx, raw):

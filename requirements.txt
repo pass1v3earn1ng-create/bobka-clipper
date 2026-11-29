@@ -4,3 +4,4 @@ opencv-python-headless>=4.8
 numpy
 pyyaml
 requests
+curl_cffi

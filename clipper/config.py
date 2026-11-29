@@ -111,7 +111,11 @@ def _others(raw):
             o = {"channel": o}
         if isinstance(o, dict) and str(o.get("channel") or "").strip():
             o = dict(o)
-            o["channel"] = str(o["channel"]).strip().lower().lstrip("@").split("/")[-1]
+            raw = str(o["channel"]).strip().lower().lstrip("@")
+            if "kick.com/" in raw or raw.startswith("kick:"):
+                o["channel"] = "kick:" + raw.split("kick.com/")[-1].split("kick:")[-1].strip("/").split("/")[0]
+            else:
+                o["channel"] = raw.split("/")[-1]
             out.append(o)
     return out
 
@@ -170,7 +174,8 @@ def for_channel(cfg, channel):
                 if k in DEFAULTS and k not in ("others", "channel") and (v is not None or k in NULLABLE):
                     c[k] = v
             if "handle_text" not in o:
-                c["handle_text"] = " · ".join(x for x in (c.get("disclosure"), f"twitch.tv/{ch}") if x)
+                home = f"kick.com/{ch[5:]}" if ch.startswith("kick:") else f"twitch.tv/{ch}"
+                c["handle_text"] = " · ".join(x for x in (c.get("disclosure"), home) if x)
             _normalize(c)
             c["channel_key"] = ch
             c["label"] = f"📎 чужой канал {ch}\n"
