@@ -119,7 +119,8 @@ def cmd_run(cfg, args):
                 continue
             channel = str(info.get("uploader_id") or "").lower()
             if vid.startswith("kick:"):
-                channel = st.get("kick_channel", {}).get(vid) or f"kick:{info.get('channel') or channel}".lower()
+                channel = (st.get("kick_channel", {}).get(vid)
+                           or ("kick:" + vid[5:].split("/")[0] if "/" in vid else f"kick:{info.get('channel') or channel}")).lower()
             ccfg = config.for_channel(cfg, channel)
             if ccfg.get("is_other"):
                 log(f"чужой канал {channel}: свои настройки кампании")

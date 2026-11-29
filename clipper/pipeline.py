@@ -29,7 +29,8 @@ class TwitchSource:
 
     def link(self, t):
         if str(self.vod_id).startswith("kick:"):
-            return f"https://kick.com/video/{self.vod_id[5:]}"
+            from . import kick
+            return kick.vod_url(self.vod_id)
         return f"https://www.twitch.tv/videos/{self.vod_id}?t={twitch_t(t)}"
 
     def piece(self, start, dur, idx, raw):

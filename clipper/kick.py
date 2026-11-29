@@ -3,7 +3,7 @@
 import re
 
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-VOD_RE = re.compile(r"kick\.com/(?:[\w-]+/)?videos?/(" + UUID + ")", re.I)
+VOD_RE = re.compile(r"kick\.com/(?:([\w-]+)/)?videos?/(" + UUID + ")", re.I)
 CHANNEL_RE = re.compile(r"kick\.com/([a-z0-9_-]{2,30})", re.I)
 NOT_CHANNELS = {"video", "videos", "categories", "category", "following", "browse", "search", "clips",
                 "privacy-policy", "terms-of-service", "dashboard", "community-guidelines", "api"}
@@ -28,8 +28,32 @@ def _get_json(url):
     return r.json()
 
 
+def vod_url(vid):
+    """kick:<slug>/<uuid> → the page yt-dlp knows. Without the slug, ask Kick whose stream it is."""
+    rest = vid[5:]
+    if "/" in rest:
+        slug, uuid = rest.split("/", 1)
+        return f"https://kick.com/{slug}/videos/{uuid}"
+    try:
+        js = _get_json(f"https://kick.com/api/v1/video/{rest}")
+        slug = ((js.get("livestream") or {}).get("channel") or {}).get("slug")
+        if slug:
+            return f"https://kick.com/{slug}/videos/{rest}"
+    except Exception:
+        pass
+    return f"https://kick.com/video/{rest}"
+
+
+def parse(s):
+    m = VOD_RE.search(s or "")
+    if not m:
+        return None
+    slug, uuid = (m.group(1) or "").lower(), m.group(2).lower()
+    return f"kick:{slug}/{uuid}" if slug and slug not in NOT_CHANNELS else f"kick:{uuid}"
+
+
 def list_vods(slug, limit=5):
-    """Newest first: [{"id": "kick:<uuid>", "title", "duration", "recording"}]."""
+    """Newest first: [{"id": "kick:<slug>/<uuid>", "title", "duration", "recording"}]."""
     js = _get_json(f"https://kick.com/api/v2/channels/{slug}/videos")
     items = js if isinstance(js, list) else (js.get("data") or js.get("videos") or [])
     out = []
@@ -39,7 +63,7 @@ def list_vods(slug, limit=5):
         if not uuid:
             continue
         dur = float(it.get("duration") or v.get("duration") or 0)
-        out.append({"id": f"kick:{uuid}", "title": it.get("session_title") or v.get("title") or "",
+        out.append({"id": f"kick:{slug}/{uuid}", "title": it.get("session_title") or v.get("title") or "",
                     "duration": dur / 1000 if dur > 200000 else dur, "recording": bool(it.get("is_live"))})
         if len(out) >= limit:
             break

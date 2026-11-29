@@ -16,15 +16,20 @@ def parse_vod_id(s):
     """Twitch VOD → its number; Kick VOD → "kick:<uuid>"."""
     from . import kick
     s = (s or "").strip()
-    k = kick.VOD_RE.search(s) or re.match(r"^kick:(" + kick.UUID + ")$", s, re.I)
+    k = kick.parse(s)
     if k:
-        return f"kick:{k.group(1).lower()}"
+        return k
+    if re.match(r"^kick:([\w-]+/)?" + kick.UUID + "$", s, re.I):
+        return s.lower()
     m = VOD_RE.search(s)
     return m.group(1) if m else None
 
 
 def vod_url(vid):
-    return f"https://kick.com/video/{vid[5:]}" if vid.startswith("kick:") else f"https://www.twitch.tv/videos/{vid}"
+    if vid.startswith("kick:"):
+        from . import kick
+        return kick.vod_url(vid)
+    return f"https://www.twitch.tv/videos/{vid}"
 
 
 def _ydl(extra=None):
