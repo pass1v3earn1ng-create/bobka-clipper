@@ -1,5 +1,8 @@
 name: Выкладка по кнопке
 
+# Every 5 minutes: reads the buttons under clips in Telegram. When a clip is due, puts it on
+# this repo's GitHub Pages for a few hours (Buffer takes videos only by a public link)
+# and publishes it through Buffer. Free: public repo, Pages, Buffer free plan.
 on:
   schedule:
     - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
@@ -7,15 +10,19 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: poster
   cancel-in-progress: false
 
 jobs:
-  post:
+  buttons:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    outputs:
+      deploy: ${{ steps.prep.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,25 +37,88 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Смотрю кнопки и выкладываю
+      - name: Смотрю кнопки
+        id: prep
         working-directory: ${{ env.PROJ }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+          BUFFER_KEY_CLIPS: ${{ secrets.BUFFER_KEY_CLIPS }}
         run: |
           pip install -q requests pyyaml
-          python -m clipper post
+          python -m clipper post --stage prepare --site "$RUNNER_TEMP/site" --github-output "$GITHUB_OUTPUT"
 
-      - name: Запоминаю, что уже выложено
+      - name: Видео для Buffer
+        if: steps.prep.outputs.deploy == '1'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+      - name: Запоминаю
         if: always()
         run: |
           git config user.name "clipper-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          [ -f "$PROJ/state/poster.json" ] || exit 0
-          git add "$PROJ/state/poster.json"
+          for f in poster.json campaigns.json; do
+            if [ -f "$PROJ/state/$f" ]; then git add "$PROJ/state/$f"; fi
+          done
           if ! git diff --cached --quiet; then
             git commit -q -m "выкладка: кнопки"
+            for i in 1 2 3; do
+              git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break
+              sleep 5
+            done
+          fi
+
+  publish:
+    needs: buttons
+    if: needs.buttons.outputs.deploy == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Кладу видео на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Где лежит проект
+        run: |
+          if [ -f clipper/__main__.py ]; then P=.; else
+            P=$(dirname "$(dirname "$(find . -path ./.git -prune -o -type f -path '*/clipper/__main__.py' -print | head -n1)")")
+          fi
+          echo "PROJ=$GITHUB_WORKSPACE/${P#./}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Выкладываю
+        working-directory: ${{ env.PROJ }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+          BUFFER_KEY_CLIPS: ${{ secrets.BUFFER_KEY_CLIPS }}
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          pip install -q requests pyyaml
+          python -m clipper post --stage publish --pages-url "$PAGES_URL"
+
+      - name: Запоминаю
+        if: always()
+        run: |
+          git config user.name "clipper-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$PROJ/state/poster.json" 2>/dev/null || exit 0
+          if ! git diff --cached --quiet; then
+            git commit -q -m "выкладка: опубликовано"
             for i in 1 2 3; do
               git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break
               sleep 5
