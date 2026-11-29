@@ -233,6 +233,30 @@ def _probe_align(vid, info, work):
     fmts = [f for f in info.get("formats") or [] if f.get("height")]
     high = twitch.pick_video_format(info, 1080)
     low = min(fmts, key=lambda f: (f["height"], f.get("tbr") or 0))
+    import requests
+    from urllib.parse import urljoin
+    segs, t, disc = [], 0.0, []
+    for line in requests.get(low["url"], timeout=30).text.splitlines():
+        line = line.strip()
+        if line.startswith("#EXTINF:"):
+            d = float(line[8:].split(",")[0])
+        elif line.startswith("#EXT-X-DISCONTINUITY"):
+            disc.append(round(t, 1))
+        elif line and not line.startswith("#"):
+            segs.append((t, d, urljoin(low["url"], line)))
+            t += d
+    log(f"плейлист {low.get('height')}p: сегментов {len(segs)}, сумма {t:.1f} с, разрывов {len(disc)}: {disc[:12]}")
+    for start in (600.0, 1037.0, max(60.0, dur * 0.8)):
+        k = max(i for i, sg in enumerate(segs) if sg[0] <= start)
+        p = os.path.join(work, f"direct_{int(start)}.ts")
+        with open(p, "wb") as fh:
+            for sg in segs[k:k + 6]:
+                fh.write(requests.get(sg[2], timeout=60).content)
+        pcm = run(["ffmpeg", "-v", "error", "-i", p, "-t", "12", "-vn", "-ac", "1", "-ar", "16000",
+                   "-f", "s16le", "-"], binary=True, timeout=120).stdout
+        seg = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
+        got, conf = audio.align(seg, raw, segs[k][0], search=300.0)
+        log(f"  сегменты напрямую с {segs[k][0]:.1f} с: в звуке эфира на {got:.2f} (сдвиг {got - segs[k][0]:+.2f} с), conf {conf:.2f}")
     for start in (245.0, 600.0, 1037.0, max(60.0, dur * 0.8)):
         for name, f in (("1080p", high), (f"{low.get('height')}p", low)):
             p = os.path.join(work, f"al_{int(start)}.ts")
