@@ -66,6 +66,9 @@ def list_vods(channel, limit=5):
 
 
 def vod_info(vod_id):
+    if str(vod_id).startswith("kick:"):
+        from . import kick
+        return kick.vod_info(vod_id)
     with _ydl({"skip_download": True}) as y:
         return y.extract_info(vod_url(vod_id), download=False)
 
@@ -85,6 +88,9 @@ def pick_video_format(info, max_h=1080):
 
 def download_audio(vod_id, workdir):
     """Whole stream audio -> 16 kHz mono raw PCM (int16). Returns path."""
+    if str(vod_id).startswith("kick:"):
+        from . import kick
+        return kick.download_audio(vod_id, workdir)
     tmpl = os.path.join(workdir, "audio_src.%(ext)s")
     with _ydl({"format": "bestaudio/worst", "outtmpl": tmpl,
                "concurrent_fragment_downloads": 8}) as y:

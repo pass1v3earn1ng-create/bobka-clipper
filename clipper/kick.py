@@ -68,3 +68,65 @@ def list_vods(slug, limit=5):
         if len(out) >= limit:
             break
     return out
+
+
+def _item(vid):
+    """The channel-list entry for kick:<slug>/<uuid> (Kick's own VOD API is not reliable)."""
+    rest = vid[5:]
+    if "/" not in rest:
+        raise RuntimeError("для эфира с Kick нужна ссылка вида kick.com/ник/videos/…")
+    slug, uuid = rest.split("/", 1)
+    js = _get_json(f"https://kick.com/api/v2/channels/{slug}/videos")
+    for it in (js if isinstance(js, list) else (js.get("data") or js.get("videos") or [])):
+        if ((it.get("video") or {}).get("uuid") or it.get("uuid")) == uuid:
+            return slug, it
+    raise RuntimeError(f"эфир {uuid} не найден у канала {slug} (Kick уже удалил его?)")
+
+
+def _variants(master_url):
+    """Renditions listed in an HLS master playlist → yt-dlp-like formats."""
+    import requests
+    from urllib.parse import urljoin
+    text = requests.get(master_url, timeout=30).text
+    out, attrs = [], None
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("#EXT-X-STREAM-INF:"):
+            attrs = dict(re.findall(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)', line.split(":", 1)[1]))
+        elif line and not line.startswith("#") and attrs is not None:
+            res = attrs.get("RESOLUTION", "")
+            h = int(res.split("x")[1]) if "x" in res else 0
+            fps = float(attrs.get("FRAME-RATE") or 30)
+            out.append({"url": urljoin(master_url, line), "protocol": "m3u8_native", "vcodec": "avc1",
+                        "height": h, "fps": fps, "tbr": int(attrs.get("BANDWIDTH") or 0) / 1000})
+            attrs = None
+    return out
+
+
+def vod_info(vid):
+    import calendar
+    import time as _t
+    slug, it = _item(vid)
+    start = str(it.get("start_time") or it.get("created_at") or "")[:19]
+    try:
+        ts = calendar.timegm(_t.strptime(start, "%Y-%m-%d %H:%M:%S"))
+    except ValueError:
+        ts = 0
+    dur = float(it.get("duration") or 0)
+    return {"id": vid, "title": it.get("session_title") or "", "duration": dur / 1000 if dur > 200000 else dur,
+            "timestamp": ts, "is_live": bool(it.get("is_live")), "uploader_id": slug, "channel": slug,
+            "formats": _variants(it["source"]) if it.get("source") else []}
+
+
+def download_audio(vid, workdir):
+    """Whole stream audio from the smallest rendition → 16 kHz mono raw PCM."""
+    import os
+    from .util import run
+    fmts = [f for f in vod_info(vid)["formats"] if f.get("height")]
+    if not fmts:
+        raise RuntimeError("у эфира на Kick нет видеопотока")
+    low = min(fmts, key=lambda f: (f["height"], f["tbr"]))
+    raw = os.path.join(workdir, "audio16k.raw")
+    run(["ffmpeg", "-v", "error", "-y", "-i", low["url"], "-vn", "-ac", "1", "-ar", "16000",
+         "-f", "s16le", raw], timeout=3 * 3600)
+    return raw
