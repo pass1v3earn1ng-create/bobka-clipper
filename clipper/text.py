@@ -86,7 +86,10 @@ def subtitle_chunks(words, clip_start, clip_end, max_chars=18, max_words=4):
     def flush():
         if cur:
             out.append({"start": cur[0]["start"], "end": cur[-1]["end"],
-                        "text": " ".join(x["word"].strip() for x in cur)})
+                        "text": " ".join(x["word"].strip() for x in cur),
+                        "words": [{"start": max(x["start"], clip_start) - clip_start,
+                                   "end": min(x["end"], clip_end) - clip_start,
+                                   "text": norm_line(x["word"])} for x in cur if norm_line(x["word"])]})
 
     for w in ws:
         joined = " ".join(x["word"].strip() for x in cur + [w])
@@ -106,7 +109,7 @@ def subtitle_chunks(words, clip_start, clip_end, max_chars=18, max_words=4):
         s, e = max(c["start"], clip_start) - clip_start, min(c["end"], clip_end) - clip_start
         t = norm_line(c["text"])
         if t and e - s > 0.15:
-            res.append({"start": s, "end": e, "text": t})
+            res.append({"start": s, "end": e, "text": t, "words": c["words"]})
     return res
 
 

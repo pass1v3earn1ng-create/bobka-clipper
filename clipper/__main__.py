@@ -1,5 +1,6 @@
 """python -m clipper check | run | post | file | test-telegram"""
 import argparse
+import copy
 import os
 import shutil
 import sys
@@ -39,6 +40,8 @@ def cmd_check(cfg, args):
                                            + "\nпопробую снова через час")
             except Exception:
                 pass
+        # old streams queued to be cut again, more carefully (a few per run, new streams first)
+        todo += [v for v in st.get("redo", []) if v not in todo][:3]
         state.save(st)
     log("нарезать:", ", ".join(todo) or "нечего")
     if args.github_output:
@@ -86,6 +89,11 @@ def cmd_run(cfg, args):
     st = state.load()
     tg = telegram.connect(cfg)
     started = time.time()
+
+    def drop_redo(vid):
+        if vid in st.get("redo", []):
+            st["redo"].remove(vid)
+
     for vid in ids:
         if time.time() - started > 150 * 60:   # leave the rest for the next hourly run
             log(f"уже 2,5 часа в работе — {vid} и дальше нарежу в следующий запуск")
@@ -93,7 +101,17 @@ def cmd_run(cfg, args):
         work = tempfile.mkdtemp(prefix=f"vod{vid}_")
         try:
             log(f"=== эфир {vid} ===")
-            info = twitch.vod_info(vid)
+            redo = vid in st.get("redo", [])
+            try:
+                info = twitch.vod_info(vid)
+            except Exception as e:
+                gone = any(w in str(e).lower() for w in ("does not exist", "404", "not available", "unavailable"))
+                if redo and gone:   # Twitch keeps streams only a week, nothing to re-cut
+                    log(f"эфира {vid} на Twitch уже нет — убираю из перерезки")
+                    drop_redo(vid)
+                    state.mark(st, vid, "done", note="удалён на Twitch")
+                    continue
+                raise
             if info.get("is_live"):
                 log("эфир ещё идёт — пропускаю")
                 continue
@@ -101,6 +119,11 @@ def cmd_run(cfg, args):
             ccfg = config.for_channel(cfg, channel)
             if ccfg.get("is_other"):
                 log(f"чужой канал {channel}: свои настройки кампании")
+            if redo:   # a careful second pass over an old stream
+                ccfg = config.Cfg(copy.deepcopy(dict(ccfg)))
+                ccfg["thorough"] = True
+                ccfg["label"] = "♻️ старый эфир заново, тщательнее\n" + ccfg.get("label", "")
+                log("перерезка: тщательный режим")
             src = pipeline.TwitchSource(vid, info, work, int(ccfg.video_max_height))
             raw = twitch.download_audio(vid, work)
             chat_path = twitch.download_chat(vid, os.path.join(work, "chat.json"))
@@ -108,9 +131,12 @@ def cmd_run(cfg, args):
             res = pipeline.process(src, raw, comments, ccfg, tg, st,
                                    os.path.join(args.out, vid), work)
             state.mark(st, vid, "done", clips=len(res), title=src.title[:80], channel=channel)
+            drop_redo(vid)
         except Exception as e:
             traceback.print_exc()
             rec = state.mark(st, vid, "error", error=str(e)[:300])
+            if rec["status"] == "failed":
+                drop_redo(vid)
             msg = f"не вышло нарезать эфир {vid}: {str(e)[:300]}"
             msg += "\nпопробую ещё раз через час" if rec["status"] == "error" else "\nсдаюсь после 3 попыток"
             try:

@@ -103,7 +103,9 @@ def candidates(loud, speech, chatf, cfg):
     out = []
     cap = int(cfg.get("clips_max") or 0)
     if cap:
-        peaks = pick_peaks(score, 1.0, at_least=max(3, int(cfg.clips_min)), max_peaks=max(40, 6 * cap))
+        many = (max(90, 12 * cap) if cfg.get("thorough") else max(40, 6 * cap))   # thorough: look at more spots
+        peaks = pick_peaks(score, 0.7 if cfg.get("thorough") else 1.0, at_least=max(3, int(cfg.clips_min)),
+                           max_peaks=many, min_gap_sec=30 if cfg.get("thorough") else 40)
     else:
         peaks = pick_peaks(score, 2.0 * float(cfg.strictness), at_least=max(3, int(cfg.clips_min)))
     for i, v in peaks:

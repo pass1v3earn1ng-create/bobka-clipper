@@ -39,6 +39,11 @@ DEFAULTS = {
     "autopick_hours": 12,     # nothing chosen from a stream within this time — queue its #1 clip; 0 = off
     "disclosure": "",         # campaigns: "#ad" goes into the caption and onto the clip
     "campaign_days": 10,      # a streamer sent to the bot is clipped this long
+    "edit_cuts": True,        # cut long silent pauses (jump cuts)
+    "edit_zoom": True,        # punch-in zoom on the peak
+    "edit_hook": True,        # big title with the peak line for the first 3 seconds
+    "edit_karaoke": True,     # the word being said lights up in the subtitles
+    "thorough": False,        # slower, more careful search (set by itself for re-cuts)
     "tg_button": False,       # 📣 under own clips: send one to her Telegram channel
     "telegram_channel": "",   # found by itself once the bot is the channel's admin
     "hashtags": "#gta6 #гта6",

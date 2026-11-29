@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 
-from . import audio, captions, chat, detect, llm, render, text
+from . import audio, captions, chat, detect, edit, llm, render, text
 from .asr import ASR
 from .util import grab_frame, hms, human_len, log, run, stream_starts, twitch_t, video_size, \
     media_duration
@@ -155,7 +155,7 @@ def pick_moments(raw, comments, cfg):
     if not cands:
         return [], chatf
     dur = audio.duration(raw)
-    fast = ASR(cfg.whisper_fast, cfg)
+    fast = ASR(cfg.whisper_subs if cfg.get("thorough") else cfg.whisper_fast, cfg)   # thorough: the accurate model
     for i, c in enumerate(cands):
         w0, w1 = max(0.0, c["t"] - PRE_WIN), min(dur, c["t"] + POST_WIN)
         c.update(id=i, win=(w0, w1))
@@ -311,19 +311,26 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
         try:
             if "piece" not in c:
                 _fetch(src, c, raw)
-            dur = c["end"] - c["start"]
+            src_dur = c["end"] - c["start"]
             ru, en = subtitles(raw, c, cfg, subs_asr) if subs_asr else ([], [])
+            ed = edit.plan(c, src_dur, ru, raw, cfg)          # jump cuts, punch-in, hook title
+            ru = edit.apply_times(ru, ed["segments"])
+            en = edit.apply_times(en, ed["segments"])
+            dur = ed["out_dur"]
             name = f"{rank_i:02d}_{hms(c['start']).replace(':', '-')}"
             ass = render.write_ass(os.path.join(workdir, f"{name}.ass"), geo, ru, en,
-                                   cfg.handle_text, dur)
+                                   cfg.handle_text, dur, hook=ed["hook"],
+                                   karaoke=cfg.get("edit_karaoke", True))
             out = os.path.join(outdir, f"{name}.mp4")
-            render.render(c["piece"], c["start"] - c["origin"], dur, geo, out, workdir, cfg.fps,
-                          os.path.basename(ass))
+            render.render(c["piece"], c["start"] - c["origin"], src_dur, geo, out, workdir, cfg.fps,
+                          os.path.basename(ass), ed["segments"], ed["zoom"])
+            if ed["cut"] >= 0.5:
+                log(f"  монтаж: вырезано {ed['cut']} с пауз, зум на {ed['zoom']}, заголовок «{ed['hook']}»")
             clean = None
             if cfg.send_clean_copy:
                 clean = os.path.join(outdir, f"{name}_clean.mp4")
-                render.render(c["piece"], c["start"] - c["origin"], dur, geo, clean, workdir,
-                              cfg.fps, None)
+                render.render(c["piece"], c["start"] - c["origin"], src_dur, geo, clean, workdir,
+                              cfg.fps, None, ed["segments"], ed["zoom"])
             said = " ".join(x["text"] for x in ru) or text.norm_line(
                 text.window_text(c["segs"], c["start"], c["end"]))
             english = " ".join(x["text"] for x in en)
