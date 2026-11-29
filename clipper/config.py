@@ -48,6 +48,12 @@ DEFAULTS = {
     "telegram_channel": "",   # found by itself once the bot is the channel's admin
     "hashtags": "#gta6 #гта6",
     "mention": "",            # e.g. the @ a campaign requires
+    "mentions": {},           # campaigns: another @ per network, e.g. {tiktok: "@a", youtube: "@b"}
+    "overlay": "",            # campaigns: their watermark PNG laid over the whole clip (path from the repo root)
+    "topics": "",             # campaigns: words that make a moment worth more (what they want clipped)
+    "cut_gap": 0.9,           # pauses longer than this are cut out
+    "hook_full": False,       # the title stays on screen for the whole clip, not only the first seconds
+    "yt_category": "20",      # YouTube category: 20 gaming, 22 people & blogs, 24 entertainment
     "others": [],
 }
 
@@ -83,6 +89,12 @@ def _normalize(cfg):
     if isinstance(cfg.get("language"), str) and not cfg["language"].strip():
         cfg["language"] = None
     cfg["post_times"] = _times(cfg.get("post_times"))
+    m = cfg.get("mentions") if isinstance(cfg.get("mentions"), dict) else {}
+    cfg["mentions"] = {str(k).strip().lower(): str(v).strip() for k, v in m.items() if str(v or "").strip()}
+    cfg["cut_gap"] = min(3.0, max(0.3, float(cfg.get("cut_gap") or 0.9)))
+    cfg["yt_category"] = str(cfg.get("yt_category") or "20")
+    if cfg.get("layout") not in ("auto", "cam_top", "blur", "square"):
+        cfg["layout"] = "auto"
     return cfg
 
 
@@ -175,6 +187,8 @@ def for_channel(cfg, channel):
                     c[k] = v
             if "handle_text" not in o:
                 home = f"kick.com/{ch[5:]}" if ch.startswith("kick:") else f"twitch.tv/{ch}"
+                if c.get("overlay"):   # their watermark already shows where the stream is
+                    home = ""
                 c["handle_text"] = " · ".join(x for x in (c.get("disclosure"), home) if x)
             _normalize(c)
             c["channel_key"] = ch

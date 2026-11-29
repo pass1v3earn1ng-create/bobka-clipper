@@ -1,13 +1,14 @@
 """From a stream recording to finished vertical clips in Telegram."""
 import json
 import os
+import re
 import time
 
 import numpy as np
 
 from . import audio, captions, chat, detect, edit, llm, render, text
 from .asr import ASR
-from .util import grab_frame, hms, human_len, log, run, stream_starts, twitch_t, video_size, \
+from .util import ROOT, grab_frame, hms, human_len, log, run, stream_starts, twitch_t, video_size, \
     media_duration
 
 PRE_WIN, POST_WIN = 32.0, 12.0   # seconds of speech looked at around each loud moment
@@ -108,7 +109,7 @@ def _iou(a, b):
 
 
 def find_webcam(src, chosen, cfg, st, workdir, tg):
-    if cfg.layout == "blur":
+    if cfg.layout in ("blur", "square"):
         return None
     if cfg.cam_box:
         return {"box": [float(v) for v in cfg.cam_box], "how": "из config.yaml"}
@@ -148,6 +149,43 @@ def find_webcam(src, chosen, cfg, st, workdir, tg):
     return None
 
 
+def _topics(cfg):
+    """Campaign words ("credit, funding, money") as one regex; None when there are none."""
+    words = [w.strip().lower() for w in re.split(r"[,;\n]+|\s{2,}", str(cfg.get("topics") or "")) if w.strip()]
+    if not words:
+        return None
+    return re.compile(r"\b(" + "|".join(re.escape(w) for w in words) + r")\w*", re.I)
+
+
+def face_at(piece, c, workdir, n=3):
+    """Where the speaker's face is in this clip: (x, y) in fractions of the frame, or None."""
+    import cv2
+    from . import facecam
+    frames = []
+    for k in range(n):
+        t = c["start"] + (0.2 + 0.6 * k / max(1, n - 1)) * (c["end"] - c["start"]) - c["origin"]
+        p = os.path.join(workdir, f"face_{c['id']}_{k}.jpg")
+        try:
+            im = cv2.imread(grab_frame(piece, t, p))
+        except Exception:
+            im = None
+        if im is not None:
+            frames.append(im)
+    if not frames:
+        return None
+    H, W = frames[0].shape[:2]
+    frames = [f for f in frames if f.shape[:2] == (H, W)]
+    best = {}
+    for i, x, y, w, h, _score in facecam._faces(frames):   # the biggest face on each frame: the speaker
+        if i not in best or w * h > best[i][2] * best[i][3]:
+            best[i] = (x, y, w, h)
+    if not best:
+        return None
+    cx = float(np.median([x + w / 2 for x, y, w, h in best.values()])) / W
+    cy = float(np.median([y + h / 2 for x, y, w, h in best.values()])) / H
+    return cx, cy
+
+
 def pick_moments(raw, comments, cfg):
     loud = audio.loudness_db(raw)
     speech = audio.speech_mask(raw, len(loud))
@@ -159,11 +197,17 @@ def pick_moments(raw, comments, cfg):
         return [], chatf
     dur = audio.duration(raw)
     fast = ASR(cfg.whisper_subs if cfg.get("thorough") else cfg.whisper_fast, cfg)   # thorough: the accurate model
+    pre = max(PRE_WIN, float(cfg.clip_max_sec) + 4.0)   # long campaign clips need a longer look back
+    topics = _topics(cfg)
     for i, c in enumerate(cands):
-        w0, w1 = max(0.0, c["t"] - PRE_WIN), min(dur, c["t"] + POST_WIN)
+        w0, w1 = max(0.0, c["t"] - pre), min(dur, c["t"] + POST_WIN)
         c.update(id=i, win=(w0, w1))
         c["segs"] = fast.transcribe(audio.slice_f32(raw, w0, w1), w0, beam=1)
         c["tscore"], c["tfeat"] = text.text_score(c["segs"], c["t"])
+        if topics:   # what the campaign pays for: credit, funding, money...
+            hits = len(topics.findall(text.window_text(c["segs"], w0, w1)))
+            c["tfeat"]["topic"] = hits
+            c["tscore"] += 0.5 * min(hits, 6)
         c["chat_lines"] = chat.lines_between(chatf, w0, w1)
     sig = np.array([c["signal"] for c in cands], np.float32)
     ts = np.array([c["tscore"] for c in cands], np.float32)
@@ -279,9 +323,26 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
         _fetch(src, c, raw)
     cam = find_webcam(src, first, cfg, st, workdir, tg)
     src_w, src_h = video_size(first[0]["piece"])
-    layout = "cam_top" if cam and cfg.layout in ("auto", "cam_top") else "blur"
-    geo = render.geometry(src_w, src_h, layout, cam["box"] if cam else None)
-    log(f"раскладка: {geo['layout']}")
+    overlay = os.path.join(ROOT, cfg.overlay) if cfg.get("overlay") else None
+    if overlay and not os.path.exists(overlay):
+        log(f"водяной знак {cfg.overlay} не найден — клипы без него")
+        overlay = None
+    bar = render.overlay_bar(overlay) if overlay else None
+    faces = {}
+    if cfg.layout == "square":   # campaigns: a square on the speaker under their watermark
+        for c in first:
+            try:
+                faces[c["id"]] = face_at(c["piece"], c, workdir)
+            except Exception as e:
+                log(f"лицо в клипе {c['id']} не нашлось: {e}")
+        found = [f for f in faces.values() if f]
+        usual = (float(np.median([f[0] for f in found])), float(np.median([f[1] for f in found]))) if found else None
+        geo = render.geometry(src_w, src_h, "square", face=usual, bar=bar)
+        log(f"раскладка: квадрат, лицо {usual}, водяной знак {'есть' if overlay else 'нет'}")
+    else:
+        layout = "cam_top" if cam and cfg.layout in ("auto", "cam_top") else "blur"
+        geo = render.geometry(src_w, src_h, layout, cam["box"] if cam else None)
+        log(f"раскладка: {geo['layout']}")
     subs_asr = ASR(cfg.whisper_subs, cfg) if cfg.subtitles else None
     hint = ""
     if cfg.get("autopost"):
@@ -321,19 +382,29 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             en = edit.apply_times(en, ed["segments"])
             dur = ed["out_dur"]
             name = f"{rank_i:02d}_{hms(c['start']).replace(':', '-')}"
-            ass = render.write_ass(os.path.join(workdir, f"{name}.ass"), geo, ru, en,
+            cgeo = geo
+            if geo["layout"] == "square":   # follow the speaker clip by clip
+                if c["id"] not in faces:
+                    try:
+                        faces[c["id"]] = face_at(c["piece"], c, workdir)
+                    except Exception:
+                        faces[c["id"]] = None
+                if faces.get(c["id"]):
+                    cgeo = render.geometry(src_w, src_h, "square", face=faces[c["id"]], bar=bar)
+            ass = render.write_ass(os.path.join(workdir, f"{name}.ass"), cgeo, ru, en,
                                    cfg.handle_text, dur, hook=ed["hook"],
-                                   karaoke=cfg.get("edit_karaoke", True))
+                                   karaoke=cfg.get("edit_karaoke", True),
+                                   hook_sec=dur if cfg.get("hook_full") else 3.2)
             out = os.path.join(outdir, f"{name}.mp4")
-            render.render(c["piece"], c["start"] - c["origin"], src_dur, geo, out, workdir, cfg.fps,
-                          os.path.basename(ass), ed["segments"], ed["zoom"])
+            render.render(c["piece"], c["start"] - c["origin"], src_dur, cgeo, out, workdir, cfg.fps,
+                          os.path.basename(ass), ed["segments"], ed["zoom"], overlay=overlay)
             if ed["cut"] >= 0.5:
                 log(f"  монтаж: вырезано {ed['cut']} с пауз, зум на {ed['zoom']}, заголовок «{ed['hook']}»")
             clean = None
             if cfg.send_clean_copy:
                 clean = os.path.join(outdir, f"{name}_clean.mp4")
-                render.render(c["piece"], c["start"] - c["origin"], src_dur, geo, clean, workdir,
-                              cfg.fps, None, ed["segments"], ed["zoom"])
+                render.render(c["piece"], c["start"] - c["origin"], src_dur, cgeo, clean, workdir,
+                              cfg.fps, None, ed["segments"], ed["zoom"], overlay=overlay)
             said = " ".join(x["text"] for x in ru) or text.norm_line(
                 text.window_text(c["segs"], c["start"], c["end"]))
             english = " ".join(x["text"] for x in en)

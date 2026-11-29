@@ -6,6 +6,7 @@ Times are seconds from the clip start; `segments` are the parts of the source th
 import numpy as np
 
 from . import audio, captions
+from .text import FILLER
 
 GAP = 0.9            # pauses longer than this are cut
 KEEP = 0.15          # what stays on each side of a cut
@@ -28,7 +29,7 @@ def _loud(raw, start, dur, hop=0.1):
     return 20 * np.log10(np.sqrt(np.mean(blk * blk, axis=1) + 1e-12) + 1e-6), hop
 
 
-def _cuts(dur, words, peak, raw, abs_start, min_out=MIN_OUT):
+def _cuts(dur, words, peak, raw, abs_start, min_out=MIN_OUT, gap=GAP):
     """Kept segments after removing the quiet pauses between words."""
     if len(words) < 2:
         return [(0.0, dur)]
@@ -40,7 +41,7 @@ def _cuts(dur, words, peak, raw, abs_start, min_out=MIN_OUT):
     clipped = []
     for _, g0, g1 in gaps:   # the part of a pause next to the peak stays
         for a, b in ((g0, min(g1, lo)), (max(g0, hi), g1)):
-            if b - a >= GAP and not (a < hi and b > lo):
+            if b - a >= gap and not (a < hi and b > lo):
                 clipped.append((b - a, a, b))
     removed, total = [], 0.0
     for length, g0, g1 in sorted(clipped, reverse=True):
@@ -104,12 +105,13 @@ def _hook(words, chunks, peak, dur):
 
 def plan(c, dur, chunks, raw, cfg):
     peak = float(c.get("t", c["start"] + dur * 0.7)) - c["start"]
-    words = _words(chunks)
+    words = [w for w in _words(chunks) if not FILLER.match(w.get("text") or "")]   # an "um" counts as a pause
     segments = [(0.0, dur)]
     if cfg.get("edit_cuts", True) and raw is not None:
         try:
             segments = _cuts(dur, words, peak, raw, c["start"],
-                             max(MIN_OUT, float(cfg.get("clip_min_sec") or MIN_OUT)))
+                             max(MIN_OUT, float(cfg.get("clip_min_sec") or MIN_OUT)),
+                             float(cfg.get("cut_gap") or GAP))
         except Exception:
             segments = [(0.0, dur)]
     out_dur = sum(b - a for a, b in segments)

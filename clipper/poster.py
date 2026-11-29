@@ -162,6 +162,17 @@ def _ccfg(cfg, who):
     return cfg if who == "own" else config.for_channel(cfg, who)
 
 
+def _for_service(ccfg, text, service):
+    """Campaigns may want another @ on each network (e.g. TikTok tags their clip page)."""
+    want = (ccfg.get("mentions") or {}).get(service)
+    base = (ccfg.get("mention") or "").strip()
+    if not want or want.lower() in text.lower():
+        return text
+    if base and base in text:
+        return text.replace(base, want, 1)
+    return f"{want} {text}"
+
+
 # ---- button presses
 
 def _queue(cfg, tg, st, m, mid, rec, auto=False):
@@ -424,6 +435,9 @@ def _manual(cfg, tg, st, mid, it):
     tg.video_to(cfg.telegram_chat, it["file_id"], it["text"])
     tip = "⏰ пора: выложи клип выше в тт, ютуб и инсту. подпись — в нём (зажми → «Копировать»)"
     if it["who"] != "own":
+        ms = _ccfg(cfg, it["who"]).get("mentions") or {}
+        if ms:
+            tip += "\nв первой строке подписи отметь: " + ", ".join(f"{NAMES.get(k, k)} — {v}" for k, v in ms.items())
         tip += "\n⏱ и сразу сдай ссылку в Content Rewards — у тебя 30 минут"
     tg.text(tip)
     it["state"], it["sent"] = "manual", time.time()
@@ -607,9 +621,11 @@ def publish(cfg, pages_url):
             continue
         it["problems"] = {}
         key = cfg.buffer_keys[it["account"]]
+        ccfg = _ccfg(cfg, it["who"])
         for ch in chans:
             try:
-                it["posts"][ch["service"]] = buffer.create(key, ch, it["text"], url)
+                it["posts"][ch["service"]] = buffer.create(key, ch, _for_service(ccfg, it["text"], ch["service"]),
+                                                           url, category=ccfg.get("yt_category"))
             except Exception as e:
                 it["problems"][ch["service"]] = str(e)[:160]
         log(f"клип {mid}: {list(it['posts'])} {it['problems'] or ''}")

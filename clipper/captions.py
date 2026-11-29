@@ -41,13 +41,13 @@ def quote(chunks, dur, n):
 
 def template(cfg, ru, en, dur):
     """Own clips: "русский | english #теги" (≤100).
-    Other streamers: "#ad <english> @mention #теги" — disclosure first, as the campaigns require."""
+    Other streamers: "#ad @mention <english> #теги" — disclosure and the tag first, as campaigns require."""
     tags = (cfg.get("hashtags") or "").strip()
     mention = (cfg.get("mention") or "").strip()
     if cfg.get("is_other"):
         ad = (cfg.get("disclosure") or "").strip()
         base = quote(en if en else ru, dur, max(30, 95 - len(tags) - len(mention) - len(ad)))
-        words = " ".join(x for x in (ad, base, mention, tags) if x).split()
+        words = " ".join(x for x in (ad, mention, base, tags) if x).split()   # the @ in the first line
         return " ".join(w for i, w in enumerate(words) if not (w.startswith(("#", "@")) and w in words[:i]))
     ru_q = quote(ru, dur, 48)
     en_q = quote(en, dur, max(0, 96 - len(tags) - len(ru_q) - 3)) if en else ""

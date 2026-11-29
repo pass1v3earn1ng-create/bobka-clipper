@@ -12,6 +12,9 @@ INTERJ = re.compile(
     r"нет-?нет|да ладно|ты видел|смотри|whoa|wow|omg|oh my god|no{2,})\b", re.I)
 
 
+FILLER = re.compile(r"^(?:u+m+|u+h+m*|e+r+m+|h+m+)[.,!?…]*$", re.I)   # um, uh, erm, hmm — cut out, not shown
+
+
 def all_words(segs):
     ws = [w for s in segs for w in (s.get("words") or [])]
     return sorted(ws, key=lambda w: w["start"])
@@ -80,7 +83,7 @@ def norm_line(text):
 
 def subtitle_chunks(words, clip_start, clip_end, max_chars=18, max_words=4):
     ws = [w for w in words if w["end"] > clip_start + 0.05 and w["start"] < clip_end - 0.05
-          and w["word"].strip()]
+          and w["word"].strip() and not FILLER.match(w["word"].strip())]
     out, cur = [], []
 
     def flush():

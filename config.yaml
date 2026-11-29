@@ -111,5 +111,29 @@ campaign_days: 10
 #     clip_target_sec: 30            # если кампания просит другую длину
 #     clip_max_sec: 45
 #     clips_max: 10
+#     layout: square                 # квадрат 1:1 на говорящем, сверху и снизу размытый фон
+#     overlay: assets/overlays/ник.png   # их водяной знак поверх клипа (PNG 1080x1920 с прозрачностью)
+#     mentions: {tiktok: "@a", instagram: "@b", youtube: "@b"}   # разные @ для разных сетей
+#     topics: "credit, funding, money"   # слова, за которые кампания платит: такие моменты идут выше
+#     cut_gap: 0.5                   # вырезать паузы длиннее этого (сек)
+#     hook_full: true                # заголовок висит весь клип, а не 3 секунды
+#     yt_category: "22"              # рубрика на YouTube (20 игры, 22 люди и блоги)
 #   - другой_ник
-others: []
+#
+# Hoodrich (Content Rewards, Hype Media, $1 за 1000 просмотров): правила — квадрат под их
+# плашкой KICK, заголовок, без пауз и «эээ», в первой строке подписи @ (в тт — свой).
+others:
+  - channel: kick.com/fullyhoodrich
+    language: en
+    layout: square
+    overlay: assets/overlays/fullyhoodrich.png
+    mention: "@fullyhoodrich"
+    mentions: {tiktok: "@Hoodrichdailyclips", instagram: "@fullyhoodrich", youtube: "@fullyhoodrich"}
+    hashtags: "#hoodrich #credit #funding"
+    topics: "credit, funding, fund, business, money, llc, bank, loan, card, score, tradeline, invest, entrepreneur, cash, million, debt, capital, approved, approval, limit, profit, revenue, grant, rich, broke"
+    clip_min_sec: 25
+    clip_max_sec: 55
+    clip_target_sec: 35
+    cut_gap: 0.5
+    hook_full: true
+    yt_category: "22"

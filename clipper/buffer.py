@@ -64,9 +64,9 @@ def channels(key):
     return out
 
 
-def _metadata(service, title):
+def _metadata(service, title, category=None):
     if service == "youtube":
-        return {"youtube": {"title": title[:100], "categoryId": "20",   # 20 = Gaming
+        return {"youtube": {"title": title[:100], "categoryId": str(category or "20"),   # 20 = Gaming
                             "madeForKids": False, "notifySubscribers": True,
                             "privacy": "public", "type": "short"}}
     if service == "instagram":
@@ -76,12 +76,12 @@ def _metadata(service, title):
     return None
 
 
-def create(key, channel, text, video_url, title=None):
+def create(key, channel, text, video_url, title=None, category=None):
     """Publish a video right now to one channel. Returns the Buffer post id."""
     inp = {"channelId": channel["id"], "text": text, "schedulingType": "automatic", "mode": "shareNow",
            "needsApproval": False,
            "assets": [{"video": {"url": video_url, "metadata": {"thumbnailOffset": 1000}}}]}
-    meta = _metadata(channel["service"], (title or text or "gta 6").strip())
+    meta = _metadata(channel["service"], (title or text or "gta 6").strip(), category)
     if meta:
         inp["metadata"] = meta
     res = _call(key, M_CREATE, {"input": inp}, tries=1).get("createPost") or {}
