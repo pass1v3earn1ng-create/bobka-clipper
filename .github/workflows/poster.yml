@@ -25,6 +25,8 @@ jobs:
       deploy: ${{ steps.prep.outputs.deploy }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Где лежит проект
         run: |

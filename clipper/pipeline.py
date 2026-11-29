@@ -300,7 +300,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
 
     budget = float(os.environ.get("CLIPPER_BUDGET_MIN", "250")) * 60
     results = []
-    batch = {"key": f"{cfg.get('channel_key')}:{src.title}"[:120], "at": time.time(),
+    batch = {"key": f"{cfg.get('channel_key')}:{getattr(src, 'vod_id', '') or src.title}"[:120], "at": time.time(),
              "own": not cfg.get("is_other"), "clips": []}
     if cfg.get("autopost"):
         st["batches"] = (st.get("batches") or [])[-29:] + [batch]   # the poster reads these
