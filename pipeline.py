@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 
-from . import audio, chat, detect, llm, render, text
+from . import audio, captions, chat, detect, llm, render, text
 from .asr import ASR
 from .util import grab_frame, hms, human_len, log, run, stream_starts, twitch_t, video_size, \
     media_duration
@@ -280,9 +280,17 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     geo = render.geometry(src_w, src_h, layout, cam["box"] if cam else None)
     log(f"раскладка: {geo['layout']}")
     subs_asr = ASR(cfg.whisper_subs, cfg) if cfg.subtitles else None
+    hint = ""
+    if cfg.get("autopost"):
+        names = {"tiktok": "тт", "youtube": "ютуб", "instagram": "инсту", "facebook": "фб"}
+        where = ", ".join(names.get(p, p) for p in cfg.post_platforms)
+        when = f"по очереди в {', '.join(cfg.post_times)}" if cfg.get("post_times") else "сразу"
+        hint = (f"\n✅ — в {where} {when}" + (", ссылки пришлю — сдай их за 30 минут" if cfg.get("is_other")
+                                               else " · 📣 — в твой канал") + " · ❌ — мимо"
+                "\nсвоя подпись: ответь на клип текстом, потом жми кнопку")
     _safe("заголовок", lambda: tg.text(
         cfg.get("label", "") + f"🎬 {src.title}\n{human_len(src.duration)} · лучших моментов: {len(chosen)}. "
-        f"присылаю по одному, сверху лучшие"))
+        f"присылаю по одному, сверху лучшие" + hint))
 
     budget = float(os.environ.get("CLIPPER_BUDGET_MIN", "250")) * 60
     results = []
@@ -311,6 +319,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                               cfg.fps, None)
             said = " ".join(x["text"] for x in ru) or text.norm_line(
                 text.window_text(c["segs"], c["start"], c["end"]))
+            english = " ".join(x["text"] for x in en)
             r = {"rank": rank_i, "path": out, "clean": clean, "start": round(c["start"], 2),
                  "end": round(c["end"], 2), "dur": round(dur, 2), "said": said,
                  "why": (c.get("llm") or {}).get("why", ""), "marked": c["marked"],
@@ -318,7 +327,17 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                  "link": src.link(c["start"])}
             results.append(r)
             log(f"клип {rank_i}: {hms(c['start'])} +{dur:.0f}с «{said[:60]}»")
-            _safe(f"клип {rank_i}", lambda: tg.video(r["path"], _caption(r), 1080, 1920, r["dur"]))
+            msg, buttons = _caption(r), None
+            if cfg.get("autopost"):
+                post_text = (captions.tidy(llm.caption(cfg, said, english))
+                             or captions.template(cfg, ru, en, dur))
+                r["post_text"] = post_text
+                msg += "\n" + captions.CAPTION_LINE + post_text
+                if cfg.get("is_other"):
+                    buttons = [[("✅ Выложить", f"post:{cfg.get('channel_key')}"), ("❌ Мимо", "skip")]]
+                else:
+                    buttons = [[("✅ Выложить", "post:own"), ("📣 В телегу", "tg"), ("❌ Мимо", "skip")]]
+            _safe(f"клип {rank_i}", lambda: tg.video(r["path"], msg, 1080, 1920, r["dur"], buttons))
             if clean:
                 _safe(f"чистый клип {rank_i}", lambda: tg.document(clean, f"#{rank_i} без субтитров"))
         except Exception as e:

@@ -1,4 +1,4 @@
-"""python -m clipper check | run | file | test-telegram"""
+"""python -m clipper check | run | post | file | test-telegram"""
 import argparse
 import os
 import shutil
@@ -144,6 +144,11 @@ def cmd_file(cfg, args):
             log(f"рабочая папка: {work}")
 
 
+def cmd_post(cfg, args):
+    from . import poster
+    poster.run(cfg)
+
+
 def cmd_test_telegram(cfg, args):
     from . import telegram
     tg = telegram.connect(cfg)
@@ -169,10 +174,11 @@ def main():
     p.add_argument("--out", default="clips")
     p.add_argument("--no-telegram", action="store_true")
     p.add_argument("--keep", action="store_true")
+    sub.add_parser("post")
     sub.add_parser("test-telegram")
     args = ap.parse_args()
     cfg = config.load()
-    {"check": cmd_check, "run": cmd_run, "file": cmd_file,
+    {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file,
      "test-telegram": cmd_test_telegram}[args.cmd](cfg, args)
 
 

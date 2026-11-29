@@ -32,6 +32,14 @@ DEFAULTS = {
     "send_clean_copy": False,
     "video_max_height": 1080,
     "force_marks": True,      # "клип" in chat always makes it into the batch
+    "autopost": False,        # buttons ✅/❌ under clips; ✅ posts via Upload-Post
+    "post_profile": "bobka",  # profile name in Upload-Post with your own accounts
+    "post_platforms": ["tiktok", "youtube", "instagram"],
+    "post_times": ["17:00"],  # own clips: one per slot, in timezone below; [] = post at once
+    "timezone": "Europe/Dublin",
+    "telegram_channel": "",   # found by itself once the bot is the channel's admin
+    "hashtags": "#gta6 #гта6",
+    "mention": "",            # e.g. the @ a campaign requires
     "others": [],
 }
 
@@ -40,6 +48,10 @@ OTHER_DEFAULTS = {
     "language": None,         # detect by itself
     "english_line": False,
     "force_marks": False,     # big chats spam "clip it" — count it, don't obey it
+    "post_profile": "clips",
+    "post_platforms": ["tiktok", "youtube", "instagram"],
+    "post_times": [],         # campaigns: post at once, the link is due within 30 minutes
+    "hashtags": "#gta6",
 }
 NULLABLE = ("cam_box", "language")
 
@@ -61,7 +73,29 @@ def _normalize(cfg):
     cfg["strictness"] = min(3.0, max(0.3, float(cfg["strictness"])))
     if isinstance(cfg.get("language"), str) and not cfg["language"].strip():
         cfg["language"] = None
+    if isinstance(cfg.get("post_platforms"), str):
+        cfg["post_platforms"] = [p.strip() for p in cfg["post_platforms"].split(",") if p.strip()]
+    cfg["post_platforms"] = [str(p).strip().lower() for p in cfg.get("post_platforms") or []]
+    cfg["post_times"] = _times(cfg.get("post_times"))
     return cfg
+
+
+def _times(v):
+    """["17:00", "21:30"]. YAML 1.1 reads an unquoted 17:00 as the number 1020 — undo that."""
+    if v in (None, "", False):
+        return []
+    if isinstance(v, (str, int)):
+        v = [v]
+    out = []
+    for t in v:
+        if isinstance(t, int):
+            t = f"{t // 60}:{t % 60:02d}"
+        for part in str(t).split(","):
+            part = part.strip()
+            if part:
+                hh, _, mm = part.partition(":")
+                out.append(f"{int(hh):02d}:{int(mm or 0):02d}")
+    return sorted(set(out))
 
 
 def _others(raw):
@@ -98,6 +132,7 @@ def load(path=None):
     cfg["telegram_token"] = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     cfg["telegram_chat"] = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     cfg["anthropic_key"] = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    cfg["upload_post_key"] = os.environ.get("UPLOAD_POST_API_KEY", "").strip()
     cfg["models_dir"] = os.environ.get("WHISPER_MODELS_DIR", os.path.join(ROOT, ".models"))
     return Cfg(cfg)
 

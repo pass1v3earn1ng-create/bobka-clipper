@@ -1,0 +1,74 @@
+"""The text a clip is posted with — taken from what was actually said on stream,
+no invented jokes. A text reply to the clip in Telegram replaces it."""
+import re
+
+from .text import SWEAR
+
+CAPTION_LINE = "✍️ "
+TAIL_SEC = 10.0   # the reaction sits at the end of a clip
+
+
+def clean(text):
+    """No swearing in captions and titles: YouTube cuts ads for it, TikTok hides it."""
+    text = text or ""
+    for pat, rep in ((r"\bwhat\s+the\s+(fuck|hell|shit)\w*", "what"), (r"\b(holy|oh)\s+(?=(shit|fuck))", " "),
+                     (r"\bчто\s+за\s+(хуйн\w*|хрен\w*|бля\w*)", "что"), (r"\bда\s+ну\s+нахуй", "да ну")):
+        text = re.sub(pat, rep, text, flags=re.I)
+    text = SWEAR.sub(" ", text)
+    text = re.sub(r"\s+([,.!?…])", r"\1", text)
+    text = re.sub(r"([,.!?…]){2,}", r"\1", text)
+    return re.sub(r"\s+", " ", text).strip(" ,.-—–").lower()
+
+
+def _fit(text, n, from_end=False):
+    if len(text) <= n:
+        return text
+    if from_end:
+        tail = text[-n:]
+        parts = tail.split(" ", 1)
+        return (parts[1] if len(parts) > 1 and parts[1] else tail).strip(" ,.-—–")
+    head = text[:n].rsplit(" ", 1)[0]
+    return (head or text[:n]).strip(" ,.-—–")
+
+
+def quote(chunks, dur, n):
+    """What was said in the last seconds of the clip, cleaned and cut to n characters."""
+    if isinstance(chunks, str):
+        return _fit(clean(chunks), n, from_end=True)
+    tail = [c["text"] for c in chunks if c["start"] >= dur - TAIL_SEC] or [c["text"] for c in chunks]
+    return _fit(clean(" ".join(tail)), n, from_end=True)
+
+
+def template(cfg, ru, en, dur):
+    """Own clips: "русский | english #теги" (≤100). Other streamers: english + required @ and tags."""
+    tags = (cfg.get("hashtags") or "").strip()
+    mention = (cfg.get("mention") or "").strip()
+    if cfg.get("is_other"):
+        base = quote(en if en else ru, dur, max(30, 96 - len(tags) - len(mention)))
+        return " ".join(x for x in (base, mention, tags) if x)
+    ru_q = quote(ru, dur, 48)
+    en_q = quote(en, dur, max(0, 96 - len(tags) - len(ru_q) - 3)) if en else ""
+    base = f"{ru_q} | {en_q}" if ru_q and en_q else (ru_q or en_q)
+    return f"{base} {tags}".strip()
+
+
+def tidy(text, n=150):
+    return _fit(clean(text), n) if text else ""
+
+
+def for_telegram(post_text):
+    """Her Telegram channel: Russian only, no hashtags."""
+    ru = (post_text or "").split(" | ")[0]
+    return re.sub(r"\s*#\S+", "", ru).strip()
+
+
+def from_message(caption):
+    """The suggested post text, read back from the clip message in Telegram."""
+    lines = (caption or "").splitlines()
+    for line in lines:
+        if line.startswith(CAPTION_LINE):
+            return line[len(CAPTION_LINE):].strip()
+    for line in lines:   # clips sent before the buttons existed: use their quote
+        if line.startswith("«") and line.endswith("»"):
+            return _fit(clean(line[1:-1]), 90, from_end=True)
+    return ""
