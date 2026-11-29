@@ -1,5 +1,5 @@
-"""Kick.com: a channel's past broadcasts. Video and audio themselves go through yt-dlp
-(it needs curl_cffi to get past Kick's bot protection)."""
+"""Kick.com: a channel's past broadcasts. The API needs curl_cffi to get past Kick's bot
+protection; video and audio come straight from the stream's HLS playlists."""
 import re
 
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
@@ -130,3 +130,83 @@ def download_audio(vid, workdir):
     run(["ffmpeg", "-v", "error", "-y", "-i", low["url"], "-vn", "-ac", "1", "-ar", "16000",
          "-f", "s16le", raw], timeout=3 * 3600)
     return raw
+
+
+# ---- pieces straight from the playlist segments
+# ffmpeg's own HLS seeking (-ss on the playlist) lands in the wrong place after a discontinuity
+# (the stream reconnected and timestamps restarted): the piece then doesn't match the stream audio.
+# Segments taken by their #EXTINF times line up with the full-stream audio exactly.
+
+_SEGS = {}
+
+
+def segments(media_url):
+    """[(start_sec, dur_sec, url)] of a media playlist, and the init segment URL (fMP4) if any."""
+    if media_url in _SEGS:
+        return _SEGS[media_url]
+    import requests
+    from urllib.parse import urljoin
+    text = requests.get(media_url, timeout=30).text
+    segs, t, d, init = [], 0.0, 0.0, None
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("#EXT-X-MAP:"):
+            m = re.search(r'URI="([^"]+)"', line)
+            init = urljoin(media_url, m.group(1)) if m else None
+        elif line.startswith("#EXTINF:"):
+            d = float(line[8:].split(",")[0] or 0)
+        elif line and not line.startswith("#"):
+            segs.append((t, d, urljoin(media_url, line)))
+            t += d
+    _SEGS[media_url] = (segs, init)
+    return segs, init
+
+
+def _fetch(url, tries=3):
+    import time
+    import requests
+    for i in range(tries):
+        try:
+            r = requests.get(url, timeout=60)
+            if r.status_code == 200 and r.content:
+                return r.content
+            err = f"HTTP {r.status_code}"
+        except Exception as e:
+            err = str(e)
+        time.sleep(2 * (i + 1))
+    raise RuntimeError(f"сегмент не скачался: {err}")
+
+
+def download_piece(media_url, start, dur, out_path):
+    """The segments covering [start, start + dur] glued into one MPEG-TS with even timestamps.
+    The piece starts at a segment boundary a bit before `start`; the caller matches the audio."""
+    import os
+    from .util import run
+    segs, init = segments(media_url)
+    if not segs:
+        raise RuntimeError("в плейлисте эфира нет сегментов")
+    start = max(0.0, start)
+    i0 = max([i for i, s in enumerate(segs) if s[0] <= start] or [0])
+    i1 = i0
+    while i1 + 1 < len(segs) and segs[i1 + 1][0] < start + dur:
+        i1 += 1
+    head = _fetch(init) if init else b""
+    parts, listing = [], out_path + ".txt"
+    try:
+        with open(listing, "w") as lf:
+            for i in range(i0, i1 + 1):
+                p = f"{out_path}.{i}.seg"
+                with open(p, "wb") as fh:
+                    fh.write(head + _fetch(segs[i][2]))
+                parts.append(p)
+                lf.write(f"file '{os.path.abspath(p)}'\nduration {segs[i][1]:.3f}\n")
+        # the concat demuxer lays the segments end to end: a timestamp reset inside is gone
+        run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing,
+             "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", "-f", "mpegts", out_path], timeout=900)
+    finally:
+        for p in parts + [listing]:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+    return out_path

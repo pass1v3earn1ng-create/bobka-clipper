@@ -38,7 +38,11 @@ class TwitchSource:
         """Download a piece; return (file, stream time of the file's zero point)."""
         from . import twitch
         path = os.path.join(self.workdir, f"piece_{idx}.ts")
-        twitch.download_piece(self.url, start, dur, path)
+        if str(self.vod_id).startswith("kick:"):   # Kick: by playlist segments, ffmpeg seeking misses
+            from . import kick
+            kick.download_piece(self.url, start, dur, path)
+        else:
+            twitch.download_piece(self.url, start, dur, path)
         f_st, _v_st, a_st = stream_starts(path)
         pcm = run(["ffmpeg", "-v", "error", "-i", path, "-t", "12", "-vn", "-ac", "1",
                    "-ar", "16000", "-f", "s16le", "-"], binary=True, timeout=120).stdout
