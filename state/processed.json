@@ -17,28 +17,28 @@
   "how": "рамка вебки"
  },
  "redo": [
-  "2932890720",
-  "2934018958",
-  "2935169241",
   "2937578012",
   "2940388847",
   "2940393310"
  ],
  "vods": {
   "2932890720": {
-   "at": "2026-11-22 03:20",
+   "at": "2026-11-29 15:48",
    "clips": 259,
+   "note": "удалён на Twitch",
    "status": "done",
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
   "2934018958": {
-   "at": "2026-11-22 05:22",
-   "status": "skipped",
+   "at": "2026-11-29 15:48",
+   "note": "удалён на Twitch",
+   "status": "done",
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
   "2935169241": {
-   "at": "2026-11-22 07:27",
+   "at": "2026-11-29 15:48",
    "clips": 100,
+   "note": "удалён на Twitch",
    "status": "done",
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
