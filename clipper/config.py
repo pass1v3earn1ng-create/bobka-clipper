@@ -1,4 +1,7 @@
-"""Settings: config.yaml merged over defaults, secrets from the environment."""
+"""Settings: config.yaml merged over defaults, secrets from the environment.
+
+Own channel uses the top-level settings. Other streamers (clipping campaigns) are listed
+under `others`; each may override any setting for its own streams."""
 import copy
 import os
 
@@ -7,6 +10,7 @@ from .util import ROOT, log
 DEFAULTS = {
     "channel": "1rlandectv",
     "clips_min": 3,
+    "clips_max": 8,
     "strictness": 1.0,
     "clip_min_sec": 18,
     "clip_max_sec": 30,
@@ -27,7 +31,32 @@ DEFAULTS = {
     "llm_model": "claude-sonnet-5-5",
     "send_clean_copy": False,
     "video_max_height": 1080,
+    "force_marks": True,      # "клип" in chat always makes it into the batch
+    "autopost": False,        # buttons ✅ 📣 ❌ under clips; ✅ posts via Buffer
+    "post_account": "own",    # which Buffer account: own (secret BUFFER_KEY) or clips (BUFFER_KEY_CLIPS)
+    "post_times": ["17:00"],  # own clips: one per slot, in timezone below; [] = post at once
+    "timezone": "Europe/Dublin",
+    "autopick_hours": 12,     # nothing chosen from a stream within this time — queue its #1 clip; 0 = off
+    "disclosure": "",         # campaigns: "#ad" goes into the caption and onto the clip
+    "campaign_days": 10,      # a streamer sent to the bot is clipped this long
+    "telegram_channel": "",   # found by itself once the bot is the channel's admin
+    "hashtags": "#gta6 #гта6",
+    "mention": "",            # e.g. the @ a campaign requires
+    "others": [],
 }
+
+# what changes by default for somebody else's channel
+OTHER_DEFAULTS = {
+    "language": None,         # detect by itself
+    "english_line": False,
+    "force_marks": False,     # big chats spam "clip it" — count it, don't obey it
+    "post_account": "clips",
+    "post_times": [],         # campaigns: post at once, the link is due within 30 minutes
+    "autopick_hours": 0,      # someone else's clip goes out only when she is there to submit it
+    "hashtags": "#gta6",
+    "disclosure": "#ad",      # Content Rewards: a paid clip has to say so
+}
+NULLABLE = ("cam_box", "language")
 
 
 class Cfg(dict):
@@ -36,6 +65,49 @@ class Cfg(dict):
             return self[k]
         except KeyError as e:
             raise AttributeError(k) from e
+
+
+def _normalize(cfg):
+    cfg["clip_min_sec"] = max(3, float(cfg["clip_min_sec"]))
+    cfg["clip_max_sec"] = max(cfg["clip_min_sec"] + 2, float(cfg["clip_max_sec"]))
+    cfg["clip_target_sec"] = min(cfg["clip_max_sec"], max(cfg["clip_min_sec"], float(cfg["clip_target_sec"])))
+    cfg["clips_min"] = max(0, int(cfg["clips_min"]))
+    cfg["clips_max"] = max(0, int(cfg["clips_max"]))
+    cfg["strictness"] = min(3.0, max(0.3, float(cfg["strictness"])))
+    if isinstance(cfg.get("language"), str) and not cfg["language"].strip():
+        cfg["language"] = None
+    cfg["post_times"] = _times(cfg.get("post_times"))
+    return cfg
+
+
+def _times(v):
+    """["17:00", "21:30"]. YAML 1.1 reads an unquoted 17:00 as the number 1020 — undo that."""
+    if v in (None, "", False):
+        return []
+    if isinstance(v, (str, int)):
+        v = [v]
+    out = []
+    for t in v:
+        if isinstance(t, int):
+            t = f"{t // 60}:{t % 60:02d}"
+        for part in str(t).split(","):
+            part = part.strip()
+            if part:
+                hh, _, mm = part.partition(":")
+                out.append(f"{int(hh):02d}:{int(mm or 0):02d}")
+    return sorted(set(out))
+
+
+def _others(raw):
+    out = []
+    for o in raw or []:
+        if isinstance(o, str):
+            o = {"channel": o}
+        if isinstance(o, dict) and str(o.get("channel") or "").strip():
+            o = dict(o)
+            o["channel"] = str(o["channel"]).strip().lower().lstrip("@").split("/")[-1]
+            out.append(o)
+    return out
 
 
 def load(path=None):
@@ -47,20 +119,55 @@ def load(path=None):
             with open(path, encoding="utf-8") as f:
                 user = yaml.safe_load(f) or {}
             for k, v in user.items():
-                if k in DEFAULTS and (v is not None or k in ("cam_box", "language")):
+                if k in DEFAULTS and (v is not None or k in NULLABLE):
                     cfg[k] = v
         except Exception as e:  # a typo in config must not kill the run
             log(f"config.yaml не прочитался ({e}), беру настройки по умолчанию")
-    cfg["clip_min_sec"] = max(3, float(cfg["clip_min_sec"]))
-    cfg["clip_max_sec"] = max(cfg["clip_min_sec"] + 2, float(cfg["clip_max_sec"]))
-    cfg["clip_target_sec"] = min(cfg["clip_max_sec"], max(cfg["clip_min_sec"], float(cfg["clip_target_sec"])))
-    cfg["clips_min"] = max(0, int(cfg["clips_min"]))
-    cfg["strictness"] = min(3.0, max(0.3, float(cfg["strictness"])))
-    if isinstance(cfg.get("language"), str) and not cfg["language"].strip():
-        cfg["language"] = None
+    cfg["channel"] = str(cfg["channel"]).strip().lower()
+    cfg["others"] = _others(cfg.get("others"))
+    listed = {o["channel"] for o in cfg["others"]}
+    try:   # streamers she sent to the bot (state/campaigns.json)
+        from . import campaigns
+        cfg["others"] += [o for o in _others(campaigns.active()) if o["channel"] not in listed
+                          and o["channel"] != cfg["channel"]]
+    except Exception as e:
+        log(f"список кампаний не прочитался ({e})")
+    _normalize(cfg)
+    cfg["channel_key"] = cfg["channel"]
+    cfg["label"] = ""
+    cfg["is_other"] = False
     cfg["telegram_token"] = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     cfg["telegram_chat"] = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     cfg["anthropic_key"] = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    cfg["buffer_keys"] = {"own": os.environ.get("BUFFER_KEY", "").strip(),
+                          "clips": os.environ.get("BUFFER_KEY_CLIPS", "").strip()}
     cfg["models_dir"] = os.environ.get("WHISPER_MODELS_DIR", os.path.join(ROOT, ".models"))
     return Cfg(cfg)
 
+
+def channels(cfg):
+    return [cfg["channel"]] + [o["channel"] for o in cfg["others"]]
+
+
+def for_channel(cfg, channel):
+    """Settings for a stream of `channel`: own settings, or the campaign's for someone else."""
+    ch = (channel or "").strip().lower()
+    if not ch or ch == cfg["channel"]:
+        return cfg
+    entries = [o for o in cfg["others"] if o["channel"] == ch] or [{"channel": ch}]   # a one-off link
+    for o in entries:
+        if o["channel"] == ch:
+            c = Cfg(copy.deepcopy(dict(cfg)))
+            c.update(OTHER_DEFAULTS)
+            c["cam_box"] = None
+            for k, v in o.items():
+                if k in DEFAULTS and k not in ("others", "channel") and (v is not None or k in NULLABLE):
+                    c[k] = v
+            if "handle_text" not in o:
+                c["handle_text"] = " · ".join(x for x in (c.get("disclosure"), f"twitch.tv/{ch}") if x)
+            _normalize(c)
+            c["channel_key"] = ch
+            c["label"] = f"📎 чужой канал {ch}\n"
+            c["is_other"] = True
+            return c
+    return cfg

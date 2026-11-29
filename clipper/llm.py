@@ -7,7 +7,7 @@ from .util import log
 
 API = "https://api.anthropic.com/v1/messages"
 
-RANK_SYS = """You pick clips from a Russian-language GTA 6 stream by a small streamer (20-something, swears, dark humour).
+RANK_SYS = """You pick clips from a live stream (the game and language vary; the streamer may swear and joke darkly).
 For each candidate you get what was said in a ~35 s window (times in seconds from the window start), chat lines and loudness.
 Judge how well it works as a standalone TikTok/Shorts clip: something funny, a fail, rage, a wtf moment, hype, a sharp line.
 Boring talk, menus, silence and game cutscene dialogue score low. The clip must make sense from its very first second.
@@ -88,3 +88,29 @@ def translate(cfg, lines):
     if isinstance(data, list) and len(data) == len(lines):
         return [str(x) for x in data]
     return None
+
+
+CAP_OWN = """Write the caption for a TikTok / YouTube Shorts clip from a Russian-language GTA 6 stream.
+Format: "<russian part> | <english part> <2-3 hashtags in both languages>", max 100 characters total, all lowercase.
+Voice: a real 20-something streamer typing fast — blunt, ironic, no smooth puns or "clever" punchlines,
+no triples like "no X, no Y, no Z", no pathos, no emojis, no swearing (YouTube cuts ads for it).
+Only describe what really happens in the clip; never invent events. Reply with the caption only."""
+
+CAP_OTHER = """Write the caption for a TikTok / YouTube Shorts clip cut from someone else's stream.
+English, max 100 characters, lowercase, punchy but plain, describes only what happens; end with the given
+mention and hashtags exactly as given. No emojis, no swearing. Reply with the caption only."""
+
+
+def caption(cfg, said, english, extra=""):
+    if not cfg.anthropic_key or not (said or english):
+        return None
+    system = CAP_OTHER if cfg.get("is_other") else CAP_OWN
+    user = f"What was said: {said}\nEnglish line: {english}\nMention: {cfg.get('mention') or '-'}\n" \
+           f"Hashtags: {cfg.get('hashtags') or '-'}\n{extra}"
+    try:
+        text = _call(cfg, system, user, 200).strip().strip('"')
+    except Exception as e:
+        log(f"подпись через Claude не вышла ({e}), беру шаблон")
+        return None
+    return text.splitlines()[0][:150] if text else None
+

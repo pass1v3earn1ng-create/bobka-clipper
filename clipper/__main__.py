@@ -1,4 +1,4 @@
-"""python -m clipper check | run | file | test-telegram"""
+"""python -m clipper check | run | post | file | test-telegram"""
 import argparse
 import os
 import shutil
@@ -12,7 +12,7 @@ from .util import log
 
 
 def cmd_check(cfg, args):
-    """Which past broadcasts still need clips. Writes todo=<ids> for GitHub Actions."""
+    """Which past broadcasts still need clips (own channel + others). Writes todo=<ids>."""
     from . import twitch
     st = state.load()
     todo = []
@@ -23,18 +23,22 @@ def cmd_check(cfg, args):
         else:
             todo.append(vid)
     else:
-        try:
-            todo = _new_vods(cfg, st, twitch)
-        except Exception as e:  # Twitch hiccup: say so at most twice a day, never fail the run
-            log(f"не смог проверить эфиры: {e}")
-            if time.time() - st.get("check_error_at", 0) > 12 * 3600:
-                st["check_error_at"] = time.time()
-                try:
-                    from . import telegram
-                    telegram.connect(cfg).text(f"не могу проверить эфиры на Twitch: {str(e)[:300]}\n"
-                                               "попробую снова через час")
-                except Exception:
-                    pass
+        errors = []
+        for ch in config.channels(cfg):
+            try:
+                todo += _new_vods(config.for_channel(cfg, ch), st, twitch, ch)
+            except Exception as e:  # one broken channel must not stop the others
+                log(f"{ch}: не смог проверить эфиры: {e}")
+                errors.append(f"{ch}: {str(e)[:200]}")
+        # Twitch hiccup or a typo in a nickname: say so at most twice a day, never fail the run
+        if errors and time.time() - st.get("check_error_at", 0) > 12 * 3600:
+            st["check_error_at"] = time.time()
+            try:
+                from . import telegram
+                telegram.connect(cfg).text("не могу проверить эфиры:\n" + "\n".join(errors)
+                                           + "\nпопробую снова через час")
+            except Exception:
+                pass
         state.save(st)
     log("нарезать:", ", ".join(todo) or "нечего")
     if args.github_output:
@@ -42,31 +46,33 @@ def cmd_check(cfg, args):
             f.write(f"todo={','.join(todo)}\n")
 
 
-def _new_vods(cfg, st, twitch):
+def _new_vods(cfg, st, twitch, channel):
     todo = []
-    first_run = not st["vods"]
-    vods = twitch.list_vods(cfg.channel, limit=5)
+    own = channel == cfg["channel"] and not cfg.get("is_other")
+    first_run = not any(r.get("channel", cfg["channel"] if own else None) == channel
+                        for r in st["vods"].values())
+    vods = twitch.list_vods(channel, limit=5)
     if not vods:
-        log("на канале нет сохранённых эфиров — проверь, что в Twitch включено "
-            "«Сохранять прошлые трансляции»")
+        log(f"{channel}: нет сохранённых эфиров"
+            + (" — проверь, что в Twitch включено «Сохранять прошлые трансляции»" if own else ""))
     for v in vods:
         if state.is_finished(st, v["id"]):
             continue
         if v["recording"]:
-            log(f"{v['id']} ещё идёт — нарежу после конца эфира")
+            log(f"{channel} {v['id']} ещё идёт — нарежу после конца эфира")
             continue
         info = twitch.vod_info(v["id"])
         if info.get("is_live"):
-            log(f"{v['id']} ещё идёт — нарежу после конца эфира")
+            log(f"{channel} {v['id']} ещё идёт — нарежу после конца эфира")
             continue
         ended = (info.get("timestamp") or 0) + (info.get("duration") or 0)
         if ended and time.time() - ended > float(cfg.max_vod_age_hours) * 3600:
-            state.mark(st, v["id"], "skipped", title=(info.get("title") or "")[:80])
-            log(f"{v['id']} старше {cfg.max_vod_age_hours} ч — пропускаю")
+            state.mark(st, v["id"], "skipped", title=(info.get("title") or "")[:80], channel=channel)
+            log(f"{channel} {v['id']} старше {cfg.max_vod_age_hours} ч — пропускаю")
             continue
         todo.append(v["id"])
         if first_run:
-            break   # very first run: only the newest stream, no backlog
+            break   # first time we see this channel: only its newest stream, no backlog
     return todo
 
 
@@ -79,7 +85,11 @@ def cmd_run(cfg, args):
         return
     st = state.load()
     tg = telegram.connect(cfg)
+    started = time.time()
     for vid in ids:
+        if time.time() - started > 150 * 60:   # leave the rest for the next hourly run
+            log(f"уже 2,5 часа в работе — {vid} и дальше нарежу в следующий запуск")
+            break
         work = tempfile.mkdtemp(prefix=f"vod{vid}_")
         try:
             log(f"=== эфир {vid} ===")
@@ -87,13 +97,17 @@ def cmd_run(cfg, args):
             if info.get("is_live"):
                 log("эфир ещё идёт — пропускаю")
                 continue
-            src = pipeline.TwitchSource(vid, info, work, int(cfg.video_max_height))
+            channel = str(info.get("uploader_id") or "").lower()
+            ccfg = config.for_channel(cfg, channel)
+            if ccfg.get("is_other"):
+                log(f"чужой канал {channel}: свои настройки кампании")
+            src = pipeline.TwitchSource(vid, info, work, int(ccfg.video_max_height))
             raw = twitch.download_audio(vid, work)
             chat_path = twitch.download_chat(vid, os.path.join(work, "chat.json"))
             comments = chat.load(chat_path) if chat_path else []
-            res = pipeline.process(src, raw, comments, cfg, tg, st,
+            res = pipeline.process(src, raw, comments, ccfg, tg, st,
                                    os.path.join(args.out, vid), work)
-            state.mark(st, vid, "done", clips=len(res), title=src.title[:80])
+            state.mark(st, vid, "done", clips=len(res), title=src.title[:80], channel=channel)
         except Exception as e:
             traceback.print_exc()
             rec = state.mark(st, vid, "error", error=str(e)[:300])
@@ -130,6 +144,17 @@ def cmd_file(cfg, args):
             log(f"рабочая папка: {work}")
 
 
+def cmd_post(cfg, args):
+    from . import poster
+    if args.stage in ("prepare", "all"):
+        deploy = poster.prepare(cfg, args.site)
+        if args.github_output:
+            with open(args.github_output, "a") as f:
+                f.write(f"deploy={'1' if deploy else '0'}\n")
+    if args.stage in ("publish", "all"):
+        poster.publish(cfg, args.pages_url or os.environ.get("PAGES_URL", ""))
+
+
 def cmd_test_telegram(cfg, args):
     from . import telegram
     tg = telegram.connect(cfg)
@@ -155,10 +180,15 @@ def main():
     p.add_argument("--out", default="clips")
     p.add_argument("--no-telegram", action="store_true")
     p.add_argument("--keep", action="store_true")
+    p = sub.add_parser("post")
+    p.add_argument("--stage", choices=["prepare", "publish", "all"], default="all")
+    p.add_argument("--site", default="site")
+    p.add_argument("--pages-url", default="")
+    p.add_argument("--github-output", default="")
     sub.add_parser("test-telegram")
     args = ap.parse_args()
     cfg = config.load()
-    {"check": cmd_check, "run": cmd_run, "file": cmd_file,
+    {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file,
      "test-telegram": cmd_test_telegram}[args.cmd](cfg, args)
 
 

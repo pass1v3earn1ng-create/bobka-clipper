@@ -101,7 +101,12 @@ def pick_peaks(score, min_value, at_least=3, max_peaks=400, min_gap_sec=40):
 def candidates(loud, speech, chatf, cfg):
     score, parts, chat_w = score_timeline(loud, speech, chatf, cfg)
     out = []
-    for i, v in pick_peaks(score, 2.0 * float(cfg.strictness), at_least=max(3, int(cfg.clips_min))):
+    cap = int(cfg.get("clips_max") or 0)
+    if cap:
+        peaks = pick_peaks(score, 1.0, at_least=max(3, int(cfg.clips_min)), max_peaks=max(40, 6 * cap))
+    else:
+        peaks = pick_peaks(score, 2.0 * float(cfg.strictness), at_least=max(3, int(cfg.clips_min)))
+    for i, v in peaks:
         # the loudest point is the reaction; it usually comes right after the thing itself
         j0, j1 = max(0, i - int(6 / HOP)), min(len(score), i + int(6 / HOP))
         local = parts["excess"][j0:j1]

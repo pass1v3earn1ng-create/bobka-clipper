@@ -141,8 +141,8 @@ def render(src, offset, dur, geo, out_path, workdir, fps=30, ass_name=None):
            "-maxrate", "6M", "-bufsize", "12M", "-profile:v", "high", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_path]
     run(cmd, timeout=1800, cwd=workdir)
-    if os.path.getsize(out_path) > 48 * 1024 * 1024:   # Telegram bots can send up to 50 MB
-        kbps = int(44 * 8 * 1024 / max(dur, 1)) - 160
+    if os.path.getsize(out_path) > 19 * 1024 * 1024:   # the poster re-downloads it from Telegram: 20 MB max
+        kbps = int(17.5 * 8 * 1024 / max(dur, 1)) - 160
         small = out_path[:-4] + "_s.mp4"
         run(["ffmpeg", "-v", "error", "-y", "-i", out_path, "-c:v", "libx264", "-preset", "veryfast",
              "-b:v", f"{kbps}k", "-maxrate", f"{kbps}k", "-bufsize", f"{2 * kbps}k",

@@ -1,4 +1,5 @@
-"""Send clips to Telegram through your own bot."""
+"""Send clips to Telegram through your own bot (and read the buttons pressed on them)."""
+import json
 import os
 import time
 
@@ -43,16 +44,65 @@ class Telegram:
                                    "disable_web_page_preview": "true",
                                    "disable_notification": "true" if silent else "false"})
 
-    def video(self, path, caption, width, height, duration):
+    def video(self, path, caption, width, height, duration, buttons=None):
+        """buttons: [[(label, callback_data), ...], ...] — shown under the clip."""
         if not self.enabled:
-            log(f"[telegram выключен] клип {os.path.basename(path)}")
-            return
+            log(f"[telegram выключен] клип {os.path.basename(path)}"
+                + (f" с кнопками {[b[1] for row in buttons for b in row]}" if buttons else ""))
+            return None
+        data = {"chat_id": self.chat_id, "caption": caption[:1000], "supports_streaming": "true",
+                "width": width, "height": height, "duration": int(round(duration)),
+                "disable_notification": "true"}
+        if buttons:
+            data["reply_markup"] = keyboard(buttons)
         with open(path, "rb") as f:
-            self._post("sendVideo", {"chat_id": self.chat_id, "caption": caption[:1000],
-                                     "supports_streaming": "true", "width": width,
-                                     "height": height, "duration": int(round(duration)),
-                                     "disable_notification": "true"},
-                       files={"video": f})
+            return self._post("sendVideo", data, files={"video": f})
+
+    # ---- used by the poster: buttons, replies, editing, downloading
+
+    def updates(self, offset):
+        return self._post("getUpdates", {"offset": offset, "timeout": 0,
+                                         "allowed_updates": json.dumps(["message", "callback_query", "my_chat_member"])},
+                          tries=2) or []
+
+    def answer(self, callback_id, text):
+        try:
+            self._post("answerCallbackQuery", {"callback_query_id": callback_id, "text": text[:190]},
+                       tries=1)
+        except Exception:
+            pass   # the button may be too old to answer; not important
+
+    def edit_caption(self, message_id, caption, buttons=None):
+        data = {"chat_id": self.chat_id, "message_id": message_id, "caption": caption[:1000],
+                "reply_markup": keyboard(buttons or [])}
+        try:
+            self._post("editMessageCaption", data, tries=2)
+        except Exception as e:
+            log(f"не смог обновить подпись в Telegram: {e}")
+
+    def reply(self, message_id, text, silent=False):
+        self._post("sendMessage", {"chat_id": self.chat_id, "text": text[:4000],
+                                   "reply_to_message_id": message_id,
+                                   "disable_web_page_preview": "true",
+                                   "disable_notification": "true" if silent else "false"})
+
+    def video_to(self, chat_id, file_id, caption):
+        """Re-send a clip already in Telegram (by file_id) to another chat, e.g. her channel."""
+        data = {"chat_id": chat_id, "video": file_id, "supports_streaming": "true"}
+        if caption:
+            data["caption"] = caption[:1000]
+        return self._post("sendVideo", data, tries=2)
+
+    def download(self, file_id, out_path):
+        import requests
+        info = self._post("getFile", {"file_id": file_id}, tries=3)
+        url = f"https://api.telegram.org/file/bot{self.token}/{info['file_path']}"
+        with requests.get(url, stream=True, timeout=300) as r:
+            r.raise_for_status()
+            with open(out_path, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+        return out_path
 
     def photo(self, path, caption):
         if not self.enabled:
@@ -68,6 +118,11 @@ class Telegram:
             self._post("sendDocument", {"chat_id": self.chat_id, "caption": caption[:1000],
                                         "disable_notification": "true"},
                        files={"document": f})
+
+
+def keyboard(buttons):
+    return json.dumps({"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row]
+                                           for row in buttons]}, ensure_ascii=False)
 
 
 def find_chat(token):

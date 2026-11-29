@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 
-from . import audio, chat, detect, llm, render, text
+from . import audio, captions, chat, detect, llm, render, text
 from .asr import ASR
 from .util import grab_frame, hms, human_len, log, run, stream_starts, twitch_t, video_size, \
     media_duration
@@ -127,15 +127,17 @@ def find_webcam(src, chosen, cfg, st, workdir, tg):
         imgs = [im for im in imgs if im.shape == size]
     debug = os.path.join(workdir, "webcam.jpg")
     cam = facecam.detect(imgs, debug_path=debug) if len(imgs) >= 3 else None
-    prev = st.get("cam")
+    key = cfg.get("channel_key") or cfg["channel"]
+    cams = st.setdefault("cams", {})
+    prev = cams.get(key) or (st.get("cam") if not cfg.get("is_other") else None)
     if cam:
         if not prev or _iou(prev["box"], cam["box"]) < 0.7:
             try:
-                tg.photo(debug, "так вижу вебку (зелёная рамка) — она пойдёт сверху клипа. "
-                                "если рамка мимо, пропиши cam_box в config.yaml")
+                tg.photo(debug, cfg.get("label", "") + "так вижу вебку (зелёная рамка) — она пойдёт "
+                                "сверху клипа. если рамка мимо, пропиши cam_box в config.yaml")
             except Exception as e:
                 log(f"не отправил кадр с вебкой: {e}")
-        st["cam"] = cam
+        cams[key] = cam
         return cam
     if prev and cfg.layout != "blur":
         log("беру прошлое положение вебки")
@@ -181,7 +183,7 @@ def pick_moments(raw, comments, cfg):
     strict = float(cfg.strictness)
 
     def worth_it(c):
-        if c["marked"]:                      # somebody wrote "клип"
+        if c["marked"] and cfg.get("force_marks", True):   # somebody wrote "клип"
             return True
         if ranked:
             return bool(c.get("llm")) and c["llm"]["score"] >= min(9.5, 6.0 * strict)
@@ -190,7 +192,21 @@ def pick_moments(raw, comments, cfg):
         emotion = c["signal"] >= 2.5 * strict and (f["laugh"] >= 1 or f["swear"] >= 1 or f["inter"] >= 2)
         return reaction or emotion
 
-    chosen = [c for c in cands if worth_it(c)]
+    def has_something(c):                    # speech, laughter, a "клип" or a really loud bang
+        f = c["tfeat"]
+        return c["marked"] or f["words"] >= 3 or f["laugh"] >= 1 or c["loud_db"] >= 12
+
+    cap = int(cfg.clips_max)
+    force = bool(cfg.get("force_marks", True))
+    marked = [c for c in cands if c["marked"]] if force else []
+    rest = [c for c in cands if (not force or not c["marked"]) and has_something(c)]
+    if ranked:
+        rest = [c for c in rest if c.get("llm") and c["llm"]["score"] >= min(9.5, 5.0 * strict)]
+    if cap:   # only the strongest few of this stream (cands are sorted best first)
+        rest = rest[: max(0, cap - len(marked))]
+    else:
+        rest = [c for c in rest if worth_it(c)]
+    chosen = marked + rest
     if len(chosen) < int(cfg.clips_min):   # even a quiet stream gives a few to pick from
         have = {c["id"] for c in chosen}
         chosen += [c for c in cands if c["id"] not in have][: int(cfg.clips_min) - len(chosen)]
@@ -253,7 +269,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     log(f"эфир «{src.title}», {human_len(audio.duration(raw))}")
     chosen, _chatf = pick_moments(raw, comments, cfg)
     if not chosen:
-        _safe("сообщение", lambda: tg.text(f"«{src.title}»: годных моментов не нашлось 🤷"))
+        _safe("сообщение", lambda: tg.text(cfg.get("label", "") + f"«{src.title}»: годных моментов не нашлось 🤷"))
         return []
     first = chosen[:8]                      # enough frames to find the webcam
     for c in first:
@@ -264,12 +280,27 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     geo = render.geometry(src_w, src_h, layout, cam["box"] if cam else None)
     log(f"раскладка: {geo['layout']}")
     subs_asr = ASR(cfg.whisper_subs, cfg) if cfg.subtitles else None
+    hint = ""
+    if cfg.get("autopost"):
+        when = f"по очереди в {', '.join(cfg.post_times)}" if cfg.get("post_times") else "сразу"
+        if cfg.get("is_other"):
+            hint = (f"\n✅ — в тт, ютуб и инсту {when}, ссылки пришлю — сдай их за 30 минут · ❌ — мимо"
+                    "\nжми ✅, только когда ты рядом ближайшие полчаса")
+        else:
+            hint = f"\n✅ — в тт, ютуб и инсту {when} · 📣 — в твой канал · ❌ — мимо"
+            if cfg.get("autopick_hours"):
+                hint += f"\nне выберешь за {cfg.autopick_hours} ч — сам поставлю в очередь клип №1"
+        hint += "\nсвоя подпись: ответь на клип текстом, потом жми кнопку"
     _safe("заголовок", lambda: tg.text(
-        f"🎬 {src.title}\n{human_len(src.duration)} · годных моментов: {len(chosen)}. "
-        f"присылаю по одному, сверху лучшие"))
+        cfg.get("label", "") + f"🎬 {src.title}\n{human_len(src.duration)} · лучших моментов: {len(chosen)}. "
+        f"присылаю по одному, сверху лучшие" + hint))
 
     budget = float(os.environ.get("CLIPPER_BUDGET_MIN", "250")) * 60
     results = []
+    batch = {"key": f"{cfg.get('channel_key')}:{src.title}"[:120], "at": time.time(),
+             "own": not cfg.get("is_other"), "clips": []}
+    if cfg.get("autopost"):
+        st["batches"] = (st.get("batches") or [])[-29:] + [batch]   # the poster reads these
     for rank_i, c in enumerate(chosen, 1):
         if time.time() - START > budget:
             left = len(chosen) - rank_i + 1
@@ -295,6 +326,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                               cfg.fps, None)
             said = " ".join(x["text"] for x in ru) or text.norm_line(
                 text.window_text(c["segs"], c["start"], c["end"]))
+            english = " ".join(x["text"] for x in en)
             r = {"rank": rank_i, "path": out, "clean": clean, "start": round(c["start"], 2),
                  "end": round(c["end"], 2), "dur": round(dur, 2), "said": said,
                  "why": (c.get("llm") or {}).get("why", ""), "marked": c["marked"],
@@ -302,7 +334,25 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                  "link": src.link(c["start"])}
             results.append(r)
             log(f"клип {rank_i}: {hms(c['start'])} +{dur:.0f}с «{said[:60]}»")
-            _safe(f"клип {rank_i}", lambda: tg.video(r["path"], _caption(r), 1080, 1920, r["dur"]))
+            msg, buttons = _caption(r), None
+            if cfg.get("autopost"):
+                post_text = (captions.tidy(llm.caption(cfg, said, english))
+                             or captions.template(cfg, ru, en, dur))
+                r["post_text"] = post_text
+                msg += "\n" + captions.CAPTION_LINE + post_text
+                if cfg.get("is_other"):
+                    buttons = [[("✅ Выложить", f"post:{cfg.get('channel_key')}"), ("❌ Мимо", "skip")]]
+                else:
+                    buttons = [[("✅ Выложить", "post:own"), ("📣 В телегу", "tg"), ("❌ Мимо", "skip")]]
+            sent = {}
+
+            def _send():
+                sent["m"] = tg.video(r["path"], msg, 1080, 1920, r["dur"], buttons)
+            _safe(f"клип {rank_i}", _send)
+            m = sent.get("m") or {}
+            if cfg.get("autopost") and m.get("message_id"):
+                batch["clips"].append({"mid": m["message_id"], "rank": rank_i, "caption": msg,
+                                       "file_id": (m.get("video") or m.get("document") or {}).get("file_id")})
             if clean:
                 _safe(f"чистый клип {rank_i}", lambda: tg.document(clean, f"#{rank_i} без субтитров"))
         except Exception as e:
@@ -314,5 +364,8 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
 
     with open(os.path.join(outdir, "clips.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
-    _safe("итог", lambda: tg.text(f"всё, {len(results)} клипов с «{src.title}»", silent=True))
+    n = len(results)
+    word = "клип" if n % 10 == 1 and n % 100 != 11 else \
+        "клипа" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "клипов"
+    _safe("итог", lambda: tg.text(cfg.get("label", "") + f"всё, {n} {word} с «{src.title}»", silent=True))
     return results
