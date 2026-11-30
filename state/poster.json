@@ -6,8 +6,7 @@
  },
  "buffer": {
   "own": {
-   "at": 1795926616.6109405,
-   "key": "659822161a4a",
+   "at": 1796059829.6196141,
    "list": [
     {
      "id": "6b0ba5b38541f09ecbde8454",
@@ -26,13 +25,19 @@
  "items": {
   "1145": {
    "account": "own",
+   "checked": 1796059854.605941,
    "due": 1796058000.0,
    "file": "m/46ce56b1a6890052.mp4",
    "file_id": "BAACAgIAAxkDAAIEeWsMT3BSxC33amuQZYAn6p3fMkXVAAIXpwACQ4thSJJYfo_EmLUDPQQ",
    "links": {},
-   "posts": {},
+   "posts": {
+    "tiktok": "6b0db2bd42dcfbc402a2d612",
+    "youtube": "6b0db2b6935a1cc47edfec34"
+   },
+   "problems": {},
+   "sent": 1796059848.172402,
    "slot": "2026-11-30T17:00",
-   "state": "staged",
+   "state": "sent",
    "text": "туда и сюда 6.1.9 вот это вот свои денюшка тупо | 6.1.9, that's it it's your money #gta6 #гта6",
    "who": "own"
   },
@@ -62,9 +67,11 @@
  "msgs": {
   "1145": {
    "base": "#1 · 2:36:23 · 21 сек\n«задушила посмотри как она мочится нормально вообще ты видел? ты видел? это вообще люто фу -ка она пиздится хорошо прям тебе и болевой и туда и сюда 6 .1 .9 вот это вот свои денюшка тупо»\nhttps://www.twitch.tv/videos/2937578012?t=2h36m22s\n✍️ туда и сюда 6.1.9 вот это вот свои денюшка тупо | 6.1.9, that's it it's your money #gta6 #гта6",
-   "done": {},
+   "done": {
+    "post": "sent"
+   },
    "notes": [
-    "🤖 выбрал сам, в очереди: пн 30.11 в 17:00 (не нравится — жми 🚫)"
+    "✅ ушло: ютуб, тт"
    ],
    "tg_ok": false,
    "who": "own"
