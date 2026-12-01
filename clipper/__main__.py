@@ -92,6 +92,8 @@ def cmd_run(cfg, args):
     st = state.load()
     tg = telegram.connect(cfg)
     started = time.time()
+    if st.get("gemini_ok") and not cfg.get("gemini_model"):   # the free model that answered last time goes first
+        cfg["gemini_model"] = st["gemini_ok"]
 
     def drop_redo(vid):
         if vid in st.get("redo", []):
@@ -151,6 +153,9 @@ def cmd_run(cfg, args):
             except Exception:
                 pass
         finally:
+            from . import llm
+            if llm._STATE.get("ok"):
+                st["gemini_ok"] = llm._STATE["ok"]
             state.save(st)
             shutil.rmtree(work, ignore_errors=True)
 

@@ -130,6 +130,7 @@ def _gemini(cfg, system, user, max_tokens, as_json):
                 if models[0] != model:   # remember what works for the rest of the run
                     models.remove(model)
                     models.insert(0, model)
+                _STATE["ok"] = model     # ... and for the next runs (kept in state/processed.json)
                 return text
             errors.append(f"{model}: пустой ответ ({cand.get('finishReason') or (js.get('promptFeedback') or {}).get('blockReason')})")
             continue
