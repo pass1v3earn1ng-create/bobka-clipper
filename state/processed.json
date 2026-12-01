@@ -393,12 +393,11 @@
   },
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": {
    "at": "2026-12-01 17:54",
-   "attempts": 1,
    "channel": "kick:fullyhoodrich",
    "clips": 6,
-   "error": "у эфира нет видеопотоков (VOD удалён или только для сабов?)",
-   "status": "error",
-   "title": "get put on"
+   "status": "done",
+   "title": "get put on",
+   "note": "на Kick у записи больше нет видео"
   },
   "kick:fullyhoodrich/f549fdf1-ecc6-4fac-9380-1766ecaf8bed": {
    "at": "2026-11-29 20:58",

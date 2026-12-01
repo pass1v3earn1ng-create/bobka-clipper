@@ -100,6 +100,7 @@ def cmd_run(cfg, args):
             st["redo"].remove(vid)
 
     for vid in ids:
+        quiet = str(vid).startswith("kick:")   # someone else's stream: its hiccups are not hers to read
         if time.time() - started > 150 * 60:   # leave the rest for the next hourly run
             log(f"уже 2,5 часа в работе — {vid} и дальше нарежу в следующий запуск")
             break
@@ -126,6 +127,7 @@ def cmd_run(cfg, args):
                 channel = (st.get("kick_channel", {}).get(vid)
                            or ("kick:" + vid[5:].split("/")[0] if "/" in vid else f"kick:{info.get('channel') or channel}")).lower()
             ccfg = config.for_channel(cfg, channel)
+            quiet = quiet or bool(ccfg.get("is_other"))
             if ccfg.get("is_other"):
                 log(f"чужой канал {channel}: свои настройки кампании")
             if redo:   # a careful second pass over an old stream
@@ -148,10 +150,13 @@ def cmd_run(cfg, args):
                 drop_redo(vid)
             msg = f"не вышло нарезать эфир {vid}: {str(e)[:300]}"
             msg += "\nпопробую ещё раз через час" if rec["status"] == "error" else "\nсдаюсь после 3 попыток"
-            try:
-                tg.text(msg)
-            except Exception:
-                pass
+            if quiet:
+                log("чужой эфир — ей не пишу, разберётся ежедневная проверка")
+            else:
+                try:
+                    tg.text(msg)
+                except Exception:
+                    pass
         finally:
             from . import llm
             if llm._STATE.get("ok"):
