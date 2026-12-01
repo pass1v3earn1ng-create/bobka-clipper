@@ -49,7 +49,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
           BUFFER_KEY_CLIPS: ${{ secrets.BUFFER_KEY_CLIPS }}
-          SECRETS_JSON: ${{ toJSON(secrets) }}   # any BUFFER_KEY_<NAME> secret = one more set of networks
+          BUFFER_KEY_HOODRICH: ${{ secrets.BUFFER_KEY_HOODRICH }}   # more sets of networks: one free Buffer each
+          BUFFER_KEY_OWN2: ${{ secrets.BUFFER_KEY_OWN2 }}
+          BUFFER_KEY_2: ${{ secrets.BUFFER_KEY_2 }}
+          BUFFER_KEY_3: ${{ secrets.BUFFER_KEY_3 }}
         run: |
           pip install -q requests pyyaml
           python -m clipper post --stage prepare --site "$RUNNER_TEMP/site" --github-output "$GITHUB_OUTPUT"
@@ -131,7 +134,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
           BUFFER_KEY_CLIPS: ${{ secrets.BUFFER_KEY_CLIPS }}
-          SECRETS_JSON: ${{ toJSON(secrets) }}   # any BUFFER_KEY_<NAME> secret = one more set of networks
+          BUFFER_KEY_HOODRICH: ${{ secrets.BUFFER_KEY_HOODRICH }}   # more sets of networks: one free Buffer each
+          BUFFER_KEY_OWN2: ${{ secrets.BUFFER_KEY_OWN2 }}
+          BUFFER_KEY_2: ${{ secrets.BUFFER_KEY_2 }}
+          BUFFER_KEY_3: ${{ secrets.BUFFER_KEY_3 }}
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           pip install -q requests pyyaml
