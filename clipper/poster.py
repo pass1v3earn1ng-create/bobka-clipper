@@ -30,6 +30,7 @@ from .util import ROOT, log
 STATE = os.path.join(ROOT, "state", "poster.json")
 KEEP = 300
 KEEP_FILES_H = 12
+LEAD_H = 72   # clips due within this many hours go to Buffer right away, with their time (free queue: 10 per network)
 WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 TG_GAP_DAYS = 5   # her rule: one clip a week in the channel
 NAMES = {"tiktok": "тт", "youtube": "ютуб", "instagram": "инста", "facebook": "фб",
@@ -56,7 +57,7 @@ def _save(st):
             st[key] = dict(sorted(st[key].items(), key=lambda kv: int(kv[0]))[-KEEP:])
     old = time.time() - 14 * 86400
     st["items"] = {m: it for m, it in st["items"].items()
-                   if it["state"] in ("queued", "staged") or it.get("sent", it.get("due", 0)) > old}
+                   if it["state"] in ("queued", "staged", "scheduled") or it.get("sent", it.get("due", 0)) > old}
     if len(st["auto"]) > 100:
         st["auto"] = dict(list(st["auto"].items())[-100:])
     today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
@@ -104,7 +105,7 @@ def _buttons(rec, item):
     if rec.get("skip"):
         return [[("↩️ Вернуть", "undo")]]
     done, row = rec["done"], []
-    if item and item["state"] == "queued":
+    if item and item["state"] in ("queued", "scheduled"):
         row.append(("🚫 Убрать из очереди", "unq"))
     elif not item and "post" not in done:
         row.append(("✅ Выложить", f"post:{rec['who']}"))
@@ -201,10 +202,22 @@ def _queue(cfg, tg, st, m, mid, rec, auto=False):
     _show(tg, st, mid)
 
 
-def _unqueue(tg, st, mid, rec):
+def _unqueue(cfg, tg, st, mid, rec):
     it = st["items"].get(mid)
-    if not it or it["state"] != "queued":
+    if not it or it["state"] not in ("queued", "scheduled"):
         return
+    if it["state"] == "scheduled":   # already waiting in Buffer: take it back out there
+        key, failed = cfg.buffer_keys.get(it["account"]), []
+        for svc, pid in list(it["posts"].items()):
+            try:
+                buffer.delete(key, pid)
+                it["posts"].pop(svc)
+            except Exception as e:
+                failed.append(f"{NAMES.get(svc, svc)}: {str(e)[:80]}")
+        if failed:
+            _note(rec, "⚠️", "⚠️ не смог убрать из Buffer (" + "; ".join(failed) + ") — удали там руками")
+            return _show(tg, st, mid)
+        rec["done"].pop("post", None)
     st["items"].pop(mid)
     if it.get("slot"):
         slots = st["slots"].get(it["account"], [])
@@ -258,7 +271,7 @@ def _press(cfg, tg, st, cq):
     elif rec.get("skip"):
         return
     elif data == "unq":
-        _unqueue(tg, st, mid, rec)
+        _unqueue(cfg, tg, st, mid, rec)
     elif data == "tg":
         _to_channel(cfg, tg, st, m, mid, rec)
     elif data.startswith("post:"):
@@ -278,7 +291,9 @@ def _caption_reply(tg, st, msg):
     it = st["items"].get(mid)
     if it and it["state"] == "queued":
         it["text"] = text[:300]
-    if (it and it["state"] != "queued") or rec["done"].get("post"):
+    if it and it["state"] == "scheduled":
+        tip = "клип уже ждёт в Buffer — чтобы сменить подпись, жми 🚫 и потом ✅ заново"
+    elif (it and it["state"] != "queued") or rec["done"].get("post"):
         tip = "клип уже выложен — эта подпись пойдёт только в 📣" if rec.get("tg_ok") else "клип уже выложен"
     else:
         tip = "запомнил подпись 👌" + ("" if it else " теперь жми ✅" + (" или 📣" if rec.get("tg_ok") else ""))
@@ -461,6 +476,16 @@ def _check_links(cfg, tg, st):
     now = time.time()
     for mid, it in st["items"].items():
         key = cfg.buffer_keys.get(it["account"])
+        if it["state"] == "scheduled" and key and now >= it.get("due", 0) + 120:
+            _poll(key, it, [x for x in it["posts"] if x not in it["links"]])
+            if it["links"] or it.get("errors") or now > it.get("due", 0) + 6 * 3600:
+                it["state"], it["sent"], it["checks"], it["checked"] = "sent", now, 1, now
+                rec = st["msgs"].get(mid)
+                if rec:
+                    rec["done"]["post"] = "sent"
+                    _note(rec, "🗓")
+                _report(tg, st, mid, it)
+            continue
         if it["state"] != "sent" or not key or it.get("checks", 0) >= 3:
             continue
         if now - it.get("checked", it.get("sent", now)) < 10 * 60:
@@ -541,13 +566,16 @@ def prepare(cfg, site):
             log(f"шаг не вышел: {e}")
     now, staged = time.time(), []
     for mid, it in st["items"].items():
-        if it["state"] != "queued" or it["due"] > now:
+        if it["state"] != "queued":
             continue
         if not cfg.buffer_keys.get(it["account"]):
-            try:
-                _manual(cfg, tg, st, mid, it)
-            except Exception as e:
-                log(f"не отдал клип руками: {e}")
+            if it["due"] <= now:
+                try:
+                    _manual(cfg, tg, st, mid, it)
+                except Exception as e:
+                    log(f"не отдал клип руками: {e}")
+            continue
+        if it["due"] > now + LEAD_H * 3600:
             continue
         it["state"], it["file"] = "staged", f"m/{secrets.token_hex(8)}.mp4"
         staged.append(mid)
@@ -566,7 +594,7 @@ def _build_site(tg, st, site):
     now, ready = time.time(), False
     for mid, it in st["items"].items():
         fresh = it["state"] == "sent" and now - it.get("sent", 0) < KEEP_FILES_H * 3600
-        if not it.get("file") or not (it["state"] == "staged" or fresh):
+        if not it.get("file") or not (it["state"] in ("staged", "scheduled") or fresh):
             continue
         try:
             tg.download(it["file_id"], os.path.join(site, it["file"]))
@@ -631,13 +659,27 @@ def publish(cfg, pages_url):
         it["problems"] = {}
         key = cfg.buffer_keys[it["account"]]
         ccfg = _ccfg(cfg, it["who"])
+        later = it.get("due", 0) > time.time() + 300
         for ch in chans:
             try:
                 it["posts"][ch["service"]] = buffer.create(key, ch, _for_service(ccfg, it["text"], ch["service"]),
-                                                           url, category=ccfg.get("yt_category"))
+                                                           url, category=ccfg.get("yt_category"),
+                                                           due=it["due"] if later else None)
             except Exception as e:
                 it["problems"][ch["service"]] = str(e)[:160]
-        log(f"клип {mid}: {list(it['posts'])} {it['problems'] or ''}")
+        log(f"клип {mid}: {list(it['posts'])} {it['problems'] or ''}{' на ' + str(it.get('slot')) if later else ''}")
+        if it["posts"] and later:   # Buffer publishes it at its time by itself
+            from zoneinfo import ZoneInfo
+            it["state"] = "scheduled"
+            rec["done"]["post"] = "scheduled"
+            when = dt.datetime.fromtimestamp(it["due"], ZoneInfo(ccfg.get("timezone") or "Europe/Dublin"))
+            auto = any(n.startswith("🤖") for n in rec["notes"])
+            _note(rec, "🗓", ("🤖 выбрал сам, " if auto else "🗓 ") + f"в Buffer, выйдет {_when(when)} (🚫 — убрать)")
+            errs = it["problems"]
+            _note(rec, "⚠️", ("⚠️ " + "; ".join(f"{NAMES.get(x, x)}: {e}" for x, e in errs.items())) if errs else None)
+            _show(tg, st, mid)
+            _save(st)
+            continue
         if it["posts"]:
             it["state"], it["sent"] = "sent", time.time()
             rec["done"]["post"] = "sent"

@@ -355,8 +355,9 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     if cfg.get("autopost"):
         when = f"по очереди в {', '.join(cfg.post_times)}" if cfg.get("post_times") else "сразу"
         if cfg.get("is_other"):
-            hint = (f"\n✅ — в тт, ютуб и инсту {when}, ссылки пришлю — сдай их за 30 минут · ❌ — мимо"
-                    "\nжми ✅, только когда ты рядом ближайшие полчаса")
+            hint = ("\n✅ — в их тт, ютуб и инсту при следующем запуске бота (обычно в пределах 1–2 часов), "
+                    "ссылки пришлю — сдай их за 30 минут · ❌ — мимо"
+                    "\nжми ✅, когда ближайшие пару часов телефон будет под рукой")
         else:
             hint = f"\n✅ — в тт, ютуб и инсту {when}" + (" · 📣 — в твой канал" if cfg.get("tg_button") else "") + " · ❌ — мимо"
             if cfg.get("autopick_hours"):

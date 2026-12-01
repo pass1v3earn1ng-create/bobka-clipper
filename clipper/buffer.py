@@ -22,6 +22,11 @@ Q_POST = """query Post($id: PostId!) {
 }"""
 
 
+M_DELETE = """mutation DeletePost($id: PostId!) {
+  deletePost(input: {id: $id}) { __typename ... on MutationError { message } }
+}"""
+
+
 class BufferError(RuntimeError):
     pass
 
@@ -76,11 +81,16 @@ def _metadata(service, title, category=None):
     return None
 
 
-def create(key, channel, text, video_url, title=None, category=None):
-    """Publish a video right now to one channel. Returns the Buffer post id."""
+def create(key, channel, text, video_url, title=None, category=None, due=None):
+    """Publish a video to one channel: right now, or — with `due` (unix time) — Buffer itself publishes it
+    at that time (our GitHub runs can be hours late, Buffer's clock is not). Returns the Buffer post id."""
     inp = {"channelId": channel["id"], "text": text, "schedulingType": "automatic", "mode": "shareNow",
            "needsApproval": False,
            "assets": [{"video": {"url": video_url, "metadata": {"thumbnailOffset": 1000}}}]}
+    if due and due > time.time() + 300:
+        import datetime as _dt
+        inp["mode"] = "customScheduled"
+        inp["dueAt"] = _dt.datetime.fromtimestamp(due, _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     meta = _metadata(channel["service"], (title or text or "gta 6").strip(), category)
     if meta:
         inp["metadata"] = meta
@@ -89,6 +99,14 @@ def create(key, channel, text, video_url, title=None, category=None):
     if not post:
         raise BufferError(res.get("message") or "Buffer не создал пост")
     return post["id"]
+
+
+def delete(key, post_id):
+    """Take a scheduled post back out of Buffer."""
+    res = _call(key, M_DELETE, {"id": post_id}, tries=2).get("deletePost") or {}
+    if res.get("message"):
+        raise BufferError(res["message"])
+    return True
 
 
 def status(key, post_id):
