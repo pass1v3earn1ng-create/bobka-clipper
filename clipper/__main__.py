@@ -189,9 +189,19 @@ def cmd_post(cfg, args):
 
 
 def cmd_probe(cfg, args):
-    """Check that a source works (Twitch or Kick channel / VOD) without sending anything."""
+    """Check that a source works (Twitch or Kick channel / VOD) without sending anything.
+    Target "gemini" checks the free brain instead."""
     from . import kick, twitch
     t = args.target.strip()
+    if t.lower() in ("gemini", "llm", "мозг"):
+        from . import llm
+        if not cfg.get("gemini_key"):
+            log("секрета GEMINI_API_KEY нет")
+            sys.exit(1)
+        log("модели: " + ", ".join(llm.gemini_models(cfg)[:6]))
+        out = llm._call(cfg, "Reply with JSON only.", 'Return {"ok": true, "word": "<one funny russian word>"}', 200)
+        log(f"ответ: {out.strip()[:200]} — мозг работает ({llm.gemini_models(cfg)[0]})")
+        return
     vid = twitch.parse_vod_id(t)
     if not vid:
         ch = ("kick:" + kick.channels_in(t)[0]) if "kick.com" in t.lower() else t.rstrip("/").split("/")[-1].lower()

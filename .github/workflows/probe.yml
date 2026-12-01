@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Канал или эфир: twitch.tv/... или kick.com/..."
+        description: "Канал или эфир: twitch.tv/... или kick.com/... (или gemini — проверить мозг)"
         required: true
 
 jobs:
@@ -31,6 +31,7 @@ jobs:
         working-directory: ${{ env.PROJ }}
         env:
           TARGET: ${{ inputs.target }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q yt-dlp curl_cffi pyyaml requests numpy

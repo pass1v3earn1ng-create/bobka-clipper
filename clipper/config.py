@@ -29,6 +29,7 @@ DEFAULTS = {
     "whisper_fast": "small",
     "whisper_subs": "medium",
     "llm_model": "claude-sonnet-5-5",
+    "gemini_model": "",       # free Gemini (secret GEMINI_API_KEY): empty = the best free Flash model it offers
     "send_clean_copy": False,
     "video_max_height": 1080,
     "force_marks": True,      # "клип" in chat always makes it into the batch
@@ -36,7 +37,8 @@ DEFAULTS = {
     "post_account": "own",    # which Buffer account: own (secret BUFFER_KEY) or clips (BUFFER_KEY_CLIPS)
     "post_times": ["17:00"],  # own clips: one per slot, in timezone below; [] = post at once
     "timezone": "Europe/Dublin",
-    "autopick_hours": 12,     # nothing chosen from a stream within this time — queue its #1 clip; 0 = off
+    "autopick_hours": 12,     # after this many hours the best clips of a stream join the queue by themselves; 0 = off
+    "autopick_count": 1,      # ... up to this many per stream, counting the ones she queued herself (❌ keeps one out)
     "disclosure": "",         # campaigns: "#ad" goes into the caption and onto the clip
     "campaign_days": 10,      # a streamer sent to the bot is clipped this long
     "edit_cuts": True,        # cut long silent pauses (jump cuts)
@@ -164,10 +166,27 @@ def load(path=None):
     cfg["telegram_token"] = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     cfg["telegram_chat"] = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     cfg["anthropic_key"] = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    cfg["buffer_keys"] = {"own": os.environ.get("BUFFER_KEY", "").strip(),
-                          "clips": os.environ.get("BUFFER_KEY_CLIPS", "").strip()}
+    cfg["gemini_key"] = os.environ.get("GEMINI_API_KEY", "").strip()
+    cfg["buffer_keys"] = buffer_keys()
     cfg["models_dir"] = os.environ.get("WHISPER_MODELS_DIR", os.path.join(ROOT, ".models"))
     return Cfg(cfg)
+
+
+def buffer_keys():
+    """BUFFER_KEY = her own networks; every BUFFER_KEY_<NAME> secret is one more set of up to 3 networks
+    (a free Buffer account each): clips, hoodrich, ... A campaign picks one with post_account: <name>."""
+    import json
+    found = {}
+    try:
+        found.update(json.loads(os.environ.get("SECRETS_JSON") or "{}"))
+    except ValueError:
+        pass
+    found.update({k: v for k, v in os.environ.items() if k.startswith("BUFFER_KEY") and v.strip()})
+    keys = {"own": str(found.get("BUFFER_KEY") or "").strip(), "clips": ""}
+    for k, v in found.items():
+        if k.startswith("BUFFER_KEY_") and isinstance(v, str) and v.strip():
+            keys[k[len("BUFFER_KEY_"):].lower()] = v.strip()
+    return keys
 
 
 def channels(cfg):

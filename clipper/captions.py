@@ -55,6 +55,26 @@ def template(cfg, ru, en, dur):
     return f"{base} {tags}".strip()
 
 
+def compose(cfg, cap_ru, cap_en, ru, en, dur):
+    """The caption from the words the brain picked, in the same shape as template() (which is the fallback)."""
+    tags = (cfg.get("hashtags") or "").strip()
+    if cfg.get("is_other"):
+        base = clean(cap_en)
+        if len(base) < 4:
+            return template(cfg, ru, en, dur)
+        ad, mention = (cfg.get("disclosure") or "").strip(), (cfg.get("mention") or "").strip()
+        base = _fit(base, max(30, 95 - len(tags) - len(mention) - len(ad)))
+        words = " ".join(x for x in (ad, mention, base, tags) if x).split()
+        return " ".join(w for i, w in enumerate(words) if not (w.startswith(("#", "@")) and w in words[:i]))
+    r, e = clean(cap_ru), clean(cap_en)
+    if len(r) < 4 and len(e) < 4:
+        return template(cfg, ru, en, dur)
+    r = _fit(r, 48)
+    e = _fit(e, max(0, 96 - len(tags) - len(r) - 3))
+    base = f"{r} | {e}" if r and e else (r or e)
+    return f"{base} {tags}".strip()
+
+
 def tidy(text, n=150):
     return _fit(clean(text), n) if text else ""
 

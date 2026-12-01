@@ -408,25 +408,34 @@ def _channel(cfg, tg, st, mcm):
 # ---- automatic parts
 
 def _autopick(cfg, tg, st):
-    """A stream whose clips she never touched: after autopick_hours its #1 clip joins the queue."""
+    """Own streams: autopick_hours after a stream its best clips join the queue by themselves —
+    up to autopick_count per stream, counting the ones she queued herself; a clip with ❌ is never taken."""
     hours = cfg.get("autopick_hours") or 0
+    want = max(1, int(cfg.get("autopick_count") or 1))
     if not hours:
         return
     for b in state.load().get("batches") or []:
         if not b.get("own") or b["key"] in st["auto"] or time.time() - b["at"] < hours * 3600:
             continue
-        clips = [c for c in b.get("clips") or [] if c.get("mid") and c.get("file_id")]
-        touched = any(str(c["mid"]) in st["msgs"] or str(c["mid"]) in st["items"] for c in clips)
-        st["auto"][b["key"]] = "touched" if touched else "picked"
-        if touched or not clips:
-            continue
-        top = min(clips, key=lambda c: c["rank"])
-        m = {"message_id": top["mid"], "caption": top.get("caption") or "", "video": {"file_id": top["file_id"]},
-             "reply_markup": {"inline_keyboard": [[{"callback_data": "post:own"}]
-                                                  + ([{"callback_data": "tg"}] if cfg.get("tg_button") else [])]}}
-        mid, rec = _rec(st, m)
-        log(f"автовыбор: клип {mid} из «{b['key']}»")
-        _queue(cfg, tg, st, m, mid, rec, auto=True)
+        st["auto"][b["key"]] = "picked"
+        clips = sorted((c for c in b.get("clips") or [] if c.get("mid") and c.get("file_id")), key=lambda c: c["rank"])
+
+        def taken(c):
+            r = st["msgs"].get(str(c["mid"])) or {}
+            return str(c["mid"]) in st["items"] or bool((r.get("done") or {}).get("post"))
+        queued = sum(1 for c in clips if taken(c))
+        for top in clips:
+            if queued >= want:
+                break
+            if taken(top) or (st["msgs"].get(str(top["mid"])) or {}).get("skip"):
+                continue
+            m = {"message_id": top["mid"], "caption": top.get("caption") or "", "video": {"file_id": top["file_id"]},
+                 "reply_markup": {"inline_keyboard": [[{"callback_data": "post:own"}]
+                                                      + ([{"callback_data": "tg"}] if cfg.get("tg_button") else [])]}}
+            mid, rec = _rec(st, m)
+            log(f"автовыбор: клип {mid} из «{b['key']}»")
+            _queue(cfg, tg, st, m, mid, rec, auto=True)
+            queued += 1
 
 
 def _manual(cfg, tg, st, mid, it):

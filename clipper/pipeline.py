@@ -360,7 +360,10 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
         else:
             hint = f"\n✅ — в тт, ютуб и инсту {when}" + (" · 📣 — в твой канал" if cfg.get("tg_button") else "") + " · ❌ — мимо"
             if cfg.get("autopick_hours"):
-                hint += f"\nне выберешь за {cfg.autopick_hours} ч — сам поставлю в очередь клип №1"
+                n = int(cfg.get("autopick_count") or 1)
+                hint += (f"\nчерез {cfg.autopick_hours} ч лучшие {n} встанут в очередь сами"
+                         if n > 1 else f"\nне выберешь за {cfg.autopick_hours} ч — сам поставлю в очередь клип №1")
+                hint += " · ❌ — этот не ставить"
         hint += "\nсвоя подпись: ответь на клип текстом, потом жми кнопку"
     _safe("заголовок", lambda: tg.text(
         cfg.get("label", "") + f"🎬 {src.title}\n{human_len(src.duration)} · лучших моментов: {len(chosen)}. "
@@ -385,6 +388,10 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             src_dur = c["end"] - c["start"]
             ru, en = subtitles(raw, c, cfg, subs_asr) if subs_asr else ([], [])
             ed = edit.plan(c, src_dur, ru, raw, cfg)          # jump cuts, punch-in, hook title
+            brain = c.get("llm") or {}
+            hook = captions._fit(captions.clean(brain.get("hook") or ""), 34)
+            if cfg.get("edit_hook", True) and len(hook) >= 6:   # the brain's title beats the heuristic one
+                ed["hook"] = hook
             ru = edit.apply_times(ru, ed["segments"])
             en = edit.apply_times(en, ed["segments"])
             dur = ed["out_dur"]
@@ -424,8 +431,11 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             log(f"клип {rank_i}: {hms(c['start'])} +{dur:.0f}с «{said[:60]}»")
             msg, buttons = _caption(r), None
             if cfg.get("autopost"):
-                post_text = (captions.tidy(llm.caption(cfg, said, english))
-                             or captions.template(cfg, ru, en, dur))
+                if brain.get("cap_ru") or brain.get("cap_en"):
+                    post_text = captions.compose(cfg, brain.get("cap_ru"), brain.get("cap_en"), ru, en, dur)
+                else:
+                    post_text = (captions.tidy(llm.caption(cfg, said, english))
+                                 or captions.template(cfg, ru, en, dur))
                 r["post_text"] = post_text
                 msg += "\n" + captions.CAPTION_LINE + post_text
                 if cfg.get("is_other"):

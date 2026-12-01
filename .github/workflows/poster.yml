@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
   pages: write
   id-token: write
 
@@ -48,6 +49,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
           BUFFER_KEY_CLIPS: ${{ secrets.BUFFER_KEY_CLIPS }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}   # any BUFFER_KEY_<NAME> secret = one more set of networks
         run: |
           pip install -q requests pyyaml
           python -m clipper post --stage prepare --site "$RUNNER_TEMP/site" --github-output "$GITHUB_OUTPUT"
@@ -73,6 +75,25 @@ jobs:
               sleep 5
             done
           fi
+
+      - name: Сбой — пишу в Telegram
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WF: ${{ github.workflow }}
+          WF_FILE: poster.yml
+        run: |
+          # only the first failure in a row is reported, not every run of a long outage
+          prev=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${WF_FILE}/runs?per_page=1&status=completed" \
+                 --jq '.workflow_runs[0].conclusion' 2>/dev/null || echo "")
+          if [ "$prev" = "failure" ]; then echo "об этом сбое уже писал"; exit 0; fi
+          curl -s -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ сбой: «${WF}». делать ничего не нужно, разберусь на ежедневной проверке. ${RUN_URL}" || true
+
 
   publish:
     needs: buttons
@@ -110,6 +131,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
           BUFFER_KEY_CLIPS: ${{ secrets.BUFFER_KEY_CLIPS }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}   # any BUFFER_KEY_<NAME> secret = one more set of networks
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           pip install -q requests pyyaml
@@ -128,3 +150,21 @@ jobs:
               sleep 5
             done
           fi
+
+      - name: Сбой — пишу в Telegram
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WF: ${{ github.workflow }}
+          WF_FILE: poster.yml
+        run: |
+          # only the first failure in a row is reported, not every run of a long outage
+          prev=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${WF_FILE}/runs?per_page=1&status=completed" \
+                 --jq '.workflow_runs[0].conclusion' 2>/dev/null || echo "")
+          if [ "$prev" = "failure" ]; then echo "об этом сбое уже писал"; exit 0; fi
+          curl -s -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ сбой: «${WF}». делать ничего не нужно, разберусь на ежедневной проверке. ${RUN_URL}" || true

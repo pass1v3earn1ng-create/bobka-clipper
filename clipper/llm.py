@@ -1,27 +1,61 @@
-"""Optional: Claude picks the best moments and translates subtitles.
-Works only when the ANTHROPIC_API_KEY secret is set; otherwise everything runs on heuristics."""
+"""Optional brain: picks the funniest moments, cuts them on the punchline, writes the hook title
+and the caption, translates subtitles. Works with the free Gemini API (secret GEMINI_API_KEY) or
+Claude (ANTHROPIC_API_KEY); without either everything runs on heuristics as before."""
 import json
 import re
 
 from .util import log
 
-API = "https://api.anthropic.com/v1/messages"
+ANTHROPIC = "https://api.anthropic.com/v1/messages"
+GEMINI = "https://generativelanguage.googleapis.com/v1beta"
 
-RANK_SYS = """You pick clips from a live stream (the game and language vary; the streamer may swear and joke darkly).
-For each candidate you get what was said in a ~35 s window (times in seconds from the window start), chat lines and loudness.
-Judge how well it works as a standalone TikTok/Shorts clip: something funny, a fail, rage, a wtf moment, hype, a sharp line.
-Boring talk, menus, silence and game cutscene dialogue score low. The clip must make sense from its very first second.
-Choose where to cut inside the window: start right where the situation begins, end right after the punchline or reaction.
-Reply with JSON only: [{"id": <id>, "score": <0-10>, "start": <sec>, "end": <sec>, "why": "<3-8 words in Russian, lowercase>"}]"""
+_STATE = {"models": None, "dead": False}   # per run: Gemini models to try; True once the daily quota is gone
+
+VOICE = """Every text you write sounds like a real 20-something creator typing fast: blunt, plain, lowercase,
+no smooth puns or "clever" punchlines, no triples like "no X, no Y, no Z", no pathos, no emojis, no swear words,
+no hashtags, no quotes. Only what really happens — never invent events, people or facts."""
+
+RANK_SYS = """You pick clips from a live stream for TikTok, YouTube Shorts and Instagram Reels.
+What works: moments that make people laugh, react or send it to a friend — something funny, a fail, rage,
+a wtf moment, an awkward or chaotic moment, a wild or sharp line, hype.
+For each candidate you get what was said in a window (times in seconds from the window start), chat lines and loudness.
+Score 0-10 how well it works as a standalone short: does it hook in the first 2 seconds, make sense without
+context and pay off with a punchline or a reaction? Boring talk, tech setup, menus, silence and game cutscene
+dialogue score low. Be strict: most candidates are not 7+.
+Cut points inside the window: start right where the situation begins (never in the middle of a sentence),
+end right after the punchline or the reaction.
+{brief}
+For every candidate you score 6 or more also write:
+- "hook": the title on screen for the first seconds, max 6 words, {hook_lang}; it makes people stay to see
+  what happens, using only what really happens (no lies, no clickbait).
+{captions}
+{voice}
+Reply with JSON only, one object per candidate:
+[{{"id": <id>, "score": <0-10>, "start": <sec>, "end": <sec>, "why": "<3-8 words in Russian, lowercase>",
+  "hook": "...", {cap_keys}}}]"""
+
+CAPS_OWN = """- "cap_ru": the post caption in Russian, max 45 characters;
+- "cap_en": the same caption in English, max 45 characters."""
+CAPS_OTHER = """- "cap_en": the post caption in English, max 70 characters (mention and hashtags are added later)."""
 
 TR_SYS = """Translate Russian stream subtitle lines into short casual English, the way a 20-something gamer talks.
 Keep swearing and slang, lowercase, add nothing, no quotes. Same number of lines, same order.
 Reply with JSON only: ["...", "..."]"""
 
 
-def _call(cfg, system, user, max_tokens):
+# ---------------------------------------------------------------- providers
+
+def provider(cfg):
+    if cfg.get("anthropic_key"):
+        return "claude"
+    if cfg.get("gemini_key") and not _STATE["dead"]:
+        return "gemini"
+    return None
+
+
+def _anthropic(cfg, system, user, max_tokens):
     import requests
-    r = requests.post(API, timeout=180, headers={
+    r = requests.post(ANTHROPIC, timeout=180, headers={
         "x-api-key": cfg.anthropic_key, "anthropic-version": "2023-06-01",
         "content-type": "application/json"}, json={
         "model": cfg.llm_model, "max_tokens": max_tokens, "system": system,
@@ -31,13 +65,126 @@ def _call(cfg, system, user, max_tokens):
     return "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text")
 
 
+def _version(name):
+    m = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
+    return float(m.group(1)) if m else 0.0
+
+
+def gemini_models(cfg):
+    """Models this key may call, best free choice first: the newest stable Flash, then Flash-Lite."""
+    if _STATE["models"] is not None:
+        return _STATE["models"]
+    import requests
+    names = []
+    try:
+        r = requests.get(f"{GEMINI}/models", params={"pageSize": 200}, timeout=60,
+                         headers={"x-goog-api-key": cfg.gemini_key})
+        for m in r.json().get("models") or []:
+            n = str(m.get("name", "")).split("/")[-1]
+            low = n.lower()
+            if "generateContent" not in (m.get("supportedGenerationMethods") or []) or not low.startswith("gemini"):
+                continue
+            if any(x in low for x in ("image", "tts", "live", "embed", "audio", "robot", "computer", "native")):
+                continue
+            names.append(n)
+    except Exception as e:
+        log(f"список моделей Gemini не пришёл ({e})")
+
+    def order(n):
+        low = n.lower()
+        tier = 0 if "flash" in low and "lite" not in low else 1 if "flash" in low else 2 if "pro" in low else 3
+        unstable = any(x in low for x in ("preview", "exp", "latest"))
+        return tier, unstable, -_version(low), low
+    want = (cfg.get("gemini_model") or "").strip()
+    found = sorted(set(names), key=order)
+    _STATE["models"] = ([want] if want else []) + [n for n in found if n != want] + \
+        [n for n in ("gemini-flash-latest", "gemini-flash-lite-latest") if n not in found]
+    return _STATE["models"]
+
+
+def _gemini(cfg, system, user, max_tokens, as_json):
+    import requests
+    body = {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "safetySettings": [{"category": c, "threshold": "BLOCK_ONLY_HIGH"} for c in (
+                "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
+                "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT")],
+            "generationConfig": {"maxOutputTokens": max(max_tokens, 8192), "temperature": 0.6}}
+    if as_json:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    errors = []
+    models = gemini_models(cfg)
+    for model in list(models[:5]):
+        try:
+            r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=body, timeout=240,
+                              headers={"x-goog-api-key": cfg.gemini_key, "content-type": "application/json"})
+        except Exception as e:
+            errors.append(f"{model}: {e}")
+            continue
+        if r.status_code == 200:
+            js = r.json()
+            cand = (js.get("candidates") or [{}])[0]
+            text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or []
+                           if not p.get("thought"))
+            if text.strip():
+                if models[0] != model:   # remember what works for the rest of the run
+                    models.remove(model)
+                    models.insert(0, model)
+                return text
+            errors.append(f"{model}: пустой ответ ({cand.get('finishReason') or (js.get('promptFeedback') or {}).get('blockReason')})")
+            continue
+        errors.append(f"{model}: HTTP {r.status_code} {r.text[:160]}")
+        if r.status_code in (401, 403) and "API key" in r.text:
+            _STATE["dead"] = True
+            break
+        if r.status_code == 404 or r.status_code == 400 and "model" in r.text.lower():
+            models.remove(model)   # not available for this key — don't try it again
+    if errors and all("HTTP 429" in e for e in errors):
+        _STATE["dead"] = True      # the free daily quota is spent: heuristics until the next run
+    raise RuntimeError("; ".join(errors)[:600] or "Gemini не ответил")
+
+
+def _call(cfg, system, user, max_tokens, as_json=True):
+    if provider(cfg) == "claude":
+        return _anthropic(cfg, system, user, max_tokens)
+    return _gemini(cfg, system, user, max_tokens, as_json)
+
+
 def _json(text):
     m = re.search(r"[\[{].*[\]}]", text or "", re.S)
     return json.loads(m.group(0)) if m else None
 
 
+def _name(cfg):
+    return "Claude" if provider(cfg) == "claude" else "Gemini"
+
+
+# ---------------------------------------------------------------- what the bot asks
+
+def _brief(cfg):
+    parts = []
+    if cfg.get("is_other"):
+        parts.append("This is somebody else's stream, clipped for a paid campaign: never pick anything that "
+                     "makes the streamer look bad, nothing with slurs or cruelty, and never twist what he says.")
+        topics = str(cfg.get("topics") or "").strip()
+        if topics:
+            parts.append(f"The campaign pays most for moments about: {topics}. Funny and entertaining moments are welcome too.")
+    else:
+        parts.append("This is a Russian-speaking GTA 6 streamer's own channel; Russian swearing and dark jokes "
+                     "on stream are fine to pick, the texts you write stay clean.")
+    return "\n".join(parts)
+
+
+def _system(cfg):
+    other = bool(cfg.get("is_other"))
+    lang = "in English" if other or (cfg.get("language") or "ru") != "ru" else "in Russian"
+    return RANK_SYS.format(brief=_brief(cfg), hook_lang=lang, voice=VOICE,
+                           captions=CAPS_OTHER if other else CAPS_OWN,
+                           cap_keys='"cap_en": "..."' if other else '"cap_ru": "...", "cap_en": "..."')
+
+
 def rank(cfg, cands, min_len, max_len):
-    if not cfg.anthropic_key or not cands:
+    if not provider(cfg) or not cands:
         return None
     out = {}
     for i in range(0, len(cands), 40):
@@ -45,7 +192,7 @@ def rank(cfg, cands, min_len, max_len):
         if part is None and not out:
             return None
         out.update(part or {})
-    log(f"Claude оценил {len(out)} моментов")
+    log(f"{_name(cfg)} оценил {len(out)} моментов")
     return out or None
 
 
@@ -63,27 +210,30 @@ def _rank_batch(cfg, cands, min_len, max_len):
             f"enough build-up to get what is going on, then the moment and the reaction.\n\n"
             + "\n\n---\n\n".join(blocks))
     try:
-        data = _json(_call(cfg, RANK_SYS, user, 4000))
+        data = _json(_call(cfg, _system(cfg), user, 6000))
     except Exception as e:
-        log(f"Claude не ответил ({e}) — выбираю сам")
+        log(f"{_name(cfg)} не ответил ({e}) — выбираю сам")
         return None
     out = {}
     for d in data if isinstance(data, list) else []:
         try:
             out[int(d["id"])] = {"score": float(d["score"]), "start": float(d["start"]),
-                                 "end": float(d["end"]), "why": str(d.get("why", ""))[:80]}
+                                 "end": float(d["end"]), "why": str(d.get("why") or "")[:80],
+                                 "hook": str(d.get("hook") or "")[:80],
+                                 "cap_ru": str(d.get("cap_ru") or "")[:90],
+                                 "cap_en": str(d.get("cap_en") or "")[:110]}
         except (KeyError, TypeError, ValueError):
             continue
     return out
 
 
 def translate(cfg, lines):
-    if not cfg.anthropic_key or not lines:
+    if not provider(cfg) or not lines:
         return None
     try:
         data = _json(_call(cfg, TR_SYS, json.dumps(lines, ensure_ascii=False), 2000))
     except Exception as e:
-        log(f"перевод через Claude не вышел ({e})")
+        log(f"перевод через {_name(cfg)} не вышел ({e})")
         return None
     if isinstance(data, list) and len(data) == len(lines):
         return [str(x) for x in data]
@@ -102,15 +252,15 @@ mention and hashtags exactly as given. No emojis, no swearing. Reply with the ca
 
 
 def caption(cfg, said, english, extra=""):
-    if not cfg.anthropic_key or not (said or english):
+    """Claude only: with Gemini the captions come with the ranking (one request per stream, free quota)."""
+    if provider(cfg) != "claude" or not (said or english):
         return None
     system = CAP_OTHER if cfg.get("is_other") else CAP_OWN
     user = f"What was said: {said}\nEnglish line: {english}\nMention: {cfg.get('mention') or '-'}\n" \
            f"Hashtags: {cfg.get('hashtags') or '-'}\n{extra}"
     try:
-        text = _call(cfg, system, user, 200).strip().strip('"')
+        text = _call(cfg, system, user, 200, as_json=False).strip().strip('"')
     except Exception as e:
         log(f"подпись через Claude не вышла ({e}), беру шаблон")
         return None
     return text.splitlines()[0][:150] if text else None
-

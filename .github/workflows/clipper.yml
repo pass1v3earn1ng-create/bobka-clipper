@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: clipper
@@ -97,6 +98,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WHISPER_MODELS_DIR: ${{ env.PROJ }}/.models
         run: python -m clipper run --vods "$TODO" --out clips
 
@@ -120,3 +122,21 @@ jobs:
             git pull -q --rebase origin "$GITHUB_REF_NAME" || true
             git push -q origin "HEAD:$GITHUB_REF_NAME"
           fi
+
+      - name: Сбой — пишу в Telegram
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WF: ${{ github.workflow }}
+          WF_FILE: clipper.yml
+        run: |
+          # only the first failure in a row is reported, not every run of a long outage
+          prev=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${WF_FILE}/runs?per_page=1&status=completed" \
+                 --jq '.workflow_runs[0].conclusion' 2>/dev/null || echo "")
+          if [ "$prev" = "failure" ]; then echo "об этом сбое уже писал"; exit 0; fi
+          curl -s -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ сбой: «${WF}». делать ничего не нужно, разберусь на ежедневной проверке. ${RUN_URL}" || true
