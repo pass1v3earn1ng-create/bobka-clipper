@@ -367,10 +367,12 @@
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": {
-   "at": "2026-11-29 20:57",
+   "at": "2026-12-01 17:57",
+   "attempts": 1,
    "channel": "kick:fullyhoodrich",
    "clips": 6,
-   "status": "done",
+   "error": "у эфира нет видеопотоков (VOD удалён или только для сабов?)",
+   "status": "error",
    "title": "get put on"
   },
   "kick:fullyhoodrich/4e5e8155-46a0-4170-b661-44d05f29a90e": {
@@ -395,9 +397,9 @@
    "at": "2026-12-01 17:54",
    "channel": "kick:fullyhoodrich",
    "clips": 6,
+   "note": "на Kick у записи больше нет видео",
    "status": "done",
-   "title": "get put on",
-   "note": "на Kick у записи больше нет видео"
+   "title": "get put on"
   },
   "kick:fullyhoodrich/f549fdf1-ecc6-4fac-9380-1766ecaf8bed": {
    "at": "2026-11-29 20:58",
