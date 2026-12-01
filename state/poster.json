@@ -6,7 +6,8 @@
  },
  "buffer": {
   "own": {
-   "at": 1796143786.6086404,
+   "at": 1796144611.3340795,
+   "key": "659822161a4a",
    "list": [
     {
      "id": "6b0ba5b38541f09ecbde8454",
@@ -47,17 +48,23 @@
   },
   "1156": {
    "account": "own",
+   "checked": 1796144611.7278075,
+   "checks": 1,
    "due": 1796144400.0,
    "file": "m/92bc4687d2109913.mp4",
    "file_id": "BAACAgIAAxkDAAIEhGsMUO5_Lv9aRDVytgAByldOSbHbigACLacAAkOLYUjgaarJO8LTzj0E",
-   "links": {},
+   "links": {
+    "tiktok": "https://tiktok.com/@1rlandectv/video/7714381681074998567",
+    "youtube": "https://www.youtube.com/shorts/svRUy-46Gws"
+   },
    "posts": {
     "tiktok": "6b0efaab18914b532329d47b",
     "youtube": "6b0efaab6ff0c953ae2952e9"
    },
    "problems": {},
+   "sent": 1796144611.7278075,
    "slot": "2026-12-01T17:00",
-   "state": "scheduled",
+   "state": "sent",
    "text": "чипсы вареные вареные футболки новый бонх | cooked chips, cooked t-shirts, new bonh #gta6 #гта6",
    "who": "own"
   },
@@ -93,10 +100,10 @@
   "1156": {
    "base": "#1 · 2:25 · 22 сек\n«ну всё побежал мальчик побежал вот и код 0 -4 -20 так стеллянные мерные стаканы горелки чипсы вареные вареные футболки новый бонх»\nhttps://www.twitch.tv/videos/2940388847?t=0h02m24s\n✍️ чипсы вареные вареные футболки новый бонх | cooked chips, cooked t-shirts, new bonh #gta6 #гта6",
    "done": {
-    "post": "scheduled"
+    "post": "sent"
    },
    "notes": [
-    "🤖 выбрал сам, в Buffer, выйдет вт 01.12 в 17:00 (🚫 — убрать)"
+    "✅ ушло: тт, ютуб\nтт: https://tiktok.com/@1rlandectv/video/7714381681074998567\nютуб: https://www.youtube.com/shorts/svRUy-46Gws"
    ],
    "tg_ok": false,
    "who": "own"
