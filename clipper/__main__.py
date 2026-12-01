@@ -218,8 +218,19 @@ def cmd_probe(cfg, args):
         if ch.startswith("kick:"):   # show what Kick's API gives, to see which fields can be relied on
             import json as _json
             js = kick._get_json(f"https://kick.com/api/v2/channels/{ch[5:]}/videos")
-            first = (js if isinstance(js, list) else (js.get("data") or []))[:1]
-            log("kick item: " + _json.dumps(first, ensure_ascii=False)[:300])
+            items = js if isinstance(js, list) else (js.get("data") or [])
+            log("kick item: " + _json.dumps(items[:1], ensure_ascii=False)[:300])
+            log("ссылки на видео в списке: " + ", ".join(
+                f"{((it.get('video') or {}).get('uuid') or '?')[:8]}={'есть' if it.get('source') else 'нет'}" for it in items[:6]))
+            for it in items[:2]:
+                uuid = (it.get("video") or {}).get("uuid")
+                if uuid:
+                    try:
+                        v = kick._get_json(f"https://kick.com/api/v1/video/{uuid}")
+                        log(f"запасной адрес {uuid[:8]}: source={'есть' if (v.get('source') or (v.get('livestream') or {}).get('source')) else 'нет'}, "
+                            f"ключи: {sorted(v)[:14]}")
+                    except Exception as e:
+                        log(f"запасной адрес {uuid[:8]}: {e}")
         vods = twitch.list_vods(ch, 5)
         log(f"{ch}: эфиров {len(vods)}: " + ", ".join(
             f"{v['id']} ({int(v['duration'] // 60)} мин{', идёт' if v['recording'] else ''})" for v in vods))

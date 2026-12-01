@@ -79,6 +79,15 @@ def _item(vid):
     js = _get_json(f"https://kick.com/api/v2/channels/{slug}/videos")
     for it in (js if isinstance(js, list) else (js.get("data") or js.get("videos") or [])):
         if ((it.get("video") or {}).get("uuid") or it.get("uuid")) == uuid:
+            if not it.get("source"):   # the list sometimes hides the playlist: ask the video itself
+                try:
+                    v = _get_json(f"https://kick.com/api/v1/video/{uuid}")
+                    src = v.get("source") or ((v.get("livestream") or {}).get("source"))
+                    if src:
+                        it = dict(it, source=src)
+                except Exception as e:
+                    from .util import log
+                    log(f"Kick: у записи {uuid} нет ссылки на видео, запасной адрес тоже не ответил ({e})")
             return slug, it
     raise RuntimeError(f"эфир {uuid} не найден у канала {slug} (Kick уже удалил его?)")
 
