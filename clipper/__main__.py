@@ -222,15 +222,9 @@ def cmd_probe(cfg, args):
             log("kick item: " + _json.dumps(items[:1], ensure_ascii=False)[:300])
             log("ссылки на видео в списке: " + ", ".join(
                 f"{((it.get('video') or {}).get('uuid') or '?')[:8]}={'есть' if it.get('source') else 'нет'}" for it in items[:6]))
-            for it in items[:2]:
-                uuid = (it.get("video") or {}).get("uuid")
-                if uuid:
-                    try:
-                        v = kick._get_json(f"https://kick.com/api/v1/video/{uuid}")
-                        log(f"запасной адрес {uuid[:8]}: source={'есть' if (v.get('source') or (v.get('livestream') or {}).get('source')) else 'нет'}, "
-                            f"ключи: {sorted(v)[:14]}")
-                    except Exception as e:
-                        log(f"запасной адрес {uuid[:8]}: {e}")
+            done_items = [it for it in items if not it.get("is_live") and (it.get("video") or {}).get("uuid")]
+            if done_items:
+                _probe_kick_sources(ch[5:], done_items[0]["video"]["uuid"])
         vods = twitch.list_vods(ch, 5)
         log(f"{ch}: эфиров {len(vods)}: " + ", ".join(
             f"{v['id']} ({int(v['duration'] // 60)} мин{', идёт' if v['recording'] else ''})" for v in vods))
@@ -251,6 +245,41 @@ def cmd_probe(cfg, args):
     log(f"отдельных аудиодорожек: {len(auds)}; источник работает")
     if str(vid).startswith("kick:") or os.environ.get("PROBE_ALIGN"):
         _probe_align(vid, info, work)
+
+
+def _probe_kick_sources(slug, uuid):
+    """Where can the playlist of a Kick recording still be found? Tries every route and says which works."""
+    import re as _re
+    import subprocess
+    from . import kick
+    for url in (f"https://kick.com/api/v2/video/{uuid}", f"https://kick.com/api/v1/video/{uuid}",
+                f"https://kick.com/api/v2/videos/{uuid}", f"https://kick.com/api/v1/videos/{uuid}"):
+        try:
+            v = kick._get_json(url)
+            src = v.get("source") or (v.get("livestream") or {}).get("source") if isinstance(v, dict) else None
+            log(f"  {url.split('kick.com')[1]}: ответ есть, source={'есть' if src else 'нет'}, ключи {sorted(v)[:12] if isinstance(v, dict) else type(v)}")
+        except Exception as e:
+            log(f"  {url.split('kick.com')[1]}: {e}")
+    page = f"https://kick.com/{slug}/videos/{uuid}"
+    try:
+        from curl_cffi import requests as cr
+        r = cr.get(page, impersonate="chrome", timeout=30)
+        html = r.text.replace("\\/", "/")
+        found = sorted(set(_re.findall(r"https://[^\"'\s<>]+?\.m3u8[^\"'\s<>]*", html)))
+        log(f"  страница записи: HTTP {r.status_code}, {len(html)} симв., m3u8: {found[:3] or 'нет'}")
+    except Exception as e:
+        log(f"  страница записи: {e}")
+    try:
+        p = subprocess.run(["yt-dlp", "-J", "--no-warnings", page], capture_output=True, text=True, timeout=120)
+        if p.returncode == 0:
+            import json as _json
+            js = _json.loads(p.stdout)
+            fm = [f.get("format_id") for f in js.get("formats") or []]
+            log(f"  yt-dlp: работает, форматов {len(fm)}: {fm[:6]}")
+        else:
+            log(f"  yt-dlp: {(p.stderr or '').strip().splitlines()[-1][:200] if p.stderr else p.returncode}")
+    except Exception as e:
+        log(f"  yt-dlp: {e}")
 
 
 def _probe_align(vid, info, work):
