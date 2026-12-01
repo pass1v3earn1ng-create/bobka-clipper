@@ -6,8 +6,7 @@
  },
  "buffer": {
   "own": {
-   "at": 1796063494.3758395,
-   "key": "659822161a4a",
+   "at": 1796143786.6086404,
    "list": [
     {
      "id": "6b0ba5b38541f09ecbde8454",
@@ -52,9 +51,13 @@
    "file": "m/92bc4687d2109913.mp4",
    "file_id": "BAACAgIAAxkDAAIEhGsMUO5_Lv9aRDVytgAByldOSbHbigACLacAAkOLYUjgaarJO8LTzj0E",
    "links": {},
-   "posts": {},
+   "posts": {
+    "tiktok": "6b0efaab18914b532329d47b",
+    "youtube": "6b0efaab6ff0c953ae2952e9"
+   },
+   "problems": {},
    "slot": "2026-12-01T17:00",
-   "state": "staged",
+   "state": "scheduled",
    "text": "чипсы вареные вареные футболки новый бонх | cooked chips, cooked t-shirts, new bonh #gta6 #гта6",
    "who": "own"
   },
@@ -64,9 +67,13 @@
    "file": "m/0453e897ca313fb3.mp4",
    "file_id": "BAACAgIAAxkDAAIEi2sMVldYnN6vSAweHSTb36JbZ4YWAAJZpwACQ4thSCPcnet4nTgNPQQ",
    "links": {},
-   "posts": {},
+   "posts": {
+    "tiktok": "6b0efaad6ff0c953ae295323",
+    "youtube": "6b0efaacc40959aa1d76efac"
+   },
+   "problems": {},
    "slot": "2026-12-02T17:00",
-   "state": "staged",
+   "state": "scheduled",
    "text": "давай в смысле подход провален я же сделал сдум | failed, i did it i give up #gta6 #гта6",
    "who": "own"
   }
@@ -85,18 +92,22 @@
   },
   "1156": {
    "base": "#1 · 2:25 · 22 сек\n«ну всё побежал мальчик побежал вот и код 0 -4 -20 так стеллянные мерные стаканы горелки чипсы вареные вареные футболки новый бонх»\nhttps://www.twitch.tv/videos/2940388847?t=0h02m24s\n✍️ чипсы вареные вареные футболки новый бонх | cooked chips, cooked t-shirts, new bonh #gta6 #гта6",
-   "done": {},
+   "done": {
+    "post": "scheduled"
+   },
    "notes": [
-    "🤖 выбрал сам, в очереди: вт 01.12 в 17:00 (не нравится — жми 🚫)"
+    "🤖 выбрал сам, в Buffer, выйдет вт 01.12 в 17:00 (🚫 — убрать)"
    ],
    "tg_ok": false,
    "who": "own"
   },
   "1163": {
    "base": "#1 · 38:22 · 22 сек\n«да давай да давай блять в смысле подход провален я же сделал сдум»\nhttps://www.twitch.tv/videos/2940393310?t=0h38m22s\n✍️ давай в смысле подход провален я же сделал сдум | failed, i did it i give up #gta6 #гта6",
-   "done": {},
+   "done": {
+    "post": "scheduled"
+   },
    "notes": [
-    "🤖 выбрал сам, в очереди: ср 02.12 в 17:00 (не нравится — жми 🚫)"
+    "🤖 выбрал сам, в Buffer, выйдет ср 02.12 в 17:00 (🚫 — убрать)"
    ],
    "tg_ok": false,
    "who": "own"
