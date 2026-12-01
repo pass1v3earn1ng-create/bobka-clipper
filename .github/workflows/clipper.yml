@@ -123,6 +123,15 @@ jobs:
             git push -q origin "HEAD:$GITHUB_REF_NAME"
           fi
 
+      - name: Картинки клипов для проверки (ветка previews)
+        if: success() && steps.check.outputs.todo != ''
+        continue-on-error: true
+        working-directory: ${{ env.PROJ }}
+        run: |
+          python -m clipper previews clips /tmp/previews \
+            && bash scripts/push_previews.sh /tmp/previews "$(date -u +%Y-%m-%d_%H%M)_${{ github.run_number }}" \
+            || echo "картинки не вышли — клипам это не мешает"
+
       - name: Сбой — пишу в Telegram
         if: failure()
         env:

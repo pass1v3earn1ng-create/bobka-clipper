@@ -390,9 +390,15 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             ru, en = subtitles(raw, c, cfg, subs_asr) if subs_asr else ([], [])
             ed = edit.plan(c, src_dur, ru, raw, cfg)          # jump cuts, punch-in, hook title
             brain = c.get("llm") or {}
-            hook = captions._fit(captions.clean(brain.get("hook") or ""), 34)
+            hook, hook_src = captions._fit(captions.clean(brain.get("hook") or ""), 34), "мозг"
+            if cfg.get("edit_hook", True) and len(hook) < 6 and llm.provider(cfg):
+                # no title from the ranking: the brain writes one from the clip's own words
+                hook = captions._fit(captions.clean(llm.title(cfg, " ".join(x["text"] for x in ru)) or ""), 34)
+                hook_src = "мозг по тексту клипа"
             if cfg.get("edit_hook", True) and len(hook) >= 6:   # the brain's title beats the heuristic one
                 ed["hook"] = hook
+            else:
+                hook_src = "запасной"
             ru = edit.apply_times(ru, ed["segments"])
             en = edit.apply_times(en, ed["segments"])
             dur = ed["out_dur"]
@@ -413,8 +419,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             out = os.path.join(outdir, f"{name}.mp4")
             render.render(c["piece"], c["start"] - c["origin"], src_dur, cgeo, out, workdir, cfg.fps,
                           os.path.basename(ass), ed["segments"], ed["zoom"], overlay=overlay)
-            if ed["cut"] >= 0.5:
-                log(f"  монтаж: вырезано {ed['cut']} с пауз, зум на {ed['zoom']}, заголовок «{ed['hook']}»")
+            log(f"  монтаж: вырезано {ed['cut']} с пауз, зум на {ed['zoom']}, заголовок «{ed['hook']}» ({hook_src})")
             clean = None
             if cfg.send_clean_copy:
                 clean = os.path.join(outdir, f"{name}_clean.mp4")
@@ -426,7 +431,8 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             r = {"rank": rank_i, "path": out, "clean": clean, "start": round(c["start"], 2),
                  "end": round(c["end"], 2), "dur": round(dur, 2), "said": said,
                  "why": (c.get("llm") or {}).get("why", ""), "marked": c["marked"],
-                 "loud_db": c["loud_db"], "score": round(c["final"], 2),
+                 "loud_db": c["loud_db"], "score": round(c["final"], 2), "hook": ed["hook"],
+                 "brain": (c.get("llm") or {}).get("score"),
                  "link": src.link(c["start"])}
             results.append(r)
             log(f"клип {rank_i}: {hms(c['start'])} +{dur:.0f}с «{said[:60]}»")

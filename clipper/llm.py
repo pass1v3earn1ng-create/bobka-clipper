@@ -25,7 +25,7 @@ dialogue score low. Be strict: most candidates are not 7+.
 Cut points inside the window: start right where the situation begins (never in the middle of a sentence),
 end right after the punchline or the reaction.
 {brief}
-For every candidate you score 6 or more also write:
+For every candidate you score 5 or more also write:
 - "hook": the title on screen for the first seconds, max 6 words, {hook_lang}; it makes people stay to see
   what happens, using only what really happens (no lies, no clickbait).
 {captions}
@@ -250,6 +250,31 @@ Only describe what really happens in the clip; never invent events. Reply with t
 CAP_OTHER = """Write the caption for a TikTok / YouTube Shorts clip cut from someone else's stream.
 English, max 100 characters, lowercase, punchy but plain, describes only what happens; end with the given
 mention and hashtags exactly as given. No emojis, no swearing. Reply with the caption only."""
+
+
+TITLE_SYS = """You write the title that stays on top of a short vertical clip from a live stream.
+It makes people stay to see what happens: max 6 words, {lang}, lowercase, plain words, only what really
+happens in the clip (no lies, no clickbait).
+{brief}
+{voice}
+Reply with JSON only: {{"hook": "..."}}"""
+
+
+def title(cfg, said):
+    """A title written from what is said in the finished clip, when the ranking gave none."""
+    if not provider(cfg) or not (said or "").strip() or _STATE.get("dead"):
+        return None
+    other = bool(cfg.get("is_other"))
+    lang = "in English" if other or (cfg.get("language") or "ru") != "ru" else "in Russian"
+    try:
+        out = _json(_call(cfg, TITLE_SYS.format(lang=lang, brief=_brief(cfg), voice=VOICE),
+                          f"What is said in the clip: {said[:1500]}", 150))
+    except Exception as e:
+        log(f"заголовок через {_name(cfg)} не вышел ({e})")
+        return None
+    if isinstance(out, list):
+        out = out[0] if out else None
+    return str(out.get("hook") or "").strip() if isinstance(out, dict) else None
 
 
 def caption(cfg, said, english, extra=""):

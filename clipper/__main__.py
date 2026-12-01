@@ -1,4 +1,4 @@
-"""python -m clipper check | run | post | file | test-telegram"""
+"""python -m clipper check | run | post | file | probe | previews | test-telegram"""
 import argparse
 import copy
 import os
@@ -358,7 +358,14 @@ def main():
     p.add_argument("--pages-url", default="")
     p.add_argument("--github-output", default="")
     sub.add_parser("test-telegram")
+    p = sub.add_parser("previews")
+    p.add_argument("src")
+    p.add_argument("dst")
     args = ap.parse_args()
+    if args.cmd == "previews":   # pictures only, no config or secrets needed
+        from . import preview
+        preview.make(args.src, args.dst)
+        return
     cfg = config.load()
     {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file, "probe": cmd_probe,
      "test-telegram": cmd_test_telegram}[args.cmd](cfg, args)
