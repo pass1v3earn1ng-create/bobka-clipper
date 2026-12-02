@@ -445,6 +445,23 @@
    "hits": 8,
    "how": "рамка вебки"
   },
+  "kick:oops-games": {
+   "box": [
+    0.7583,
+    0.1889,
+    0.2167,
+    0.2185
+   ],
+   "face": [
+    0.8448,
+    0.2451,
+    0.0341,
+    0.0751
+   ],
+   "frames": 12,
+   "hits": 12,
+   "how": "рамка вебки"
+  },
   "rpoxu": {
    "box": [
     0.0,
@@ -634,10 +651,13 @@
    "title": "get put on"
   },
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
-   "at": "2026-12-02 01:17",
+   "at": "2026-12-02 02:03",
    "attempts": 1,
+   "channel": "kick:oops-games",
+   "clips": 2,
    "error": "ffmpeg failed: exit 183: [hls @ 0x607a8482ff40] URL https://d26yk4zpyhjeeq.cloudfront.net/v1/segment/a837d8e4b9178bea1b3911d9b2fe01ff7553ef20/production-kick-vod/95cc22b3-13d1-4db8-8d93-2d6dcc2c6d51/3/0 is not in allowed_segment_extensions, consider updating hls.c and submitting a patch to ffmpeg-de",
-   "status": "error"
+   "status": "done",
+   "title": "GTA 6 на PS5 — день 2 | Сюжетное прохождение с Русланом • 18+"
   }
  }
 }
