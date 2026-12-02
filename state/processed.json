@@ -585,6 +585,7 @@
  },
  "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1a971-1190-7578-bf68-2ac6192af111": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": "kick:fullyhoodrich",
@@ -697,9 +698,10 @@
    "title": "GTA поглинає  | !моно !тг"
   },
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": {
-   "at": "2026-12-02 00:18",
+   "at": "2026-12-02 17:22",
    "channel": "kick:fullyhoodrich",
-   "status": "skipped",
+   "clips": 0,
+   "status": "done",
    "title": "Why u need to start a credit repair business"
   },
   "kick:fullyhoodrich/01a1a971-1190-7578-bf68-2ac6192af111": {
