@@ -36,10 +36,10 @@ def _gql(query, variables):
     return js["data"]
 
 
-def twitch_leads(lang, pages=12):
+def twitch_leads(lang, pages=60):
     out, after = [], None
     for _ in range(pages):
-        data = _gql(Q_STREAMS, {"first": 100, "after": after, "langs": [lang]})
+        data = _gql(Q_STREAMS, {"first": 30, "after": after, "langs": [lang]})   # Twitch allows 30 a page
         edges = ((data or {}).get("streams") or {}).get("edges") or []
         if not edges:
             break
@@ -57,7 +57,7 @@ def twitch_leads(lang, pages=12):
         last_v = int((edges[-1]["node"] or {}).get("viewersCount") or 0)
         if last_v < MIN_V or not ((data["streams"].get("pageInfo") or {}).get("hasNextPage")) or not after:
             break
-        time.sleep(0.5)
+        time.sleep(0.3)
     return out
 
 
