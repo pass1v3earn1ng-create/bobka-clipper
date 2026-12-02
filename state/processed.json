@@ -493,19 +493,19 @@
   },
   "ketadel_": {
    "box": [
-    0.7792,
-    0.2889,
-    0.2208,
-    0.337
+    0.6896,
+    0.2926,
+    0.3104,
+    0.4037
    ],
    "face": [
-    0.821,
-    0.4093,
-    0.069,
-    0.1704
+    0.8355,
+    0.4126,
+    0.0702,
+    0.1629
    ],
-   "frames": 14,
-   "hits": 8,
+   "frames": 12,
+   "hits": 7,
    "how": "рамка вебки"
   },
   "kick:oops-games": {
@@ -545,7 +545,7 @@
  },
  "demos": {
   "fasolya373": "2944437341",
-  "ketadel_": "2934470011",
+  "ketadel_": "2946538588",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "rpoxu": "2945421573"
  },
@@ -612,10 +612,12 @@
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
   "2944437341": {
-   "at": "2026-12-02 01:44",
+   "at": "2026-12-02 11:39",
+   "brain_tries": 1,
    "channel": "fasolya373",
    "clips": 4,
-   "status": "done",
+   "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
+   "status": "retry",
    "title": "ForgeRP Трайбл Мейкерс двіжує | Promo: FSL QuantRP"
   },
   "2945421573": {
@@ -624,6 +626,13 @@
    "clips": 1,
    "status": "done",
    "title": "КОХАННА НА ВИЖИВАННЯ два випуски | !збір !тг !інст"
+  },
+  "2946538588": {
+   "at": "2026-12-02 11:24",
+   "channel": "ketadel_",
+   "clips": 2,
+   "status": "done",
+   "title": "GTA поглинає  | !моно !тг"
   },
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": {
    "at": "2026-12-02 00:18",
@@ -645,10 +654,12 @@
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": {
-   "at": "2026-12-02 06:01",
+   "at": "2026-12-02 11:09",
+   "brain_tries": 1,
    "channel": "kick:fullyhoodrich",
    "clips": 6,
-   "status": "done",
+   "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
+   "status": "retry",
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a1c317-b040-7c31-8f6b-7ccdbd1ecc81": {
