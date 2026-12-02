@@ -363,6 +363,27 @@ def _intake(cfg, tg, st, msg):
         tg.reply(msg["message_id"], "режу для денег:\n" + "\n".join(rows) if rows else
                  "сейчас никого. пришли ссылку на твич стримера из кампании — и теги из её правил")
         return
+    folder = re.search(r"https?://drive\.google\.com/drive/(?:u/\d+/)?folders/[\w-]{10,}\S*", text)
+    if folder:   # a repost campaign: their ready videos go to her repost pages
+        from . import reposts
+        fid = reposts.folder_id(folder.group(0)) or "x"
+        link = re.search(r"https?://\S*(?:contentrewards\.com|whop\.com)\S*", text)
+        plain = re.sub(r"https?://\S+|[#@]\S+", " ", low)   # the name: her own words, not the links
+        words = [w for w in re.findall(r"[a-z0-9]{3,20}", plain) if w not in ("repost", "reposts")]
+        name = re.sub(r"[^a-z0-9_-]+", "-", (words[0] if words and not words[0].isdigit() else fid[:8]).lower())[:20]
+        key = f"repost:{name}"
+        tags = " ".join(dict.fromkeys(t.lower() for t in re.findall(r"#\w+", text) if t.lower() != "#ad"))
+        mention = " ".join(dict.fromkeys(re.findall(r"(?<![\w/])@[\w.]{2,30}", text)))
+        c = campaigns.add(d, key, mention, tags, link.group(0) if link else "", 30)
+        c.update(folder=folder.group(0), name=name)
+        campaigns.save(d)
+        has_key = bool(cfg.buffer_keys.get("reposts"))
+        tg.reply(msg["message_id"], f"беру репосты «{name}» 👌 по 3 ролика в день из папки пришлю сюда с ✅ / ❌"
+                 + (f"\nв подписи будет: #ad {mention} {tags}".replace("  ", " ").rstrip() if (mention or tags) else
+                    "\nесли кампания просит @ или #теги — пришли их таким же сообщением с той же ссылкой")
+                 + ("" if has_key else "\nключа Buffer для страниц репостов нет (секрет BUFFER_KEY_REPOSTS) — "
+                                       "пока буду отдавать ролики выложить руками"))
+        return
     nicks = [n for n in dict.fromkeys(re.findall(r"twitch\.tv/([a-z0-9_]{3,25})", low)) if n not in NOT_CHANNELS]
     nicks += [f"kick:{n}" for n in dict.fromkeys(kick.channels_in(low))]
     link = re.search(r"https?://\S*(?:contentrewards\.com|whop\.com)\S*", text)
@@ -390,7 +411,8 @@ def _intake(cfg, tg, st, msg):
                 "\nтеги и @ из правил кампании пришли таким же сообщением со ссылкой — допишу в подписи"))
 
 
-WHOSE = {"own": "твои сети", "clips": "аккаунты для нарезок", "hoodrich": "страницы Hoodrich"}
+WHOSE = {"own": "твои сети", "clips": "аккаунты для нарезок", "hoodrich": "страницы Hoodrich",
+         "reposts": "страницы репостов"}
 
 
 def _check_keys(cfg, tg, st, force=False):

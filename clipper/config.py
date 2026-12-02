@@ -4,6 +4,7 @@ Own channel uses the top-level settings. Other streamers (clipping campaigns) ar
 under `others`; each may override any setting for its own streams."""
 import copy
 import os
+import re
 
 from .util import ROOT, log
 
@@ -63,6 +64,7 @@ DEFAULTS = {
     "backlog_per_run": 1,
     "others": [],
     "demos": [],              # streamers who might pay for clips: their latest stream is cut once, as a sample
+    "reposts": [],            # repost campaigns: {name, folder: Google Drive link, mention, hashtags, per_day}
 }
 
 # what changes by default for somebody else's channel
@@ -146,6 +148,19 @@ def _others(raw):
     return out
 
 
+def _reposts(raw):
+    out = []
+    for r in raw or []:
+        if not isinstance(r, dict) or not str(r.get("folder") or "").strip():
+            continue
+        r = dict(r)
+        name = re.sub(r"[^a-z0-9_-]+", "-", str(r.get("name") or r.get("key", "")[7:] or "repost").lower()).strip("-")[:20]
+        r["key"] = r.get("key") or f"repost:{name or 'repost'}"
+        r["name"] = r.get("name") or name
+        out.append(r)
+    return out
+
+
 def load(path=None):
     cfg = copy.deepcopy(DEFAULTS)
     path = path or os.environ.get("CLIPPER_CONFIG") or os.path.join(ROOT, "config.yaml")
@@ -162,11 +177,14 @@ def load(path=None):
     cfg["channel"] = str(cfg["channel"]).strip().lower()
     cfg["others"] = _others(cfg.get("others"))
     cfg["demos"] = [o["channel"] for o in _others(cfg.get("demos"))]
+    cfg["reposts"] = _reposts(cfg.get("reposts"))
     listed = {o["channel"] for o in cfg["others"]}
     try:   # streamers she sent to the bot (state/campaigns.json)
         from . import campaigns
         cfg["others"] += [o for o in _others(campaigns.active()) if o["channel"] not in listed
                           and o["channel"] != cfg["channel"]]
+        have = {r["key"] for r in cfg["reposts"]}
+        cfg["reposts"] += [r for r in _reposts(campaigns.reposts()) if r["key"] not in have]
     except Exception as e:
         log(f"список кампаний не прочитался ({e})")
     _normalize(cfg)
@@ -208,6 +226,18 @@ def for_channel(cfg, channel):
     ch = (channel or "").strip().lower()
     if not ch or ch == cfg["channel"]:
         return cfg
+    if ch.startswith("repost:"):   # a repost campaign: their ready videos on her repost pages
+        e = next((r for r in cfg.get("reposts") or [] if r["key"] == ch), {"key": ch})
+        c = Cfg(copy.deepcopy(dict(cfg)))
+        c.update(OTHER_DEFAULTS)
+        c.update(hashtags="", post_times=[], autopost=True, yt_category="24", cam_box=None)
+        for k in ("mention", "mentions", "hashtags", "disclosure", "timezone", "yt_category"):
+            if e.get(k) is not None:
+                c[k] = e[k]
+        c["post_account"] = e.get("post_account") or "reposts"
+        _normalize(c)
+        c.update(channel_key=ch, is_other=True, label=f"🔁 репост · {e.get('name') or ch[7:]}\n")
+        return c
     entries = [o for o in cfg["others"] if o["channel"] == ch] or [{"channel": ch}]   # a one-off link
     for o in entries:
         if o["channel"] == ch:

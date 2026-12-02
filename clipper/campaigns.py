@@ -33,6 +33,8 @@ def active(d=None):
     now = time.time()
     out = []
     for nick, c in sorted(d["list"].items()):
+        if nick.startswith("repost:"):   # a folder of ready videos, not a streamer to cut
+            continue
         if c.get("until", 0) > now:
             e = {"channel": nick}
             for k in ("mention", "hashtags"):
@@ -61,3 +63,18 @@ def pop_expired(d):
     for n in gone:
         d["list"].pop(n)
     return gone
+
+
+def reposts(d=None):
+    """Repost campaigns she sent to the bot (a Google Drive folder link), in config.yaml `reposts` shape."""
+    d = d or load()
+    now = time.time()
+    out = []
+    for key, c in sorted(d["list"].items()):
+        if key.startswith("repost:") and c.get("until", 0) > now and c.get("folder"):
+            e = {"key": key, "name": c.get("name") or key[7:], "folder": c["folder"], "campaign": c.get("link", "")}
+            for k in ("mention", "hashtags"):
+                if c.get(k):
+                    e[k] = c[k]
+            out.append(e)
+    return out

@@ -389,6 +389,7 @@ def main():
     p.add_argument("--pages-url", default="")
     p.add_argument("--github-output", default="")
     sub.add_parser("test-telegram")
+    sub.add_parser("reposts")
     p = sub.add_parser("previews")
     p.add_argument("src")
     p.add_argument("dst")
@@ -404,6 +405,10 @@ def main():
         scout.run(args.dst)
         return
     cfg = config.load()
+    if args.cmd == "reposts":
+        from . import reposts
+        reposts.run(cfg)
+        return
     {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file, "probe": cmd_probe,
      "test-telegram": cmd_test_telegram}[args.cmd](cfg, args)
 

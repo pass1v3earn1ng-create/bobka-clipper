@@ -155,3 +155,17 @@ demos:
   - rpoxu                   # twitch, укр., GTA VI, 80 тыс. фолловеров
   - fasolya373              # twitch, укр., GTA V RP, ~70 зрителей
   - kick.com/oops-games     # kick, рус., GTA 6 на PS5
+
+# Кампании «репост» (Content Rewards): бренд даёт готовые ролики в открытой папке Google Drive и платит
+# за просмотры. Бот берёт по per_day новых роликов в сутки, подгоняет под 9:16, пишет подпись по кадрам
+# и шлёт в Telegram с ✅ / ❌; ✅ — выкладывает на страницы репостов (секрет BUFFER_KEY_REPOSTS).
+# Проще всего добавить кампанию сообщением боту: «название ссылка_на_папку @упоминание #теги».
+# Музыкальные кампании не берём (им нужен официальный звук, автовыкладка его не ставит),
+# и кампании, где ИИ-люди изображают настоящих покупателей, — тоже.
+reposts: []
+#  - name: nsketch
+#    folder: https://drive.google.com/drive/folders/...
+#    mention: "@nsketch.ai"
+#    hashtags: "#nsketch"
+#    per_day: 3
+#    about: "AI app that turns sketches into images"   # подсказка мозгу для подписи

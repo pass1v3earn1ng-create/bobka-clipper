@@ -52,6 +52,7 @@ jobs:
           BUFFER_KEY_HOODRICH: ${{ secrets.BUFFER_KEY_HOODRICH }}   # more sets of networks: one free Buffer each
           BUFFER_KEY_OWN2: ${{ secrets.BUFFER_KEY_OWN2 }}
           BUFFER_KEY_OWN3: ${{ secrets.BUFFER_KEY_OWN3 }}
+          BUFFER_KEY_REPOSTS: ${{ secrets.BUFFER_KEY_REPOSTS }}
           BUFFER_KEY_2: ${{ secrets.BUFFER_KEY_2 }}
           BUFFER_KEY_3: ${{ secrets.BUFFER_KEY_3 }}
         run: |
@@ -138,6 +139,7 @@ jobs:
           BUFFER_KEY_HOODRICH: ${{ secrets.BUFFER_KEY_HOODRICH }}   # more sets of networks: one free Buffer each
           BUFFER_KEY_OWN2: ${{ secrets.BUFFER_KEY_OWN2 }}
           BUFFER_KEY_OWN3: ${{ secrets.BUFFER_KEY_OWN3 }}
+          BUFFER_KEY_REPOSTS: ${{ secrets.BUFFER_KEY_REPOSTS }}
           BUFFER_KEY_2: ${{ secrets.BUFFER_KEY_2 }}
           BUFFER_KEY_3: ${{ secrets.BUFFER_KEY_3 }}
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}

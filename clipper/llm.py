@@ -102,10 +102,13 @@ def gemini_models(cfg):
     return _STATE["models"]
 
 
-def _gemini(cfg, system, user, max_tokens, as_json):
+def _gemini(cfg, system, user, max_tokens, as_json, images=None):
+    import base64
     import requests
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}}
+             for b in images or []] + [{"text": user}]
     body = {"systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "contents": [{"role": "user", "parts": parts}],
             "safetySettings": [{"category": c, "threshold": "BLOCK_ONLY_HIGH"} for c in (
                 "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
                 "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT")],
@@ -275,6 +278,30 @@ def title(cfg, said):
     if isinstance(out, list):
         out = out[0] if out else None
     return str(out.get("hook") or "").strip() if isinstance(out, dict) else None
+
+
+DESCRIBE_SYS = """You write the post caption for a short vertical video a brand gave us to repost on TikTok,
+Instagram Reels and YouTube Shorts. You see three frames from it. {about}
+Write in English, about what is actually in the video:
+- "hook": a title for the first seconds, max 6 words;
+- "cap": the caption, max 70 characters (the brand's @ and hashtags are added later).
+{voice}
+Reply with JSON only: {{"hook": "...", "cap": "..."}}"""
+
+
+def describe(cfg, frame_paths, about=""):
+    """Gemini looks at a few frames of a ready-made video and writes its caption (image input is free)."""
+    if provider(cfg) != "gemini" or _STATE.get("dead") or not frame_paths:
+        return None
+    imgs = []
+    for p in frame_paths:
+        with open(p, "rb") as f:
+            imgs.append(f.read())
+    sys_ = DESCRIBE_SYS.format(about=(f"About the brand: {about}" if about else ""), voice=VOICE)
+    out = _json(_gemini(cfg, sys_, "Frames of the video, in order.", 300, True, images=imgs))
+    if isinstance(out, list):
+        out = out[0] if out else None
+    return out if isinstance(out, dict) else None
 
 
 def caption(cfg, said, english, extra=""):
