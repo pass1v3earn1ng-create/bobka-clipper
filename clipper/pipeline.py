@@ -394,7 +394,10 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             ru, en = subtitles(raw, c, cfg, subs_asr) if subs_asr else ([], [])
             ed = edit.plan(c, src_dur, ru, raw, cfg)          # jump cuts, punch-in, hook title
             brain = c.get("llm") or {}
-            hook, hook_src = captions._fit(captions.clean(brain.get("hook") or ""), 34), "мозг"
+            raw_hook = captions.clean(brain.get("hook") or "")
+            hook, hook_src = captions._fit(raw_hook, 34), "мозг"
+            if len(raw_hook) > 34:   # a cut title reads as nonsense: ask for a shorter one instead
+                hook = ""
             if cfg.get("edit_hook", True) and len(hook) < 6 and llm.provider(cfg):
                 # no title from the ranking: the brain writes one from the clip's own words
                 hook = captions._fit(captions.clean(llm.title(cfg, " ".join(x["text"] for x in ru)) or ""), 34)

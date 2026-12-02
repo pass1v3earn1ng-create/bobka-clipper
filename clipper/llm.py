@@ -26,7 +26,7 @@ Cut points inside the window: start right where the situation begins (never in t
 end right after the punchline or the reaction.
 {brief}
 For every candidate you score 5 or more also write:
-- "hook": the title on screen for the first seconds, max 6 words, {hook_lang}; it makes people stay to see
+- "hook": the title on screen for the first seconds, max 6 words and at most 32 characters, {hook_lang}; it makes people stay to see
   what happens, using only what really happens (no lies, no clickbait); never name a game, a place or a person
   that is not clearly said or shown in the moment.
 {captions}
@@ -257,7 +257,7 @@ mention and hashtags exactly as given. No emojis, no swearing. Reply with the ca
 
 
 TITLE_SYS = """You write the title that stays on top of a short vertical clip from a live stream.
-It makes people stay to see what happens: max 6 words, {lang}, lowercase, plain words, only what really
+It makes people stay to see what happens: max 6 words and at most 30 characters, {lang}, lowercase, plain words, only what really
 happens in the clip (no lies, no clickbait); never name a game, a place or a person that the clip doesn't name.
 {brief}
 {voice}
