@@ -70,17 +70,23 @@
   },
   "1163": {
    "account": "own",
+   "checked": 1796233849.2878163,
+   "checks": 1,
    "due": 1796230800.0,
    "file": "m/0453e897ca313fb3.mp4",
    "file_id": "BAACAgIAAxkDAAIEi2sMVldYnN6vSAweHSTb36JbZ4YWAAJZpwACQ4thSCPcnet4nTgNPQQ",
-   "links": {},
+   "links": {
+    "tiktok": "https://tiktok.com/@1rlandectv/video/7714753964947885345",
+    "youtube": "https://www.youtube.com/watch?v=TCLWSdUClOg"
+   },
    "posts": {
     "tiktok": "6b0efaad6ff0c953ae295323",
     "youtube": "6b0efaacc40959aa1d76efac"
    },
    "problems": {},
+   "sent": 1796233849.2878163,
    "slot": "2026-12-02T17:00",
-   "state": "scheduled",
+   "state": "sent",
    "text": "давай в смысле подход провален я же сделал сдум | failed, i did it i give up #gta6 #гта6",
    "who": "own"
   }
@@ -111,10 +117,10 @@
   "1163": {
    "base": "#1 · 38:22 · 22 сек\n«да давай да давай блять в смысле подход провален я же сделал сдум»\nhttps://www.twitch.tv/videos/2940393310?t=0h38m22s\n✍️ давай в смысле подход провален я же сделал сдум | failed, i did it i give up #gta6 #гта6",
    "done": {
-    "post": "scheduled"
+    "post": "sent"
    },
    "notes": [
-    "🤖 выбрал сам, в Buffer, выйдет ср 02.12 в 17:00 (🚫 — убрать)"
+    "✅ ушло: тт, ютуб\nтт: https://tiktok.com/@1rlandectv/video/7714753964947885345\nютуб: https://www.youtube.com/watch?v=TCLWSdUClOg"
    ],
    "tg_ok": false,
    "who": "own"
