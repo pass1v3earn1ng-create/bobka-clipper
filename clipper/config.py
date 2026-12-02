@@ -59,6 +59,8 @@ DEFAULTS = {
     "swear_boost": True,      # swearing makes a moment hotter (off for campaigns that want it clean)
     "avoid_slurs": False,     # never offer moments with slurs (campaigns: don't make the streamer look bad)
     "min_brain_score": 5.0,   # the brain's 0-10 score a moment needs to become a clip
+    "backlog": False,         # campaigns: also cut the streamer's older streams (see OTHER_DEFAULTS)
+    "backlog_per_run": 1,
     "others": [],
 }
 
@@ -74,6 +76,8 @@ OTHER_DEFAULTS = {
     "disclosure": "#ad",      # Content Rewards: a paid clip has to say so
     "avoid_slurs": True,
     "min_brain_score": 6.0,   # paid pages: only what the brain really likes (5s were dull talk)
+    "backlog": False,         # true: the campaign pays for all his content — older streams get cut too
+    "backlog_per_run": 1,     # older streams per run (new ones always go first)
 }
 NULLABLE = ("cam_box", "language")
 

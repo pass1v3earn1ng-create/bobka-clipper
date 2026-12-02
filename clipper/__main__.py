@@ -55,12 +55,18 @@ def _new_vods(cfg, st, twitch, channel):
     own = channel == cfg["channel"] and not cfg.get("is_other")
     first_run = not any(r.get("channel", cfg["channel"] if own else None) == channel
                         for r in st["vods"].values())
-    vods = twitch.list_vods(channel, limit=5)
+    # campaigns that pay for all of the streamer's content: his older streams too, a few per run
+    backlog = bool(cfg.get("is_other") and cfg.get("backlog"))
+    old_cap, old_taken = int(cfg.get("backlog_per_run") or 1), 0
+    vods = twitch.list_vods(channel, limit=20 if backlog else 5)
     if not vods:
         log(f"{channel}: нет сохранённых эфиров"
             + (" — проверь, что в Twitch включено «Сохранять прошлые трансляции»" if own else ""))
     for v in vods:
-        if state.is_finished(st, v["id"]):
+        rec = st["vods"].get(str(v["id"])) or {}
+        if state.is_finished(st, v["id"]) and not (backlog and rec.get("status") == "skipped"):
+            continue
+        if backlog and rec.get("status") == "skipped" and old_taken >= old_cap:
             continue
         if v["recording"]:
             log(f"{channel} {v['id']} ещё идёт — нарежу после конца эфира")
@@ -71,9 +77,15 @@ def _new_vods(cfg, st, twitch, channel):
             continue
         ended = (info.get("timestamp") or 0) + (info.get("duration") or 0)
         if ended and time.time() - ended > float(cfg.max_vod_age_hours) * 3600:
-            state.mark(st, v["id"], "skipped", title=(info.get("title") or "")[:80], channel=channel)
-            log(f"{channel} {v['id']} старше {cfg.max_vod_age_hours} ч — пропускаю")
-            continue
+            if backlog and old_taken < old_cap:
+                old_taken += 1
+                log(f"{channel} {v['id']}: старая запись — режу, кампания берёт весь его контент")
+            else:
+                if rec.get("status") != "skipped":
+                    state.mark(st, v["id"], "skipped", title=(info.get("title") or "")[:80], channel=channel)
+                    log(f"{channel} {v['id']} старше {cfg.max_vod_age_hours} ч — "
+                        + ("дойду до неё в следующие запуски" if backlog else "пропускаю"))
+                continue
         todo.append(v["id"])
         if v["id"].startswith("kick:"):   # yt-dlp does not say the Kick channel the way we name it
             st.setdefault("kick_channel", {})[v["id"]] = channel
