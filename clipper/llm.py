@@ -150,8 +150,8 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             text = _text(cand)
             if text.strip():
                 _STATE["answered"] = True
-                if model in spare:       # a stand-in while the big ones are busy: not remembered
-                    return text
+                if model in spare or "lite" in model.lower():   # a stand-in while the big ones are busy:
+                    return text                                  # not moved up, not remembered
                 if models[0] != model:   # remember what works for the rest of the run
                     models.remove(model)
                     models.insert(0, model)
