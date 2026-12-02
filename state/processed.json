@@ -324,6 +324,31 @@
    ],
    "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a22f0a-39a8-7855-bfda-4406220c27c8",
    "own": false
+  },
+  {
+   "at": 1796171136.2589366,
+   "clips": [
+    {
+     "caption": "#1 · 1:21:15 · 26 сек\n«should i grab a car first before stacking cars? no get both of them at the same time get a bunch of credit cards and your auto loan at the same time you can get vehicles and credit cards at the same time y'all i've done it multiple times what's that state saying? that shit dinner!»\nсовет про автокредит и карты\nhttps://kick.com/fullyhoodrich/videos/01a22505-1db0-7bab-aa27-852ec98cdfe6\n✍️ #ad @fullyhoodrich how to get an auto loan and credit cards at the #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIE3GsPZZyE65_wmDWjpoUkU5v_jCH5AAKdsQACH4l5SIjhKWVWRZZIPQQ",
+     "mid": 1244,
+     "rank": 1
+    },
+    {
+     "caption": "#2 · 1:05:30 · 26 сек\n«yeah he need to tap in with the school whatever his name is man if you're watching this i'm gonna get you right i'm gonna clean your credit up yeah that shit crazy a four credit score mm -mm if y'all got some shit like that bro like tap in we gotta get y 'all right that's crazy i'm winning debt for »\nкороткое рассуждение про скоринг\nhttps://kick.com/fullyhoodrich/videos/01a22505-1db0-7bab-aa27-852ec98cdfe6\n✍️ #ad @fullyhoodrich crazy i'm winning debt for life oh this about to #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIE3WsPZqZLLQq5qDxM0Fj3EeVr9tNcAAKmsQACH4l5SMxkKwzhYzWuPQQ",
+     "mid": 1245,
+     "rank": 2
+    },
+    {
+     "caption": "#3 · 44:34 · 26 сек\n«there's no gem out there that i don't know you just gotta learn how to bill your credit get access to funding and that's it like it's nothing crazy man you just gotta start take action a lot of people be bullshitting»\nмысль обрывается темой еды\nhttps://kick.com/fullyhoodrich/videos/01a22505-1db0-7bab-aa27-852ec98cdfe6\n✍️ #ad @fullyhoodrich start take action a lot of people be bullshitting #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIE3msPZtVCzviqV1q3WpckEYx9bMtbAAKosQACH4l5SHBGAyFGZxXrPQQ",
+     "mid": 1246,
+     "rank": 3
+    }
+   ],
+   "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6",
+   "own": false
   }
  ],
  "cam": {
@@ -362,8 +387,9 @@
    "how": "рамка вебки"
   }
  },
- "gemini_ok": "gemini-3.8-flash",
+ "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich"
  },
@@ -410,6 +436,24 @@
    "status": "done",
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
+  "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": {
+   "at": "2026-12-02 00:18",
+   "channel": "kick:fullyhoodrich",
+   "status": "skipped",
+   "title": "Why u need to start a credit repair business"
+  },
+  "kick:fullyhoodrich/01a1a971-1190-7578-bf68-2ac6192af111": {
+   "at": "2026-12-02 00:18",
+   "channel": "kick:fullyhoodrich",
+   "status": "skipped",
+   "title": "Why u need to start a credit repair business"
+  },
+  "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": {
+   "at": "2026-12-02 00:18",
+   "channel": "kick:fullyhoodrich",
+   "status": "skipped",
+   "title": "get put on"
+  },
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": {
    "at": "2026-12-01 23:56",
    "channel": "kick:fullyhoodrich",
@@ -429,9 +473,10 @@
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6": {
-   "at": "2026-12-01 23:56",
+   "at": "2026-12-02 00:31",
    "channel": "kick:fullyhoodrich",
-   "status": "skipped",
+   "clips": 3,
+   "status": "done",
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a22f0a-39a8-7855-bfda-4406220c27c8": {
