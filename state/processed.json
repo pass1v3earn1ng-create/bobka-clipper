@@ -478,12 +478,12 @@
    "box": [
     0.0,
     0.4852,
-    0.2396,
+    0.2417,
     0.4333
    ],
    "face": [
-    0.1249,
-    0.593,
+    0.1252,
+    0.595,
     0.0413,
     0.0877
    ],
@@ -541,6 +541,23 @@
    "frames": 10,
    "hits": 7,
    "how": "рамка вебки"
+  },
+  "v_vilsan": {
+   "box": [
+    0.4208,
+    0.0,
+    0.1833,
+    0.1778
+   ],
+   "face": [
+    0.4887,
+    0.0098,
+    0.0235,
+    0.0479
+   ],
+   "frames": 10,
+   "hits": 9,
+   "how": "рамка вебки"
   }
  },
  "demos": {
@@ -552,7 +569,7 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.6-flash",
+ "gemini_ok": "gemini-3.5-flash-lite",
  "kick_channel": {
   "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": "kick:fullyhoodrich",
@@ -615,12 +632,12 @@
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
   },
   "2944437341": {
-   "at": "2026-12-02 12:45",
+   "at": "2026-12-02 13:13",
    "brain_tries": 3,
    "channel": "fasolya373",
    "clips": 4,
    "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
-   "status": "retry",
+   "status": "done",
    "title": "ForgeRP Трайбл Мейкерс двіжує | Promo: FSL QuantRP"
   },
   "2945421573": {
@@ -631,25 +648,31 @@
    "title": "КОХАННА НА ВИЖИВАННЯ два випуски | !збір !тг !інст"
   },
   "2945613609": {
-   "at": "2026-12-02 12:19",
+   "at": "2026-12-02 13:51",
    "brain_tries": 1,
    "channel": "evizik",
+   "clips": 4,
    "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
-   "status": "retry"
+   "status": "done",
+   "title": "Нічний патруль  | PROMO: evizik / Quant RP."
   },
   "2946395747": {
-   "at": "2026-12-02 12:28",
+   "at": "2026-12-02 14:05",
    "brain_tries": 1,
    "channel": "difu3en",
+   "clips": 1,
    "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
-   "status": "retry"
+   "status": "done",
+   "title": "стрімлю як главний герой"
   },
   "2946436247": {
-   "at": "2026-12-02 12:12",
+   "at": "2026-12-02 13:36",
    "brain_tries": 1,
    "channel": "v_vilsan",
+   "clips": 1,
    "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
-   "status": "retry"
+   "status": "done",
+   "title": "🔴Vilsan LIVE"
   },
   "2946538588": {
    "at": "2026-12-02 11:24",
@@ -678,12 +701,12 @@
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": {
-   "at": "2026-12-02 11:54",
+   "at": "2026-12-02 12:57",
    "brain_tries": 2,
    "channel": "kick:fullyhoodrich",
-   "clips": 6,
+   "clips": 0,
    "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
-   "status": "retry",
+   "status": "done",
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a1c317-b040-7c31-8f6b-7ccdbd1ecc81": {
