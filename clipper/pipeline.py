@@ -255,7 +255,8 @@ def pick_moments(raw, comments, cfg):
     marked = [c for c in cands if c["marked"]] if force else []
     rest = [c for c in cands if (not force or not c["marked"]) and has_something(c)]
     if ranked:
-        rest = [c for c in rest if c.get("llm") and c["llm"]["score"] >= min(9.5, 5.0 * strict)]
+        rest = [c for c in rest if c.get("llm")
+                and c["llm"]["score"] >= min(9.5, float(cfg.get("min_brain_score", 5.0)) * strict)]
     if cap:   # only the strongest few of this stream (cands are sorted best first)
         rest = rest[: max(0, cap - len(marked))]
     else:

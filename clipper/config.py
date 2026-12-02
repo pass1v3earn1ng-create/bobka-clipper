@@ -58,6 +58,7 @@ DEFAULTS = {
     "yt_category": "20",      # YouTube category: 20 gaming, 22 people & blogs, 24 entertainment
     "swear_boost": True,      # swearing makes a moment hotter (off for campaigns that want it clean)
     "avoid_slurs": False,     # never offer moments with slurs (campaigns: don't make the streamer look bad)
+    "min_brain_score": 5.0,   # the brain's 0-10 score a moment needs to become a clip
     "others": [],
 }
 
@@ -72,6 +73,7 @@ OTHER_DEFAULTS = {
     "hashtags": "#gta6",
     "disclosure": "#ad",      # Content Rewards: a paid clip has to say so
     "avoid_slurs": True,
+    "min_brain_score": 6.0,   # paid pages: only what the brain really likes (5s were dull talk)
 }
 NULLABLE = ("cam_box", "language")
 
@@ -91,6 +93,7 @@ def _normalize(cfg):
     cfg["clips_min"] = max(0, int(cfg["clips_min"]))
     cfg["clips_max"] = max(0, int(cfg["clips_max"]))
     cfg["strictness"] = min(3.0, max(0.3, float(cfg["strictness"])))
+    cfg["min_brain_score"] = min(9.5, max(0.0, float(cfg.get("min_brain_score") or 5.0)))
     if isinstance(cfg.get("language"), str) and not cfg["language"].strip():
         cfg["language"] = None
     cfg["post_times"] = _times(cfg.get("post_times"))
