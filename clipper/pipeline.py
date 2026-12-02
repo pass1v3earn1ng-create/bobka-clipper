@@ -288,7 +288,17 @@ def pick_moments(raw, comments, cfg):
             c["start"], c["end"] = text.choose_bounds(text.all_words(c["segs"]), c["t"], lo, hi,
                                                       cfg.clip_min_sec, cfg.clip_max_sec,
                                                       cfg.clip_target_sec)
-    return chosen, chatf
+    kept = []
+    for c in chosen:   # best first: a clip that mostly repeats a better one is dropped
+        dup = next((k for k in kept if min(c["end"], k["end"]) - max(c["start"], k["start"])
+                    > 0.35 * min(c["end"] - c["start"], k["end"] - k["start"])), None)
+        if dup and not c["marked"]:
+            log(f"  {hms(c['start'])}: почти тот же кусок, что и {hms(dup['start'])} — не дублирую")
+            continue
+        kept.append(c)
+    if len(kept) < len(chosen):
+        log(f"клипов будет: {len(kept)} (без повторов)")
+    return kept, chatf
 
 
 def subtitles(raw, c, cfg, subs_asr):
