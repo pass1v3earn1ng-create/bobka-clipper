@@ -349,6 +349,31 @@
    ],
    "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6",
    "own": false
+  },
+  {
+   "at": 1796172003.610864,
+   "clips": [
+    {
+     "caption": "#1 · 37:04 · 34 сек\n«the direct creditor i tell them to just pay it and then i'll sweep off like the negative off your report that way they don't get another negative from another from like a random collection agency you see what i'm saying? cause then they're gonna sell off that debt to a collection agency and the coll»\nсхема удаления долгов из кредитного отчета\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich always pay direct creditors first #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIE4msPaQ_olterK6PDTaN4ghg0t-UxAAKwsQACH4l5SKcaea8p_w1aPQQ",
+     "mid": 1250,
+     "rank": 1
+    },
+    {
+     "caption": "#2 · 42:31 · 40 сек\n«there's also a letter that you can send because legally they're not supposed to just close an account they're not supposed to just close an account due to inactivity i forgot what the law like what the letter is but you can like send them that letter i don't know you gotta find it somewhere but ther»\nполезный совет про бизнес кредиты\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich stop closing your business credit accounts #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIE42sPaTm3Tb7QD-bhdXC2nSfcSf_IAAKxsQACH4l5SDiOagPJb2hgPQQ",
+     "mid": 1251,
+     "rank": 2
+    },
+    {
+     "caption": "#3 · 36:41 · 46 сек\n«what if they agree to delete the collection? they have to agree prior to paying it and it has to be in writing like they gotta send you a mail a piece of mail a pay to delete you be having your people do that? pay to delete? yeah yeah you can do that or honestly bro i'm not gonna lie if it's like a »\nкак правильно делать pay to delete\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich how pay to delete actually works #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIE5GsPaW1mxT2r1l5JNjbb4Ytfk7ccAAKysQACH4l5SHb9tQyCWhGnPQQ",
+     "mid": 1252,
+     "rank": 3
+    }
+   ],
+   "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7",
+   "own": false
   }
  ],
  "cam": {
@@ -385,13 +410,72 @@
    "frames": 24,
    "hits": 19,
    "how": "рамка вебки"
+  },
+  "fasolya373": {
+   "box": [
+    0.0,
+    0.4852,
+    0.2417,
+    0.5111
+   ],
+   "face": [
+    0.1252,
+    0.592,
+    0.0411,
+    0.0895
+   ],
+   "frames": 16,
+   "hits": 15,
+   "how": "рамка вебки"
+  },
+  "ketadel_": {
+   "box": [
+    0.7792,
+    0.2889,
+    0.2208,
+    0.337
+   ],
+   "face": [
+    0.821,
+    0.4093,
+    0.069,
+    0.1704
+   ],
+   "frames": 14,
+   "hits": 8,
+   "how": "рамка вебки"
+  },
+  "rpoxu": {
+   "box": [
+    0.0,
+    0.7074,
+    0.2917,
+    0.2926
+   ],
+   "face": [
+    0.1262,
+    0.8502,
+    0.038,
+    0.0858
+   ],
+   "frames": 14,
+   "hits": 11,
+   "how": "рамка вебки"
   }
+ },
+ "demos": {
+  "fasolya373": "2944437341",
+  "ketadel_": "2934470011",
+  "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
+  "rpoxu": "2945421573"
  },
  "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:fullyhoodrich/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
-  "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich"
+  "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
+  "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games"
  },
  "redo": [],
  "vods": {
@@ -407,6 +491,13 @@
    "note": "удалён на Twitch",
    "status": "done",
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
+  },
+  "2934470011": {
+   "at": "2026-12-02 00:52",
+   "channel": "ketadel_",
+   "clips": 3,
+   "status": "done",
+   "title": "Люсія моя люба....| !моно !тг"
   },
   "2935169241": {
    "at": "2026-11-29 15:48",
@@ -435,6 +526,20 @@
    "clips": 8,
    "status": "done",
    "title": "GTA 6 Full Walkthough 100% IRL/UKR"
+  },
+  "2944437341": {
+   "at": "2026-12-02 01:17",
+   "channel": "fasolya373",
+   "clips": 4,
+   "status": "done",
+   "title": "ForgeRP Трайбл Мейкерс двіжує | Promo: FSL QuantRP"
+  },
+  "2945421573": {
+   "at": "2026-12-02 01:02",
+   "channel": "rpoxu",
+   "clips": 3,
+   "status": "done",
+   "title": "КОХАННА НА ВИЖИВАННЯ два випуски | !збір !тг !інст"
   },
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": {
    "at": "2026-12-02 00:18",
@@ -467,9 +572,10 @@
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7": {
-   "at": "2026-12-01 23:56",
+   "at": "2026-12-02 00:42",
    "channel": "kick:fullyhoodrich",
-   "status": "skipped",
+   "clips": 3,
+   "status": "done",
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6": {
@@ -526,6 +632,12 @@
    "channel": "kick:fullyhoodrich",
    "status": "skipped",
    "title": "get put on"
+  },
+  "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
+   "at": "2026-12-02 01:17",
+   "attempts": 1,
+   "error": "ffmpeg failed: exit 183: [hls @ 0x607a8482ff40] URL https://d26yk4zpyhjeeq.cloudfront.net/v1/segment/a837d8e4b9178bea1b3911d9b2fe01ff7553ef20/production-kick-vod/95cc22b3-13d1-4db8-8d93-2d6dcc2c6d51/3/0 is not in allowed_segment_extensions, consider updating hls.c and submitting a patch to ffmpeg-de",
+   "status": "error"
   }
  }
 }
