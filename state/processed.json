@@ -423,6 +423,20 @@
    ],
    "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589",
    "own": false
+  },
+  {
+   "at": 1796201083.0615525,
+   "clips": [
+    {
+     "brain": 8.0,
+     "caption": "#1 · 7:44 · 31 сек\n«yeah hell yeah credit strong is definitely worth it i mean keep in mind they're gonna report $25,000 to your credit you know? it's like a $25 ,000 loan to your so how does that look like to the banks or like credit unions whenever you try to apply for like some shit right? like you look like okay he»\nкак бустить кредит на 25k\nhttps://kick.com/fullyhoodrich/videos/01a1c2be-7868-7584-8ea2-227ff44e36f6\n✍️ #ad @fullyhoodrich building credit trust with banks makes getting approved easier #hoodrich #credit",
+     "file_id": "BAACAgIAAxkDAAIFFWsP2qXeDSiLGUYjBSHYVQIU1G5OAAKhowACtcKBSH6dk5s0Zn-SPQQ",
+     "mid": 1301,
+     "rank": 1
+    }
+   ],
+   "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6",
+   "own": false
   }
  ],
  "cam": {
@@ -535,8 +549,9 @@
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "rpoxu": "2945421573"
  },
- "gemini_ok": "gemini-3.5-flash",
+ "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c317-b040-7c31-8f6b-7ccdbd1ecc81": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7": "kick:fullyhoodrich",
@@ -623,9 +638,10 @@
    "title": "Why u need to start a credit repair business"
   },
   "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": {
-   "at": "2026-12-02 00:18",
+   "at": "2026-12-02 08:45",
    "channel": "kick:fullyhoodrich",
-   "status": "skipped",
+   "clips": 1,
+   "status": "done",
    "title": "get put on"
   },
   "kick:fullyhoodrich/01a1c2ee-0060-7d66-9ba8-c70664efe589": {
