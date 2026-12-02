@@ -471,12 +471,12 @@
    ],
    "face": [
     0.1262,
-    0.8502,
-    0.038,
+    0.8553,
+    0.0377,
     0.0858
    ],
-   "frames": 14,
-   "hits": 11,
+   "frames": 10,
+   "hits": 7,
    "how": "рамка вебки"
   }
  },
@@ -486,7 +486,7 @@
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "rpoxu": "2945421573"
  },
- "gemini_ok": "gemini-3.6-flash",
+ "gemini_ok": "gemini-3.5-flash",
  "kick_channel": {
   "kick:fullyhoodrich/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6": "kick:fullyhoodrich",
@@ -552,9 +552,9 @@
    "title": "ForgeRP Трайбл Мейкерс двіжує | Promo: FSL QuantRP"
   },
   "2945421573": {
-   "at": "2026-12-02 01:02",
+   "at": "2026-12-02 02:24",
    "channel": "rpoxu",
-   "clips": 3,
+   "clips": 1,
    "status": "done",
    "title": "КОХАННА НА ВИЖИВАННЯ два випуски | !збір !тг !інст"
   },
