@@ -103,6 +103,10 @@ def gemini_models(cfg):
     return _STATE["models"]
 
 
+def _text(cand):
+    return "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or [] if not p.get("thought"))
+
+
 def _gemini(cfg, system, user, max_tokens, as_json, images=None):
     import base64
     import requests
@@ -116,22 +120,34 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             "generationConfig": {"maxOutputTokens": max(max_tokens, 8192), "temperature": 0.6}}
     if as_json:
         body["generationConfig"]["responseMimeType"] = "application/json"
+    # stream talk is full of swearing: a "SAFETY" stop on a clean scoring answer is a false alarm,
+    # so such a model is asked once more with the filter's own "don't block" setting
+    relaxed = dict(body, safetySettings=[dict(s, threshold="BLOCK_NONE") for s in body["safetySettings"]])
     errors = []
     models = gemini_models(cfg)
     # when every big Flash is "experiencing high demand" (503) at once, a Flash-Lite usually still answers
     spare = [m for m in models[5:] if "flash" in m.lower() and "lite" in m.lower()][:2]
     for model in list(models[:5]) + spare:
-        try:
-            r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=body, timeout=240,
-                              headers={"x-goog-api-key": cfg.gemini_key, "content-type": "application/json"})
-        except Exception as e:
-            errors.append(f"{model}: {e}")
+        r = None
+        for req in (body, relaxed):
+            try:
+                r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=req, timeout=240,
+                                  headers={"x-goog-api-key": cfg.gemini_key, "content-type": "application/json"})
+            except Exception as e:
+                errors.append(f"{model}: {e}")
+                r = None
+                break
+            if r.status_code != 200 or req is relaxed:
+                break
+            cand = (r.json().get("candidates") or [{}])[0]
+            if cand.get("finishReason") != "SAFETY" or _text(cand).strip():
+                break
+        if r is None:
             continue
         if r.status_code == 200:
             js = r.json()
             cand = (js.get("candidates") or [{}])[0]
-            text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or []
-                           if not p.get("thought"))
+            text = _text(cand)
             if text.strip():
                 _STATE["answered"] = True
                 if model in spare:       # a stand-in while the big ones are busy: not remembered
@@ -157,7 +173,7 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             break
         if (r.status_code == 404 or r.status_code == 400 and "model" in r.text.lower()) and model in models:
             models.remove(model)   # not available for this key — don't try it again
-    if errors and all("HTTP 429" in e for e in errors):
+    if any("HTTP 429" in e for e in errors) and all("HTTP 429" in e or "HTTP 404" in e for e in errors):
         _STATE["dead"] = True      # the free daily quota is spent: heuristics until the next run
         _STATE["quota"] = True
     raise RuntimeError("; ".join(errors)[:900] or "Gemini не ответил")

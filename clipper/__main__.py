@@ -120,7 +120,7 @@ def _new_vods(cfg, st, twitch, channel):
     return todo
 
 
-BRAIN_TRIES = 8   # real attempts at a campaign / demo stream while the brain fails, then it is dropped
+BRAIN_GIVE_UP_H = 72   # a campaign / demo stream the brain could not score for this long is dropped
 
 
 def _quota_reset():
@@ -206,15 +206,16 @@ def cmd_run(cfg, args):
             # someone else's stream: no clips without the brain's scores — the next runs try again
             rec = st["vods"].get(str(vid)) or {}
             tries = int(rec.get("brain_tries") or 0) + 1
+            first = float(rec.get("brain_first") or time.time())
             extra = {"channel": channel} if channel else {}
             # free daily quota spent: nothing before it starts over; overloaded: give it half an hour
             st["brain_wait"] = _quota_reset() if llm._STATE.get("quota") else time.time() + 30 * 60
-            if tries >= BRAIN_TRIES:
-                state.mark(st, vid, "failed", error=str(e)[:300], brain_tries=tries, **extra)
-                log(f"{vid}: мозг молчал {tries} попыток подряд — бросаю этот эфир")
+            if time.time() - first > BRAIN_GIVE_UP_H * 3600:
+                state.mark(st, vid, "failed", error=str(e)[:300], brain_tries=tries, brain_first=first, **extra)
+                log(f"{vid}: мозг не смог оценить этот эфир за {BRAIN_GIVE_UP_H} ч ({tries} попыток) — бросаю")
             else:
-                state.mark(st, vid, "retry", note=str(e)[:200], brain_tries=tries, **extra)
-                log(f"{vid}: {e} (попытка {tries} из {BRAIN_TRIES})")
+                state.mark(st, vid, "retry", note=str(e)[:200], brain_tries=tries, brain_first=first, **extra)
+                log(f"{vid}: {e} (попытка {tries}, жду до {BRAIN_GIVE_UP_H} ч)")
         except Exception as e:
             traceback.print_exc()
             rec = state.mark(st, vid, "error", error=str(e)[:300])
