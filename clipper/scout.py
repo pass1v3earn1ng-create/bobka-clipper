@@ -1,0 +1,142 @@
+"""Who could pay for clips: live streams by language with a modest audience → a list of leads.
+python -m clipper scout <out dir>  (runs in scout.yml; the list goes to the "scout" branch)."""
+import json
+import os
+import time
+
+import requests
+
+GQL = "https://gql.twitch.tv/gql"
+CID = "kimne78kx3ncx6brgo4mv6wki5h1ko"   # Twitch's own web client id, public
+LANGS = ("RU", "UK", "PL")
+MIN_V, MAX_V = 15, 400          # small enough to want help, big enough to pay a little
+
+Q_STREAMS = """query($first: Int!, $after: Cursor, $langs: [Language!]) {
+  streams(first: $first, after: $after, options: {languages: $langs, sort: VIEWER_COUNT}) {
+    edges { cursor node { viewersCount title game { name }
+      broadcaster { login displayName followers { totalCount } } } }
+    pageInfo { hasNextPage }
+  }
+}"""
+
+Q_USER = """query($login: String!) {
+  user(login: $login) {
+    channel { socialMedias { name url } }
+    videos(first: 5, type: ARCHIVE, sort: TIME) { edges { node { createdAt lengthSeconds } } }
+  }
+}"""
+
+
+def _gql(query, variables):
+    r = requests.post(GQL, json={"query": query, "variables": variables}, timeout=30,
+                      headers={"Client-ID": CID, "User-Agent": "Mozilla/5.0"})
+    js = r.json()
+    if isinstance(js, dict) and js.get("errors"):
+        raise RuntimeError(js["errors"][0].get("message") or str(js["errors"])[:200])
+    return js["data"]
+
+
+def twitch_leads(lang, pages=12):
+    out, after = [], None
+    for _ in range(pages):
+        data = _gql(Q_STREAMS, {"first": 100, "after": after, "langs": [lang]})
+        edges = ((data or {}).get("streams") or {}).get("edges") or []
+        if not edges:
+            break
+        for e in edges:
+            n = e["node"] or {}
+            b = n.get("broadcaster") or {}
+            v = int(n.get("viewersCount") or 0)
+            if MIN_V <= v <= MAX_V and b.get("login"):
+                out.append({"platform": "twitch", "lang": lang.lower(), "login": b["login"],
+                            "name": b.get("displayName") or b["login"], "viewers": v,
+                            "followers": ((b.get("followers") or {}).get("totalCount")),
+                            "game": ((n.get("game") or {}).get("name") or ""), "title": (n.get("title") or "")[:90],
+                            "url": f"https://twitch.tv/{b['login']}"})
+        after = edges[-1].get("cursor")
+        last_v = int((edges[-1]["node"] or {}).get("viewersCount") or 0)
+        if last_v < MIN_V or not ((data["streams"].get("pageInfo") or {}).get("hasNextPage")) or not after:
+            break
+        time.sleep(0.5)
+    return out
+
+
+def enrich(lead):
+    """Their socials (TikTok/YouTube already there?) and how often they stream."""
+    try:
+        u = (_gql(Q_USER, {"login": lead["login"]}) or {}).get("user") or {}
+    except Exception as e:
+        lead["note"] = f"нет данных: {e}"[:80]
+        return lead
+    socials = ((u.get("channel") or {}).get("socialMedias") or [])
+    lead["socials"] = {s.get("name", "").lower(): s.get("url") for s in socials if s.get("url")}
+    vids = [e["node"] for e in ((u.get("videos") or {}).get("edges") or []) if e.get("node")]
+    lead["vods"] = len(vids)
+    lead["last_vod"] = (vids[0].get("createdAt") or "")[:10] if vids else ""
+    return lead
+
+
+def kick_probe():
+    """Kick by language — which endpoint still answers (logged only, for later)."""
+    try:
+        from curl_cffi import requests as cr
+    except ImportError:
+        return []
+    found = []
+    for url in ("https://web.kick.com/api/v1/livestreams?limit=50&sort=viewer_count_desc&language=ru",
+                "https://kick.com/stream/livestreams/ru?page=1&limit=50&sort=desc"):
+        try:
+            r = cr.get(url, impersonate="chrome", timeout=30)
+            print(f"kick {url.split('kick.com')[1][:60]}: HTTP {r.status_code}, {len(r.text)} симв.")
+            if r.status_code == 200:
+                js = r.json()
+                data = js.get("data") if isinstance(js, dict) else js
+                if isinstance(data, dict):
+                    data = data.get("livestreams") or data.get("data") or []
+                for it in (data or [])[:200]:
+                    ch = it.get("channel") or {}
+                    v = int(it.get("viewer_count") or it.get("viewers") or 0)
+                    slug = ch.get("slug") or it.get("slug")
+                    if slug and MIN_V <= v <= MAX_V:
+                        found.append({"platform": "kick", "lang": "ru", "login": slug, "name": slug, "viewers": v,
+                                      "followers": ch.get("followers_count"), "title": (it.get("session_title") or it.get("title") or "")[:90],
+                                      "game": ((it.get("category") or (it.get("categories") or [{}])[0]) or {}).get("name", ""),
+                                      "url": f"https://kick.com/{slug}"})
+                if found:
+                    break
+        except Exception as e:
+            print(f"kick {url[:60]}: {e}")
+    return found
+
+
+def run(dst):
+    os.makedirs(dst, exist_ok=True)
+    leads, errors = [], []
+    for lang in LANGS:
+        try:
+            got = twitch_leads(lang)
+            print(f"twitch {lang}: {len(got)} каналов на {MIN_V}–{MAX_V} зрителей")
+            leads += got
+        except Exception as e:
+            errors.append(f"twitch {lang}: {e}")
+            print(errors[-1])
+    leads += kick_probe()
+    # GTA first (the bot is made for it), then by audience
+    leads.sort(key=lambda x: (0 if "grand theft auto" in x.get("game", "").lower() else 1, -x["viewers"]))
+    for x in leads[:80]:
+        if x["platform"] == "twitch":
+            enrich(x)
+            time.sleep(0.3)
+    stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+    with open(os.path.join(dst, "leads.json"), "w", encoding="utf-8") as f:
+        json.dump({"at": stamp, "errors": errors, "leads": leads}, f, ensure_ascii=False, indent=1)
+    lines = [f"# Кандидаты на нарезку на заказ — {stamp}", "",
+             "| язык | канал | зрит. | фолл. | игра | соцсети | записи |", "|---|---|---|---|---|---|---|"]
+    for x in leads[:150]:
+        soc = ", ".join(sorted((x.get("socials") or {}).keys())) or "—"
+        lines.append(f"| {x['lang']} | [{x['name']}]({x['url']}) | {x['viewers']} | {x.get('followers') or ''} | "
+                     f"{x.get('game', '')[:24]} | {soc} | {x.get('vods', '')} |")
+    with open(os.path.join(dst, "leads.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"кандидатов: {len(leads)}" + (f"; ошибки: {errors}" if errors else ""))
+    return leads

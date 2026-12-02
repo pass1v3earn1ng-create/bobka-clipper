@@ -1,0 +1,26 @@
+name: Поиск стримеров для нарезки на заказ
+
+# Кто сейчас в эфире на русском, украинском и польском с 15–400 зрителями → ветка scout (leads.md).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 18 * * *"   # вечер по Европе: больше всего эфиров
+
+permissions:
+  contents: write
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Библиотеки
+        run: pip install --quiet --disable-pip-version-check requests curl_cffi
+      - name: Ищу
+        run: python -m clipper scout /tmp/scout
+      - name: Список → ветка scout
+        run: BRANCH=scout bash scripts/push_previews.sh /tmp/scout "$(date -u +%Y-%m-%d_%H%M)"

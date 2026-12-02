@@ -373,10 +373,16 @@ def main():
     p = sub.add_parser("previews")
     p.add_argument("src")
     p.add_argument("dst")
+    p = sub.add_parser("scout")
+    p.add_argument("dst")
     args = ap.parse_args()
     if args.cmd == "previews":   # pictures only, no config or secrets needed
         from . import preview
         preview.make(args.src, args.dst)
+        return
+    if args.cmd == "scout":      # streamers who might pay for clips
+        from . import scout
+        scout.run(args.dst)
         return
     cfg = config.load()
     {"check": cmd_check, "run": cmd_run, "post": cmd_post, "file": cmd_file, "probe": cmd_probe,
