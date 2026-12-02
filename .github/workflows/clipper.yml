@@ -52,8 +52,8 @@ jobs:
           pip install --quiet --disable-pip-version-check --upgrade yt-dlp pyyaml requests curl_cffi
           python -m clipper check --vod "$VOD" --github-output "$GITHUB_OUTPUT"
 
-      - name: Проверка связи с Telegram (только при ручном запуске)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Проверка связи с Telegram (только при ручном запуске без ссылки)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.vod == ''
         working-directory: ${{ env.PROJ }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
