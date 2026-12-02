@@ -76,15 +76,25 @@ def enrich(lead):
     return lead
 
 
-def kick_probe():
+NOT_FOR_US = ("casino", "slots", "poker", "gambling", "betting", "roulette", "blackjack")
+RERUN = ("24/7", "24\\7", "rerun", "повтор", "запис")
+
+
+def _fits(x):
+    """No gambling streams (her rule) and no 24/7 reruns."""
+    game, title = x.get("game", "").lower(), x.get("title", "").lower()
+    return not any(w in game for w in NOT_FOR_US) and not any(w in title for w in RERUN)
+
+
+def kick_probe(lang="ru"):
     """Kick by language — which endpoint still answers (logged only, for later)."""
     try:
         from curl_cffi import requests as cr
     except ImportError:
         return []
     found = []
-    for url in ("https://web.kick.com/api/v1/livestreams?limit=50&sort=viewer_count_desc&language=ru",
-                "https://kick.com/stream/livestreams/ru?page=1&limit=50&sort=desc"):
+    for url in (f"https://web.kick.com/api/v1/livestreams?limit=50&sort=viewer_count_desc&language={lang}",
+                f"https://kick.com/stream/livestreams/{lang}?page=1&limit=50&sort=desc"):
         try:
             r = cr.get(url, impersonate="chrome", timeout=30)
             print(f"kick {url.split('kick.com')[1][:60]}: HTTP {r.status_code}, {len(r.text)} симв.")
@@ -98,7 +108,7 @@ def kick_probe():
                     v = int(it.get("viewer_count") or it.get("viewers") or 0)
                     slug = ch.get("slug") or it.get("slug")
                     if slug and MIN_V <= v <= MAX_V:
-                        found.append({"platform": "kick", "lang": "ru", "login": slug, "name": slug, "viewers": v,
+                        found.append({"platform": "kick", "lang": lang, "login": slug, "name": slug, "viewers": v,
                                       "followers": ch.get("followers_count"), "title": (it.get("session_title") or it.get("title") or "")[:90],
                                       "game": ((it.get("category") or (it.get("categories") or [{}])[0]) or {}).get("name", ""),
                                       "url": f"https://kick.com/{slug}"})
@@ -120,7 +130,9 @@ def run(dst):
         except Exception as e:
             errors.append(f"twitch {lang}: {e}")
             print(errors[-1])
-    leads += kick_probe()
+    for lang in ("ru", "uk", "pl"):
+        leads += kick_probe(lang)
+    leads = [x for x in leads if _fits(x)]
     # GTA first (the bot is made for it), then by audience
     leads.sort(key=lambda x: (0 if "grand theft auto" in x.get("game", "").lower() else 1, -x["viewers"]))
     for x in leads[:80]:

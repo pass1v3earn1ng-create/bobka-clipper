@@ -62,6 +62,7 @@ DEFAULTS = {
     "backlog": False,         # campaigns: also cut the streamer's older streams (see OTHER_DEFAULTS)
     "backlog_per_run": 1,
     "others": [],
+    "demos": [],              # streamers who might pay for clips: their latest stream is cut once, as a sample
 }
 
 # what changes by default for somebody else's channel
@@ -159,6 +160,7 @@ def load(path=None):
             log(f"config.yaml не прочитался ({e}), беру настройки по умолчанию")
     cfg["channel"] = str(cfg["channel"]).strip().lower()
     cfg["others"] = _others(cfg.get("others"))
+    cfg["demos"] = [o["channel"] for o in _others(cfg.get("demos"))]
     listed = {o["channel"] for o in cfg["others"]}
     try:   # streamers she sent to the bot (state/campaigns.json)
         from . import campaigns
@@ -223,5 +225,10 @@ def for_channel(cfg, channel):
             c["channel_key"] = ch
             c["label"] = f"📎 чужой канал {ch}\n"
             c["is_other"] = True
+            if o is entries[0] and not any(x["channel"] == ch for x in cfg["others"]) and ch in (cfg.get("demos") or []):
+                home = f"kick.com/{ch[5:]}" if ch.startswith("kick:") else f"twitch.tv/{ch}"
+                # a sample for a streamer who might pay: his channel on the clip, no #ad, no posting
+                c.update(demo=True, autopost=False, disclosure="", handle_text=home, clips_max=4,
+                         min_brain_score=6.0, label=f"🎁 демо для {home} — лучшие 2–3 перешли ему\n")
             return c
     return cfg

@@ -41,6 +41,25 @@ def cmd_check(cfg, args):
                                            + "\nпопробую снова через час")
             except Exception:
                 pass
+        # samples for streamers who might pay for clips: each one's latest stream, once
+        for ch in cfg.get("demos") or []:
+            if ch in st.setdefault("demos", {}) or ch == cfg["channel"]:
+                continue
+            try:
+                vods = [v for v in twitch.list_vods(ch, limit=5)
+                        if not v["recording"] and float(v.get("duration") or 0) >= 20 * 60]
+            except Exception as e:
+                log(f"демо {ch}: не смог взять записи ({e})")
+                continue
+            if not vods:
+                log(f"демо {ch}: нет записей длиннее 20 минут")
+                continue
+            vid = vods[0]["id"]
+            st["demos"][ch] = vid
+            if vid.startswith("kick:"):
+                st.setdefault("kick_channel", {})[vid] = ch
+            todo.append(vid)
+            log(f"демо {ch}: режу {vid}")
         # old streams queued to be cut again, more carefully (a few per run, new streams first)
         todo += [v for v in st.get("redo", []) if v not in todo][:3]
         state.save(st)
