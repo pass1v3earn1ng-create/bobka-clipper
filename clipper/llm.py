@@ -181,7 +181,7 @@ def _brief(cfg):
 
 def _system(cfg):
     other = bool(cfg.get("is_other"))
-    lang = "in English" if other or (cfg.get("language") or "ru") != "ru" else "in Russian"
+    lang = cfg.get("hook_lang") or ("in English" if other or (cfg.get("language") or "ru") != "ru" else "in Russian")
     return RANK_SYS.format(brief=_brief(cfg), hook_lang=lang, voice=VOICE,
                            captions=CAPS_OTHER if other else CAPS_OWN,
                            cap_keys='"cap_en": "..."' if other else '"cap_ru": "...", "cap_en": "..."')
@@ -268,7 +268,7 @@ def title(cfg, said):
     if not provider(cfg) or not (said or "").strip() or _STATE.get("dead"):
         return None
     other = bool(cfg.get("is_other"))
-    lang = "in English" if other or (cfg.get("language") or "ru") != "ru" else "in Russian"
+    lang = cfg.get("hook_lang") or ("in English" if other or (cfg.get("language") or "ru") != "ru" else "in Russian")
     try:
         out = _json(_call(cfg, TITLE_SYS.format(lang=lang, brief=_brief(cfg), voice=VOICE),
                           f"What is said in the clip: {said[:1500]}", 150))
