@@ -251,7 +251,8 @@ def download_audio(vid, workdir):
         raise RuntimeError("у эфира на Kick нет видеопотока")
     low = min(fmts, key=lambda f: (f["height"], f["tbr"]))
     raw = os.path.join(workdir, "audio16k.raw")
-    run(["ffmpeg", "-v", "error", "-y", "-i", low["url"], "-vn", "-ac", "1", "-ar", "16000",
+    from .util import hls_opts
+    run(["ffmpeg", "-v", "error", "-y", *hls_opts(low["url"]), "-i", low["url"], "-vn", "-ac", "1", "-ar", "16000",
          "-f", "s16le", raw], timeout=3 * 3600)
     return raw
 

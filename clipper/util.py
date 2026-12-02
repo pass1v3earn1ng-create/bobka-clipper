@@ -100,3 +100,23 @@ def human_len(sec):
 def die(msg, code=1):
     log("ERROR:", msg)
     sys.exit(code)
+
+
+_HLS = []
+
+
+def hls_opts(url=""):
+    """Newer ffmpeg refuses HLS segments without a known file extension (Kick's new CDN serves
+    ".../segment/.../0/0"); this ffmpeg option lifts that check for the playlist we open."""
+    if not str(url).startswith("http"):
+        return []
+    if not _HLS:
+        import subprocess
+        try:
+            h = subprocess.run(["ffmpeg", "-hide_banner", "-h", "demuxer=hls"], capture_output=True,
+                               text=True, timeout=30).stdout
+        except Exception:
+            h = ""
+        _HLS.append(["-extension_picky", "0"] if "extension_picky" in h else
+                    ["-allowed_segment_extensions", "ALL"] if "allowed_segment_extensions" in h else [])
+    return list(_HLS[0])

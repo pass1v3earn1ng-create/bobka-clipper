@@ -99,7 +99,8 @@ def download_audio(vod_id, workdir):
     if not src:
         raise RuntimeError("звук эфира не скачался")
     raw = os.path.join(workdir, "audio16k.raw")
-    run(["ffmpeg", "-v", "error", "-y", "-i", src[0], "-vn", "-ac", "1", "-ar", "16000",
+    from .util import hls_opts
+    run(["ffmpeg", "-v", "error", "-y", *hls_opts(src[0]), "-i", src[0], "-vn", "-ac", "1", "-ar", "16000",
          "-f", "s16le", raw], timeout=3600)
     os.remove(src[0])
     return raw
@@ -133,7 +134,8 @@ def download_chat(vod_id, out_path):
 def download_piece(media_url, start, dur, out_path):
     """Copy a piece of the VOD (no re-encode). Start may land a bit early (keyframes) —
     the exact offset is found later by matching audio."""
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, start):.2f}", "-i", media_url,
+    from .util import hls_opts
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, start):.2f}", *hls_opts(media_url), "-i", media_url,
          "-t", f"{dur:.2f}", "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy",
          "-f", "mpegts", out_path], timeout=900, retries=3)
     return out_path
