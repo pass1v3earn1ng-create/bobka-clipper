@@ -118,7 +118,9 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
         body["generationConfig"]["responseMimeType"] = "application/json"
     errors = []
     models = gemini_models(cfg)
-    for model in list(models[:5]):
+    # when every big Flash is "experiencing high demand" (503) at once, a Flash-Lite usually still answers
+    spare = [m for m in models[5:] if "flash" in m.lower() and "lite" in m.lower()][:2]
+    for model in list(models[:5]) + spare:
         try:
             r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=body, timeout=240,
                               headers={"x-goog-api-key": cfg.gemini_key, "content-type": "application/json"})
@@ -131,6 +133,8 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or []
                            if not p.get("thought"))
             if text.strip():
+                if model in spare:       # a stand-in while the big ones are busy: not remembered
+                    return text
                 if models[0] != model:   # remember what works for the rest of the run
                     models.remove(model)
                     models.insert(0, model)
@@ -138,7 +142,11 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
                 return text
             errors.append(f"{model}: пустой ответ ({cand.get('finishReason') or (js.get('promptFeedback') or {}).get('blockReason')})")
             continue
-        errors.append(f"{model}: HTTP {r.status_code} {r.text[:160]}")
+        try:   # the short reason, not the whole JSON: the log shows every model tried
+            why = str(((r.json() or {}).get("error") or {}).get("message") or "")[:70]
+        except (ValueError, AttributeError):
+            why = r.text[:70]
+        errors.append(f"{model}: HTTP {r.status_code} {why}".strip())
         if r.status_code in (401, 403) and "API key" in r.text:
             _STATE["dead"] = True
             break
@@ -146,7 +154,7 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             models.remove(model)   # not available for this key — don't try it again
     if errors and all("HTTP 429" in e for e in errors):
         _STATE["dead"] = True      # the free daily quota is spent: heuristics until the next run
-    raise RuntimeError("; ".join(errors)[:600] or "Gemini не ответил")
+    raise RuntimeError("; ".join(errors)[:900] or "Gemini не ответил")
 
 
 def _call(cfg, system, user, max_tokens, as_json=True):
