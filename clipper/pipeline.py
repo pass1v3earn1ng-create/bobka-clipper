@@ -459,6 +459,7 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             m = sent.get("m") or {}
             if cfg.get("autopost") and m.get("message_id"):
                 batch["clips"].append({"mid": m["message_id"], "rank": rank_i, "caption": msg,
+                                       "brain": (c.get("llm") or {}).get("score"),
                                        "file_id": (m.get("video") or m.get("document") or {}).get("file_id")})
             if clean:
                 _safe(f"чистый клип {rank_i}", lambda: tg.document(clean, f"#{rank_i} без субтитров"))

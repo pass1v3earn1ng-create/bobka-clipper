@@ -464,6 +464,8 @@ def _autopick(cfg, tg, st):
                 break
             if taken(top) or (st["msgs"].get(str(top["mid"])) or {}).get("skip"):
                 continue
+            if top.get("brain") is not None and float(top["brain"]) < float(cfg.get("min_brain_score") or 5):
+                continue   # a filler the brain didn't like: she can still post it with ✅
             m = {"message_id": top["mid"], "caption": top.get("caption") or "", "video": {"file_id": top["file_id"]},
                  "reply_markup": {"inline_keyboard": [[{"callback_data": "post:own"}]
                                                       + ([{"callback_data": "tg"}] if cfg.get("tg_button") else [])]}}

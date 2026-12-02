@@ -63,8 +63,12 @@ def compose(cfg, cap_ru, cap_en, ru, en, dur):
         if len(base) < 4:
             return template(cfg, ru, en, dur)
         ad, mention = (cfg.get("disclosure") or "").strip(), (cfg.get("mention") or "").strip()
-        base = _fit(base, max(30, 95 - len(tags) - len(mention) - len(ad)))
-        words = " ".join(x for x in (ad, mention, base, tags) if x).split()
+        tag_list = tags.split()
+        # the whole thought beats the hashtags: drop tags from the end before cutting the caption
+        while tag_list and len(" ".join(x for x in (ad, mention, base, " ".join(tag_list)) if x)) > 100:
+            tag_list.pop()
+        base = _fit(base, max(30, 99 - len(" ".join(tag_list)) - len(mention) - len(ad) - 2))
+        words = " ".join(x for x in (ad, mention, base, " ".join(tag_list)) if x).split()
         return " ".join(w for i, w in enumerate(words) if not (w.startswith(("#", "@")) and w in words[:i]))
     r, e = clean(cap_ru), clean(cap_en)
     if len(r) < 4 and len(e) < 4:

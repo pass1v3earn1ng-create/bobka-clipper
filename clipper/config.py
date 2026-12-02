@@ -77,6 +77,7 @@ OTHER_DEFAULTS = {
     "disclosure": "#ad",      # Content Rewards: a paid clip has to say so
     "avoid_slurs": True,
     "min_brain_score": 6.0,   # paid pages: only what the brain really likes (5s were dull talk)
+    "clips_min": 0,           # no fillers on someone else's page: below the bar means no clip
     "backlog": False,         # true: the campaign pays for all his content — older streams get cut too
     "backlog_per_run": 1,     # older streams per run (new ones always go first)
 }
