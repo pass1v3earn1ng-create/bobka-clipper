@@ -78,7 +78,9 @@ def _metadata(service, title, category=None):
         return {"instagram": {"type": "reel", "shouldShareToFeed": True}}
     if service == "tiktok":
         return {"tiktok": {"title": title[:150]}}
-    return None
+    if service == "facebook":   # vertical video → a reel (type is required for Facebook)
+        return {"facebook": {"type": "reel"}}
+    return None   # X, Threads, Bluesky: text + video are enough
 
 
 def create(key, channel, text, video_url, title=None, category=None, due=None):

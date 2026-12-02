@@ -135,12 +135,32 @@ def _when(d):
     return f"{WEEKDAYS[d.weekday()]} {d:%d.%m} в {d:%H:%M}"
 
 
+def _nm(s):
+    """tiktok → тт; a second account's post is named like "tiktok:own2"."""
+    b = str(s).split(":")[0]
+    return NAMES.get(b, b)
+
+
 def _where(services):
-    return ", ".join(NAMES.get(s, s) for s in services) or "никуда"
+    return ", ".join(_nm(s) for s in services) or "никуда"
 
 
 def _links(links):
-    return "".join(f"\n{NAMES.get(s, s)}: {u}" for s, u in links.items())
+    return "".join(f"\n{_nm(s)}: {u}" for s, u in links.items())
+
+
+OWN_EXTRA = re.compile(r"^(?:own\d+|\d+)$")   # BUFFER_KEY_OWN2, BUFFER_KEY_2 …: more of her own networks
+
+
+def _accounts(cfg, it):
+    """Own clips go out through every Buffer account of hers (a free account holds 3 networks)."""
+    if it.get("who") == "own" and it["account"] == "own":
+        return ["own"] + sorted(a for a, k in cfg.buffer_keys.items() if k and OWN_EXTRA.match(a))
+    return [it["account"]]
+
+
+def _key(cfg, it, post):
+    return cfg.buffer_keys.get((it.get("post_acc") or {}).get(post) or it["account"])
 
 
 def _next_slot(st, ccfg, account):
@@ -207,13 +227,13 @@ def _unqueue(cfg, tg, st, mid, rec):
     if not it or it["state"] not in ("queued", "scheduled"):
         return
     if it["state"] == "scheduled":   # already waiting in Buffer: take it back out there
-        key, failed = cfg.buffer_keys.get(it["account"]), []
+        failed = []
         for svc, pid in list(it["posts"].items()):
             try:
-                buffer.delete(key, pid)
+                buffer.delete(_key(cfg, it, svc), pid)
                 it["posts"].pop(svc)
             except Exception as e:
-                failed.append(f"{NAMES.get(svc, svc)}: {str(e)[:80]}")
+                failed.append(f"{_nm(svc)}: {str(e)[:80]}")
         if failed:
             _note(rec, "⚠️", "⚠️ не смог убрать из Buffer (" + "; ".join(failed) + ") — удали там руками")
             return _show(tg, st, mid)
@@ -370,7 +390,7 @@ def _intake(cfg, tg, st, msg):
                 "\nтеги и @ из правил кампании пришли таким же сообщением со ссылкой — допишу в подписи"))
 
 
-WHOSE = {"own": "твои сети", "clips": "аккаунты для нарезок"}
+WHOSE = {"own": "твои сети", "clips": "аккаунты для нарезок", "hoodrich": "страницы Hoodrich"}
 
 
 def _check_keys(cfg, tg, st, force=False):
@@ -477,7 +497,7 @@ def _check_links(cfg, tg, st):
     for mid, it in st["items"].items():
         key = cfg.buffer_keys.get(it["account"])
         if it["state"] == "scheduled" and key and now >= it.get("due", 0) + 120:
-            _poll(key, it, [x for x in it["posts"] if x not in it["links"]])
+            _poll(cfg, it, [x for x in it["posts"] if x not in it["links"]])
             if it["links"] or it.get("errors") or now > it.get("due", 0) + 6 * 3600:
                 it["state"], it["sent"], it["checks"], it["checked"] = "sent", now, 1, now
                 rec = st["msgs"].get(mid)
@@ -494,12 +514,15 @@ def _check_links(cfg, tg, st):
         if not missing:
             continue
         it["checks"], it["checked"] = it.get("checks", 0) + 1, now
-        _poll(key, it, missing)
+        _poll(cfg, it, missing)
         _report(tg, st, mid, it)
 
 
-def _poll(key, it, services):
+def _poll(cfg, it, services):
     for s in services:
+        key = _key(cfg, it, s)
+        if not key:
+            continue
         try:
             res = buffer.status(key, it["posts"][s])
         except Exception as e:
@@ -519,7 +542,7 @@ def _report(tg, st, mid, it):
     _note(rec, "✅", f"✅ ушло: {_where(ok)}" + _links(it["links"]))
     errs = dict(it.get("problems") or {}, **(it.get("errors") or {}))
     if errs:
-        _note(rec, "⚠️", "⚠️ " + "; ".join(f"{NAMES.get(s, s)}: {e}" for s, e in errs.items()))
+        _note(rec, "⚠️", "⚠️ " + "; ".join(f"{_nm(s)}: {e}" for s, e in errs.items()))
     _show(tg, st, mid)
 
 
@@ -645,10 +668,19 @@ def publish(cfg, pages_url):
         if not pages_url or not _reachable(url):
             problem = "видео не открылось по ссылке (GitHub Pages включён?) — попробую ещё раз через 10 минут"
         else:
-            try:
-                chans = _channels(cfg, st, it["account"])
-            except Exception as e:
-                chans, problem = [], f"Buffer: {e}"
+            chans, seen = [], set()
+            for acc in _accounts(cfg, it):
+                try:
+                    for ch in _channels(cfg, st, acc):
+                        tag = (ch.get("service"), str(ch.get("id") or ch.get("name") or "").lower())
+                        if tag not in seen:   # the same network connected in two accounts: once
+                            seen.add(tag)
+                            chans.append((acc, ch))
+                except Exception as e:
+                    if acc == it["account"]:
+                        problem = f"Buffer: {e}"
+                    else:
+                        log(f"Buffer ({acc}): {e}")
             if not chans and not problem:
                 problem = "в Buffer не подключена ни одна сеть"
         if problem:
@@ -657,16 +689,19 @@ def publish(cfg, pages_url):
             _show(tg, st, mid)
             continue
         it["problems"] = {}
-        key = cfg.buffer_keys[it["account"]]
         ccfg = _ccfg(cfg, it["who"])
         later = it.get("due", 0) > time.time() + 300
-        for ch in chans:
+        it.setdefault("post_acc", {})
+        for acc, ch in chans:
+            post = ch["service"] if ch["service"] not in it["posts"] else f"{ch['service']}:{acc}"
             try:
-                it["posts"][ch["service"]] = buffer.create(key, ch, _for_service(ccfg, it["text"], ch["service"]),
-                                                           url, category=ccfg.get("yt_category"),
-                                                           due=it["due"] if later else None)
+                it["posts"][post] = buffer.create(cfg.buffer_keys[acc], ch,
+                                                  _for_service(ccfg, it["text"], ch["service"]),
+                                                  url, category=ccfg.get("yt_category"),
+                                                  due=it["due"] if later else None)
+                it["post_acc"][post] = acc
             except Exception as e:
-                it["problems"][ch["service"]] = str(e)[:160]
+                it["problems"][post] = str(e)[:160]
         log(f"клип {mid}: {list(it['posts'])} {it['problems'] or ''}{' на ' + str(it.get('slot')) if later else ''}")
         if it["posts"] and later:   # Buffer publishes it at its time by itself
             from zoneinfo import ZoneInfo
@@ -676,7 +711,7 @@ def publish(cfg, pages_url):
             auto = any(n.startswith("🤖") for n in rec["notes"])
             _note(rec, "🗓", ("🤖 выбрал сам, " if auto else "🗓 ") + f"в Buffer, выйдет {_when(when)} (🚫 — убрать)")
             errs = it["problems"]
-            _note(rec, "⚠️", ("⚠️ " + "; ".join(f"{NAMES.get(x, x)}: {e}" for x, e in errs.items())) if errs else None)
+            _note(rec, "⚠️", ("⚠️ " + "; ".join(f"{_nm(x)}: {e}" for x, e in errs.items())) if errs else None)
             _show(tg, st, mid)
             _save(st)
             continue
@@ -690,7 +725,7 @@ def publish(cfg, pages_url):
         else:
             st["items"].pop(mid)
             _note(rec, "🗓")
-            _note(rec, "⚠️", "⚠️ не вышло: " + "; ".join(f"{NAMES.get(s, s)}: {e}"
+            _note(rec, "⚠️", "⚠️ не вышло: " + "; ".join(f"{_nm(s)}: {e}"
                                                          for s, e in it["problems"].items()) + "\nжми ✅ ещё раз")
             _show(tg, st, mid)
         _save(st)
@@ -702,7 +737,7 @@ def publish(cfg, pages_url):
         for mid in list(waiting):
             it = st["items"][mid]
             missing = [s for s in it["posts"] if s not in it["links"] and s not in (it.get("errors") or {})]
-            _poll(cfg.buffer_keys[it["account"]], it, missing)
+            _poll(cfg, it, missing)
             if all(s in it["links"] or s in (it.get("errors") or {}) for s in it["posts"]):
                 waiting.remove(mid)
     for mid in fresh:
