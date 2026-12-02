@@ -27,7 +27,8 @@ end right after the punchline or the reaction.
 {brief}
 For every candidate you score 5 or more also write:
 - "hook": the title on screen for the first seconds, max 6 words, {hook_lang}; it makes people stay to see
-  what happens, using only what really happens (no lies, no clickbait).
+  what happens, using only what really happens (no lies, no clickbait); never name a game, a place or a person
+  that is not clearly said or shown in the moment.
 {captions}
 {voice}
 Reply with JSON only, one object per candidate:
@@ -257,7 +258,7 @@ mention and hashtags exactly as given. No emojis, no swearing. Reply with the ca
 
 TITLE_SYS = """You write the title that stays on top of a short vertical clip from a live stream.
 It makes people stay to see what happens: max 6 words, {lang}, lowercase, plain words, only what really
-happens in the clip (no lies, no clickbait).
+happens in the clip (no lies, no clickbait); never name a game, a place or a person that the clip doesn't name.
 {brief}
 {voice}
 Reply with JSON only: {{"hook": "..."}}"""
