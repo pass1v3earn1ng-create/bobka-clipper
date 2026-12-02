@@ -133,6 +133,7 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or []
                            if not p.get("thought"))
             if text.strip():
+                _STATE["answered"] = True
                 if model in spare:       # a stand-in while the big ones are busy: not remembered
                     return text
                 if models[0] != model:   # remember what works for the rest of the run
@@ -146,14 +147,19 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             why = str(((r.json() or {}).get("error") or {}).get("message") or "")[:70]
         except (ValueError, AttributeError):
             why = r.text[:70]
+        if r.status_code == 429 and "PerDay" in r.text:
+            why = "дневной бесплатный лимит исчерпан"
+            if model in models:
+                models.remove(model)   # spent until midnight Pacific: not asked again this run
         errors.append(f"{model}: HTTP {r.status_code} {why}".strip())
         if r.status_code in (401, 403) and "API key" in r.text:
             _STATE["dead"] = True
             break
-        if r.status_code == 404 or r.status_code == 400 and "model" in r.text.lower():
+        if (r.status_code == 404 or r.status_code == 400 and "model" in r.text.lower()) and model in models:
             models.remove(model)   # not available for this key — don't try it again
     if errors and all("HTTP 429" in e for e in errors):
         _STATE["dead"] = True      # the free daily quota is spent: heuristics until the next run
+        _STATE["quota"] = True
     raise RuntimeError("; ".join(errors)[:900] or "Gemini не ответил")
 
 

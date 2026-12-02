@@ -120,8 +120,19 @@ def _new_vods(cfg, st, twitch, channel):
     return todo
 
 
+BRAIN_TRIES = 8   # real attempts at a campaign / demo stream while the brain fails, then it is dropped
+
+
+def _quota_reset():
+    """Gemini's free daily quota starts over at midnight Pacific time."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    now = dt.datetime.now(ZoneInfo("America/Los_Angeles"))
+    return (now + dt.timedelta(days=1)).replace(hour=0, minute=10, second=0, microsecond=0).timestamp()
+
+
 def cmd_run(cfg, args):
-    from . import chat, pipeline, telegram, twitch
+    from . import chat, llm, pipeline, telegram, twitch
     ids = [twitch.parse_vod_id(x) for x in args.vods.split(",") if x.strip()]
     ids = [x for x in ids if x]
     if not ids:
@@ -171,6 +182,13 @@ def cmd_run(cfg, args):
             quiet = quiet or bool(ccfg.get("is_other"))
             if ccfg.get("is_other"):
                 log(f"чужой канал {channel}: свои настройки кампании")
+                wait = float(st.get("brain_wait") or 0)
+                if time.time() < wait and not llm._STATE.get("answered"):
+                    # the brain is out (free quota spent or overloaded): don't download for nothing,
+                    # the stream stays in line and no try is used up
+                    log(f"мозг недоступен до {time.strftime('%d.%m %H:%M', time.gmtime(wait))} UTC — "
+                        f"{vid} нарежу после")
+                    continue
             if redo:   # a careful second pass over an old stream
                 ccfg = config.Cfg(copy.deepcopy(dict(ccfg)))
                 ccfg["thorough"] = True
@@ -189,12 +207,14 @@ def cmd_run(cfg, args):
             rec = st["vods"].get(str(vid)) or {}
             tries = int(rec.get("brain_tries") or 0) + 1
             extra = {"channel": channel} if channel else {}
-            if tries >= 6:
+            # free daily quota spent: nothing before it starts over; overloaded: give it half an hour
+            st["brain_wait"] = _quota_reset() if llm._STATE.get("quota") else time.time() + 30 * 60
+            if tries >= BRAIN_TRIES:
                 state.mark(st, vid, "failed", error=str(e)[:300], brain_tries=tries, **extra)
-                log(f"{vid}: мозг молчал {tries} запусков подряд — бросаю этот эфир")
+                log(f"{vid}: мозг молчал {tries} попыток подряд — бросаю этот эфир")
             else:
                 state.mark(st, vid, "retry", note=str(e)[:200], brain_tries=tries, **extra)
-                log(f"{vid}: {e} (попытка {tries} из 6)")
+                log(f"{vid}: {e} (попытка {tries} из {BRAIN_TRIES})")
         except Exception as e:
             traceback.print_exc()
             rec = state.mark(st, vid, "error", error=str(e)[:300])
@@ -210,9 +230,10 @@ def cmd_run(cfg, args):
                 except Exception:
                     pass
         finally:
-            from . import llm
             if llm._STATE.get("ok"):
                 st["gemini_ok"] = llm._STATE["ok"]
+            if llm._STATE.get("answered"):   # the brain is back
+                st.pop("brain_wait", None)
             state.save(st)
             shutil.rmtree(work, ignore_errors=True)
 
