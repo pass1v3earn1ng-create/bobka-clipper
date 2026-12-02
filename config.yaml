@@ -153,8 +153,11 @@ others:
 demos:
   - ketadel_                # twitch, укр., GTA VI, ~45 зрителей
   - rpoxu                   # twitch, укр., GTA VI, 80 тыс. фолловеров
-  - fasolya373              # twitch, укр., GTA V RP, ~70 зрителей
+  - fasolya373              # twitch, укр., GTA V RP (Quant RP) и RDR2 RP (ForgeRP), ~70 зрителей
   - kick.com/oops-games     # kick, рус., GTA 6 на PS5
+  - v_vilsan                # twitch, укр., GTA V, ~27 зрителей, 2,8 тыс. фолловеров (scout 02.12)
+  - evizik                  # twitch, укр., GTA V RP (Quant RP), ~23 зрителя, 1,6 тыс. фолловеров (scout 02.12)
+  - difu3en                 # twitch, укр., живое общение (игры в слова), ~72 зрителя, 3,5 тыс. фолловеров (scout 02.12)
 
 # Кампании «репост» (Content Rewards): бренд даёт готовые ролики в открытой папке Google Drive и платит
 # за просмотры. Бот берёт по per_day новых роликов в сутки, подгоняет под 9:16, пишет подпись по кадрам
