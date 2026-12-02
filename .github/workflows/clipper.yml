@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       vod:
-        description: "Ссылка на эфир (twitch.tv/videos/...). Пусто — сам найдёт новые"
+        description: "Ссылка на эфир (twitch.tv/videos/... или kick.com/ник/videos/...), можно несколько через запятую. Пусто — сам найдёт новые"
         required: false
         default: ""
 

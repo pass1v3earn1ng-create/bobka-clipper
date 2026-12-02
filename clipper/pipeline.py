@@ -15,6 +15,11 @@ PRE_WIN, POST_WIN = 32.0, 12.0   # seconds of speech looked at around each loud 
 START = time.time()
 
 
+class BrainDown(RuntimeError):
+    """The brain did not answer: someone else's stream waits for the next run instead of being
+    cut by loudness alone (those clips were dull talk with titles cut mid-sentence)."""
+
+
 # ---------------------------------------------------------------- sources
 
 class TwitchSource:
@@ -225,6 +230,9 @@ def pick_moments(raw, comments, cfg):
     for c, a, b in zip(cands, zs, zt):
         c["final"] = float(0.6 * a + 0.4 * b + (1.5 if c["marked"] else 0.0))
     ranked = llm.rank(cfg, cands, cfg.clip_min_sec, cfg.clip_max_sec)
+    if not ranked and cfg.get("is_other") and (cfg.get("gemini_key") or cfg.get("anthropic_key")):
+        # campaigns and demos get only what the brain rated, never the loudness fallback
+        raise BrainDown("мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск")
     if ranked:
         for c in cands:
             r = ranked.get(c["id"])

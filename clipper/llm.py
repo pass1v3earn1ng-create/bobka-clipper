@@ -194,6 +194,11 @@ def rank(cfg, cands, min_len, max_len):
     out = {}
     for i in range(0, len(cands), 40):
         part = _rank_batch(cfg, cands[i:i + 40], min_len, max_len)
+        if part is None and provider(cfg):   # overloaded (503) or timed out: once more after a pause
+            import time
+            log("пробую мозг ещё раз через 90 секунд")
+            time.sleep(90)
+            part = _rank_batch(cfg, cands[i:i + 40], min_len, max_len)
         if part is None and not out:
             return None
         out.update(part or {})

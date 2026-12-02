@@ -18,12 +18,13 @@ def cmd_check(cfg, args):
     from . import twitch
     st = state.load()
     todo = []
-    if args.vod.strip():
-        vid = twitch.parse_vod_id(args.vod)
-        if not vid:
-            log(f"не понял, какой это эфир: {args.vod!r}. Нужна ссылка вида twitch.tv/videos/123…")
-        else:
-            todo.append(vid)
+    if args.vod.strip():   # one link or several, separated by commas or spaces
+        for part in re.split(r"[\s,]+", args.vod.strip()):
+            vid = twitch.parse_vod_id(part)
+            if not vid:
+                log(f"не понял, какой это эфир: {part!r}. Нужна ссылка вида twitch.tv/videos/123…")
+            elif vid not in todo:
+                todo.append(vid)
     else:
         errors = []
         for ch in config.channels(cfg):
@@ -43,7 +44,13 @@ def cmd_check(cfg, args):
                 pass
         # samples for streamers who might pay for clips: each one's latest stream, once
         for ch in cfg.get("demos") or []:
-            if ch in st.setdefault("demos", {}) or ch == cfg["channel"]:
+            if ch == cfg["channel"]:
+                continue
+            had = st.setdefault("demos", {}).get(ch)
+            if had:   # cut once; again only when that try did not finish (the brain was down, a hiccup)
+                if not state.is_finished(st, had) and had not in todo:
+                    todo.append(had)
+                    log(f"демо {ch}: в прошлый раз не вышло — пробую {had} снова")
                 continue
             try:
                 vods = [v for v in twitch.list_vods(ch, limit=5)
@@ -137,6 +144,7 @@ def cmd_run(cfg, args):
             break
         safe = re.sub(r"[^\w.-]+", "_", vid)   # Kick ids look like kick:nick/uuid — not a file name
         work = tempfile.mkdtemp(prefix=f"vod{safe}_")
+        channel = None
         try:
             log(f"=== эфир {vid} ===")
             redo = vid in st.get("redo", [])
@@ -158,6 +166,8 @@ def cmd_run(cfg, args):
                 channel = (st.get("kick_channel", {}).get(vid)
                            or ("kick:" + vid[5:].split("/")[0] if "/" in vid else f"kick:{info.get('channel') or channel}")).lower()
             ccfg = config.for_channel(cfg, channel)
+            if ccfg.get("demo"):   # the newest sample of this streamer (a re-cut by hand counts too)
+                st.setdefault("demos", {})[channel] = vid
             quiet = quiet or bool(ccfg.get("is_other"))
             if ccfg.get("is_other"):
                 log(f"чужой канал {channel}: свои настройки кампании")
@@ -174,6 +184,17 @@ def cmd_run(cfg, args):
                                    os.path.join(args.out, safe), work)
             state.mark(st, vid, "done", clips=len(res), title=src.title[:80], channel=channel)
             drop_redo(vid)
+        except pipeline.BrainDown as e:
+            # someone else's stream: no clips without the brain's scores — the next runs try again
+            rec = st["vods"].get(str(vid)) or {}
+            tries = int(rec.get("brain_tries") or 0) + 1
+            extra = {"channel": channel} if channel else {}
+            if tries >= 6:
+                state.mark(st, vid, "failed", error=str(e)[:300], brain_tries=tries, **extra)
+                log(f"{vid}: мозг молчал {tries} запусков подряд — бросаю этот эфир")
+            else:
+                state.mark(st, vid, "retry", note=str(e)[:200], brain_tries=tries, **extra)
+                log(f"{vid}: {e} (попытка {tries} из 6)")
         except Exception as e:
             traceback.print_exc()
             rec = state.mark(st, vid, "error", error=str(e)[:300])
