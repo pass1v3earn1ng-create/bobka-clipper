@@ -30,6 +30,10 @@ def cmd_check(cfg, args):
         for ch in config.channels(cfg):
             try:
                 todo += _new_vods(config.for_channel(cfg, ch), st, twitch, ch)
+            except twitch.ListingBlocked as e:
+                # Twitch's bot protection, not a broken channel: no alarm every hour, the daily check reports it
+                log(f"{ch}: {e}" + (" — без ключа Twitch API (секреты TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET) "
+                                    "новый эфир найду только по ссылке, присланной боту" if not twitch.helix_keys() else ""))
             except Exception as e:  # one broken channel must not stop the others
                 log(f"{ch}: не смог проверить эфиры: {e}")
                 errors.append(f"{ch}: {str(e)[:200]}")
@@ -42,6 +46,16 @@ def cmd_check(cfg, args):
                                            + "\nпопробую снова через час")
             except Exception:
                 pass
+        # streams she sent to the bot as a link (state/campaigns.json): each is cut once, as it is
+        try:
+            from . import campaigns
+            for link in campaigns.asked_vods():
+                vid = twitch.parse_vod_id(link)
+                if vid and vid not in todo and not state.is_finished(st, vid):
+                    todo.append(vid)
+                    log(f"эфир по ссылке из бота: {vid}")
+        except Exception as e:
+            log(f"ссылки на эфиры из бота не прочитались: {e}")
         # samples for streamers who might pay for clips: each one's latest stream, once
         for ch in cfg.get("demos") or []:
             if ch == cfg["channel"]:
@@ -299,7 +313,27 @@ def cmd_probe(cfg, args):
             done_items = [it for it in items if not it.get("is_live") and (it.get("video") or {}).get("uuid")]
             if done_items:
                 _probe_kick_sources(ch[5:], done_items[0]["video"]["uuid"])
-        vods = twitch.list_vods(ch, 5)
+        else:   # Twitch: both ways of listing, to see which one works today
+            if twitch.helix_keys():
+                try:
+                    hv = twitch.helix_vods(ch, 5)
+                    log(f"Twitch API: эфиров {len(hv)}: " + ", ".join(
+                        f"{v['id']} ({int(v['duration'] // 60)} мин{', идёт' if v['recording'] else ''})" for v in hv))
+                except Exception as e:
+                    log(f"Twitch API: {e}")
+            else:
+                log("ключа Twitch API нет (секреты TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET)")
+            try:
+                yv = twitch._ytdlp_vods(ch, 5)
+                log(f"yt-dlp: эфиров {len(yv)}" + ("" if yv else
+                                                  f"; Twitch ответил: {twitch.listing_problem(ch) or 'список пуст'}"))
+            except Exception as e:
+                log(f"yt-dlp: {e}")
+        try:
+            vods = twitch.list_vods(ch, 5)
+        except twitch.ListingBlocked as e:
+            log(f"{ch}: {e}")
+            return
         log(f"{ch}: эфиров {len(vods)}: " + ", ".join(
             f"{v['id']} ({int(v['duration'] // 60)} мин{', идёт' if v['recording'] else ''})" for v in vods))
         vods = [v for v in vods if not v["recording"]]

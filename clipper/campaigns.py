@@ -65,6 +65,25 @@ def pop_expired(d):
     return gone
 
 
+ASK_DAYS = 3   # a stream she sent as a link is tried this long (the clipper marks it done once cut)
+
+
+def ask_vods(d, links):
+    """Streams she sent to the bot as links (twitch.tv/videos/…, kick.com/…/videos/…): the clipper cuts each once."""
+    now = time.time()
+    keep = [v for v in d.get("vods") or [] if now - float(v.get("at") or 0) < ASK_DAYS * 86400]
+    have = {v.get("id") for v in keep}
+    keep += [{"id": x, "at": now} for x in links if x not in have]
+    d["vods"] = keep
+    return keep
+
+
+def asked_vods(d=None):
+    d = d or load()
+    now = time.time()
+    return [v["id"] for v in d.get("vods") or [] if v.get("id") and now - float(v.get("at") or 0) < ASK_DAYS * 86400]
+
+
 def reposts(d=None):
     """Repost campaigns she sent to the bot (a Google Drive folder link), in config.yaml `reposts` shape."""
     d = d or load()

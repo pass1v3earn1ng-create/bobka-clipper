@@ -61,8 +61,44 @@ def twitch_leads(lang, pages=60):
     return out
 
 
+def helix_leads(lang, pages=10):
+    """The same list through Twitch's official API (secrets TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET):
+    the web endpoint above now answers «failed integrity check»."""
+    from . import twitch
+    out, after = [], None
+    for _ in range(pages):
+        params = {"language": lang.lower(), "first": 100}
+        if after:
+            params["after"] = after
+        js = twitch.helix("streams", params)
+        data = js.get("data") or []
+        for s in data:
+            v = int(s.get("viewer_count") or 0)
+            login = s.get("user_login")
+            if MIN_V <= v <= MAX_V and login:
+                out.append({"platform": "twitch", "lang": lang.lower(), "login": login, "uid": s.get("user_id"),
+                            "name": s.get("user_name") or login, "viewers": v, "followers": None,
+                            "game": s.get("game_name") or "", "title": (s.get("title") or "")[:90],
+                            "url": f"https://twitch.tv/{login}"})
+        after = (js.get("pagination") or {}).get("cursor")
+        if not data or not after or int(data[-1].get("viewer_count") or 0) < MIN_V:
+            break
+        time.sleep(0.2)
+    return out
+
+
 def enrich(lead):
     """Their socials (TikTok/YouTube already there?) and how often they stream."""
+    if lead.get("uid"):   # found through the official API: it gives the streams, not the socials
+        from . import twitch
+        try:
+            vids = twitch.helix("videos", {"user_id": lead["uid"], "type": "archive", "first": 5}).get("data") or []
+        except Exception as e:
+            lead["note"] = f"нет данных: {e}"[:80]
+            return lead
+        lead["vods"] = len(vids)
+        lead["last_vod"] = (vids[0].get("created_at") or "")[:10] if vids else ""
+        return lead
     try:
         u = (_gql(Q_USER, {"login": lead["login"]}) or {}).get("user") or {}
     except Exception as e:
@@ -121,10 +157,11 @@ def kick_probe(lang="ru"):
 
 def run(dst):
     os.makedirs(dst, exist_ok=True)
+    from . import twitch
     leads, errors = [], []
     for lang in LANGS:
         try:
-            got = twitch_leads(lang)
+            got = helix_leads(lang) if twitch.helix_keys() else twitch_leads(lang)
             print(f"twitch {lang}: {len(got)} каналов на {MIN_V}–{MAX_V} зрителей")
             leads += got
         except Exception as e:

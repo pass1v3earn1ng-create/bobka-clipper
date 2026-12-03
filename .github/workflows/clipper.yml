@@ -48,6 +48,8 @@ jobs:
           VOD: ${{ github.event.inputs.vod }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}           # official Twitch API (free app at dev.twitch.tv)
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: |
           pip install --quiet --disable-pip-version-check --upgrade yt-dlp pyyaml requests curl_cffi
           python -m clipper check --vod "$VOD" --github-output "$GITHUB_OUTPUT"

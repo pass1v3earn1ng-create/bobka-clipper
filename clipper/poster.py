@@ -384,6 +384,16 @@ def _intake(cfg, tg, st, msg):
                  + ("" if has_key else "\nключа Buffer для страниц репостов нет (секрет BUFFER_KEY_REPOSTS) — "
                                        "пока буду отдавать ролики выложить руками"))
         return
+    # a link to one stream (twitch.tv/videos/…, kick.com/ник/videos/…): cut exactly that one
+    asked = [f"https://www.twitch.tv/videos/{n}" for n in re.findall(r"twitch\.tv/videos/(\d{6,})", low)]
+    asked += [kick.parse(m.group(0)) for m in kick.VOD_RE.finditer(low)]
+    asked = [a for a in dict.fromkeys(asked) if a]
+    if asked:
+        campaigns.ask_vods(d, asked)
+        campaigns.save(d)
+        tg.reply(msg["message_id"], ("беру этот эфир 👌" if len(asked) == 1 else f"беру эфиров: {len(asked)} 👌")
+                 + " нарежу в ближайший запуск, клипы придут сюда")
+        return
     nicks = [n for n in dict.fromkeys(re.findall(r"twitch\.tv/([a-z0-9_]{3,25})", low)) if n not in NOT_CHANNELS]
     nicks += [f"kick:{n}" for n in dict.fromkeys(kick.channels_in(low))]
     link = re.search(r"https?://\S*(?:contentrewards\.com|whop\.com)\S*", text)

@@ -21,6 +21,9 @@ jobs:
       - name: Библиотеки
         run: pip install --quiet --disable-pip-version-check requests curl_cffi
       - name: Ищу
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}           # Twitch by language: only through its official API now
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: python -m clipper scout /tmp/scout
       - name: Список → ветка scout
         run: BRANCH=scout bash scripts/push_previews.sh /tmp/scout "$(date -u +%Y-%m-%d_%H%M)"

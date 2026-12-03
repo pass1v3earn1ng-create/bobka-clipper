@@ -42,11 +42,120 @@ def _ydl(extra=None):
     return YoutubeDL(opts)
 
 
+class ListingBlocked(RuntimeError):
+    """Twitch answered the list of past broadcasts with an error (its bot protection), not with streams."""
+
+
+YTDLP_CID = "ue6666qo983tsx6so1t0vnawi233wa"   # the client id yt-dlp itself sends; used only to read its error
+_HELIX = {}
+
+
 def list_vods(channel, limit=5):
-    """Newest past broadcasts first. 'recording' = the stream is still live."""
+    """Newest past broadcasts first. 'recording' = the stream is still live.
+    Twitch: its official API when the free app keys are in the secrets, otherwise yt-dlp."""
     if channel.startswith("kick:"):
         from . import kick
         return kick.list_vods(channel[5:], limit)
+    if helix_keys():
+        try:
+            return helix_vods(channel, limit)
+        except Exception as e:
+            log(f"{channel}: Twitch API не ответил ({e}) — пробую через yt-dlp")
+    vods = _ytdlp_vods(channel, limit)
+    if not vods:
+        why = listing_problem(channel)
+        if why:
+            raise ListingBlocked(f"Twitch не отдал список эфиров ({why})")
+    return vods
+
+
+def helix_keys():
+    """Twitch's official API: a free app at dev.twitch.tv/console → secrets TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET."""
+    cid = os.environ.get("TWITCH_CLIENT_ID", "").strip()
+    secret = os.environ.get("TWITCH_CLIENT_SECRET", "").strip()
+    return (cid, secret) if cid and secret else None
+
+
+def helix(path, params):
+    import requests
+    keys = helix_keys()
+    if not keys:
+        raise RuntimeError("нет секретов TWITCH_CLIENT_ID и TWITCH_CLIENT_SECRET")
+    cid, secret = keys
+    for attempt in range(2):
+        if not _HELIX.get("token"):
+            r = requests.post("https://id.twitch.tv/oauth2/token", timeout=30, data={
+                "client_id": cid, "client_secret": secret, "grant_type": "client_credentials"})
+            try:
+                js = r.json()
+            except ValueError:
+                js = {}
+            if not js.get("access_token"):
+                raise RuntimeError(f"ключ Twitch API не подошёл: HTTP {r.status_code} {str(js.get('message') or '')[:80]}")
+            _HELIX["token"] = js["access_token"]
+        r = requests.get(f"https://api.twitch.tv/helix/{path}", params=params, timeout=30,
+                         headers={"Client-Id": cid, "Authorization": f"Bearer {_HELIX['token']}"})
+        if r.status_code == 401 and attempt == 0:   # the token ran out: one new one
+            _HELIX.pop("token", None)
+            continue
+        if r.status_code != 200:
+            raise RuntimeError(f"Twitch API {path}: HTTP {r.status_code} {r.text[:150]}")
+        return r.json()
+    raise RuntimeError(f"Twitch API {path}: ключ не принят")
+
+
+def _api_len(s):
+    """Twitch API durations look like "3h8m33s"."""
+    m = re.fullmatch(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?", str(s or "").strip())
+    return sum(int(x or 0) * k for x, k in zip(m.groups(), (3600, 60, 1))) if m else 0
+
+
+def helix_vods(channel, limit=5):
+    users = helix("users", {"login": channel}).get("data") or []
+    if not users:
+        raise RuntimeError(f"на Twitch нет канала {channel}")
+    uid = users[0]["id"]
+    live = helix("streams", {"user_id": uid}).get("data") or []
+    live_id = str(live[0].get("id") or "") if live else ""
+    data = helix("videos", {"user_id": uid, "type": "archive", "sort": "time",
+                            "first": min(100, max(1, int(limit)))}).get("data") or []
+    return [{"id": str(v["id"]), "title": v.get("title") or "", "duration": _api_len(v.get("duration")),
+             "recording": bool(live_id) and str(v.get("stream_id") or "") == live_id}
+            for v in data if v.get("id")]
+
+
+def listing_problem(channel):
+    """yt-dlp found no past broadcasts: ask Twitch the very question yt-dlp asks and return its error
+    ("failed integrity check" is Twitch's bot protection) — or "" when the channel really has none."""
+    import json
+    import requests
+    try:
+        from yt_dlp.extractor.twitch import TwitchBaseIE
+        sha = TwitchBaseIE._OPERATION_HASHES["FilterableVideoTower_Videos"]
+    except Exception:
+        return ""
+    body = [{"operationName": "FilterableVideoTower_Videos",
+             "variables": {"channelOwnerLogin": channel, "broadcastType": "ARCHIVE", "videoSort": "TIME", "limit": 5},
+             "extensions": {"persistedQuery": {"version": 1, "sha256Hash": sha}}}]
+    try:
+        js = requests.post("https://gql.twitch.tv/gql", data=json.dumps(body), timeout=30,
+                           headers={"Client-ID": YTDLP_CID, "Content-Type": "text/plain;charset=UTF-8"}).json()
+    except Exception as e:
+        return f"Twitch не ответил: {str(e)[:120]}"
+    first = js[0] if isinstance(js, list) and js else js if isinstance(js, dict) else {}
+    first = first if isinstance(first, dict) else {}
+    errs = first.get("errors") or []
+    if errs:
+        return "; ".join(str(e.get("message") if isinstance(e, dict) else e)[:120] for e in errs[:2])
+    user = (first.get("data") or {}).get("user")
+    if user is None:
+        return "канал не найден"
+    if ((user.get("videos") or {}).get("edges")) if isinstance(user, dict) else None:
+        return "эфиры есть, но yt-dlp их не разобрал — проверю через час"
+    return ""
+
+
+def _ytdlp_vods(channel, limit=5):
     url = f"https://www.twitch.tv/{channel}/videos?filter=archives&sort=time"
     with _ydl({"extract_flat": "in_playlist", "playlistend": limit, "skip_download": True}) as y:
         info = y.extract_info(url, download=False) or {}
