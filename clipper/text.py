@@ -151,7 +151,8 @@ def lang_name(s):
     uk, cyr = len(re.findall(r"[іїєґ]", s)), len(re.findall(r"[а-яёіїєґ]", s))
     pl, lat = len(re.findall(r"[ąęłśżźćńó]", s)), len(re.findall(r"[a-ząęłśżźćńó]", s))
     if cyr > lat:
-        return "in Ukrainian" if uk >= max(3, cyr // 80) else "in Russian"
+        # і/ї/є/ґ are ~7% of Ukrainian letters and 0% of Russian: a few Ukrainian words in Russian talk stay Russian
+        return "in Ukrainian" if uk >= max(3, cyr // 30) else "in Russian"
     if pl >= max(3, lat // 120):
         return "in Polish"
     return "in English"

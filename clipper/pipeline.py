@@ -221,8 +221,10 @@ def pick_moments(raw, comments, cfg):
             c["tscore"] += 0.5 * min(hits, 6)
         c["chat_lines"] = chat.lines_between(chatf, w0, w1)
     if cfg.get("demo"):   # a sample for the streamer: titles in the language his stream speaks
-        cfg["hook_lang"] = text.lang_name(" ".join(text.window_text(c["segs"], *c["win"]) for c in cands[:25]))
-        log(f"демо: заголовки {cfg['hook_lang']}")
+        lang = text.lang_name(" ".join(text.window_text(c["segs"], *c["win"]) for c in cands[:25]))
+        log(f"демо: заголовки {lang}")
+        # one language for the whole sample, even where the streamer switches languages mid-stream
+        cfg["hook_lang"] = f"{lang} (every title in this one language, even where the streamer speaks another)"
     sig = np.array([c["signal"] for c in cands], np.float32)
     ts = np.array([c["tscore"] for c in cands], np.float32)
     zs = (sig - sig.mean()) / (sig.std() + 1e-6)
