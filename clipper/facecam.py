@@ -15,6 +15,7 @@ from .util import ASSETS, log
 
 MODEL = os.path.join(ASSETS, "face_detection_yunet_2023mar.onnx")
 SW, SH = 480, 270
+LAST = {"why": ""}   # why the last detect() found no webcam: "" or "picture" (a logo, not a person)
 
 
 def _faces(frames):
@@ -51,6 +52,23 @@ def _stable_face(found, n_frames, W):
         return None, (best[0] if best else 0)
     arr = np.array([g[1:5] for g in best[1]], np.float32)
     return tuple(float(v) for v in np.median(arr, axis=0)), best[0]
+
+
+def is_picture(frames, face, found):
+    """A "face" that is pixel-for-pixel the same on frames far apart in time is a logo or an avatar
+    printed on the overlay, not a person on a webcam (a live face always moves a little)."""
+    x, y, w, h = (int(round(v)) for v in face)
+    H, W = frames[0].shape[:2]
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + max(1, w)), min(H, y + max(1, h))
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return False
+    cx, cy = x + w / 2, y + h / 2
+    idx = sorted({g[0] for g in found if abs(g[1] + g[3] / 2 - cx) < max(4, 0.6 * w)
+                  and abs(g[2] + g[4] / 2 - cy) < max(4, 0.6 * h)})
+    crops = [cv2.cvtColor(frames[i][y0:y1, x0:x1], cv2.COLOR_BGR2GRAY).astype(np.float32) for i in idx]
+    if len(crops) < 3:
+        return False
+    return float(np.median(np.std(np.stack(crops), axis=0))) < 3.0
 
 
 def std_map(frames):
@@ -117,12 +135,18 @@ def overlay_rect(std, face):
 
 def detect(frames, debug_path=None):
     """frames: list of BGR images of the same size. Returns dict or None."""
+    LAST["why"] = ""
     if len(frames) < 3:
         return None
     H, W = frames[0].shape[:2]
-    face, hits = _stable_face(_faces(frames), len(frames), W)
+    found = _faces(frames)
+    face, hits = _stable_face(found, len(frames), W)
     if face is None:
         log(f"лицо с вебки не нашлось (совпадений {hits} из {len(frames)} кадров)")
+        return None
+    if is_picture(frames, face, found):
+        log(f"«лицо» на {hits}/{len(frames)} кадрах не двигается — это картинка (логотип), не вебка")
+        LAST["why"] = "picture"
         return None
     sx, sy = SW / W, SH / H
     face_s = (face[0] * sx, face[1] * sy, face[2] * sx, face[3] * sy)

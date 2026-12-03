@@ -152,6 +152,9 @@ def find_webcam(src, chosen, cfg, st, workdir, tg):
                 log(f"не отправил кадр с вебкой: {e}")
         cams[key] = cam
         return cam
+    if facecam.LAST.get("why") == "picture":   # the "webcam" was a logo: forget it, the game goes on a blurred bg
+        cams.pop(key, None)
+        return None
     if prev and cfg.layout != "blur":
         log("беру прошлое положение вебки")
         return prev
