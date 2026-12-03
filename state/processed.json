@@ -522,6 +522,23 @@
    "hits": 7,
    "how": "рамка вебки"
   },
+  "kick:maryymme": {
+   "box": [
+    0.0,
+    0.0,
+    0.2542,
+    0.3
+   ],
+   "face": [
+    0.1002,
+    0.0877,
+    0.0369,
+    0.0843
+   ],
+   "frames": 10,
+   "hits": 8,
+   "how": "рамка вебки"
+  },
   "kick:oops-games": {
    "box": [
     0.7583,
@@ -579,12 +596,16 @@
   "evizik": "2945613609",
   "fasolya373": "2944437341",
   "ketadel_": "2946538588",
+  "kick:edenitoo": "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255",
+  "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
+  "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
  "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": "kick:edenitoo",
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1a971-1190-7578-bf68-2ac6192af111": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": "kick:fullyhoodrich",
@@ -595,7 +616,9 @@
   "kick:fullyhoodrich/01a23468-6e88-73f2-9303-74b5f5a4f304": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
-  "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games"
+  "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
+  "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
+  "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga"
  },
  "redo": [],
  "vods": {
@@ -696,6 +719,13 @@
    "clips": 2,
    "status": "done",
    "title": "GTA поглинає  | !моно !тг"
+  },
+  "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": {
+   "at": "2026-12-03 12:54",
+   "channel": "kick:edenitoo",
+   "clips": 0,
+   "status": "done",
+   "title": "[Onbeat] KAPITAN POLSKIEJ POLICJI NA 1 DZIEŃ | Nopixel TMRW"
   },
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": {
    "at": "2026-12-02 17:22",
@@ -803,6 +833,13 @@
    "status": "skipped",
    "title": "get put on"
   },
+  "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": {
+   "at": "2026-12-03 13:03",
+   "channel": "kick:maryymme",
+   "clips": 1,
+   "status": "done",
+   "title": "играем в Gta 6  | АФК"
+  },
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
    "at": "2026-12-02 02:03",
    "attempts": 1,
@@ -811,6 +848,13 @@
    "error": "ffmpeg failed: exit 183: [hls @ 0x607a8482ff40] URL https://d26yk4zpyhjeeq.cloudfront.net/v1/segment/a837d8e4b9178bea1b3911d9b2fe01ff7553ef20/production-kick-vod/95cc22b3-13d1-4db8-8d93-2d6dcc2c6d51/3/0 is not in allowed_segment_extensions, consider updating hls.c and submitting a patch to ffmpeg-de",
    "status": "done",
    "title": "GTA 6 на PS5 — день 2 | Сюжетное прохождение с Русланом • 18+"
+  },
+  "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": {
+   "at": "2026-12-03 12:45",
+   "channel": "kick:plagaplaga",
+   "clips": 3,
+   "status": "done",
+   "title": "[RP] Czy To Już Pora Zmienić Serwer? - Szefowa Dzwoniła i Powiedziała Prawde   !"
   }
  }
 }
