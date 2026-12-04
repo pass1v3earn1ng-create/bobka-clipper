@@ -79,7 +79,8 @@ def helix_leads(lang, pages=10):
                 out.append({"platform": "twitch", "lang": lang.lower(), "login": login, "uid": s.get("user_id"),
                             "name": s.get("user_name") or login, "viewers": v, "followers": None,
                             "game": s.get("game_name") or "", "title": (s.get("title") or "")[:90],
-                            "url": f"https://twitch.tv/{login}"})
+                            "url": f"https://twitch.tv/{login}",
+                            "thumb": str(s.get("thumbnail_url") or "").replace("{width}", "640").replace("{height}", "360")})
         after = (js.get("pagination") or {}).get("cursor")
         if not data or not after or int(data[-1].get("viewer_count") or 0) < MIN_V:
             break
@@ -114,12 +115,68 @@ def enrich(lead):
 
 NOT_FOR_US = ("casino", "slots", "poker", "gambling", "betting", "roulette", "blackjack")
 RERUN = ("24/7", "24\\7", "rerun", "повтор", "запис")
+# casino under "Just Chatting" (seen 03.12: «КАЗИНО», «лудоман», «бездеп»)
+GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "слоты", "бездеп", "кешбек", "кэшбек", "фриспин",
+                "заносим", "tonplay")
+# watching TV, films, anime: the footage on such clips belongs to someone else (juli_storm 04.12: a TV show)
+WATCHING = ("дивимось", "дивимося", "смотрим", "oglądamy", "фильм", "фільм", "сериал", "серіал", "аниме",
+            "аніме", "анімезал", "шоу", "кохання на виживання", "реакция на", "реакція на", "watchparty",
+            "watch party")
 
 
 def _fits(x):
-    """No gambling streams (her rule) and no 24/7 reruns."""
+    """No gambling streams (her rule), no 24/7 reruns, no watch-alongs."""
     game, title = x.get("game", "").lower(), x.get("title", "").lower()
-    return not any(w in game for w in NOT_FOR_US) and not any(w in title for w in RERUN)
+    return (not any(w in game for w in NOT_FOR_US) and not any(w in title for w in RERUN)
+            and not any(w in title for w in GAMBLE_TITLE) and not any(w in title for w in WATCHING))
+
+
+def _thumb(it):
+    """The live picture of a stream in Kick's lists, however it is packed."""
+    for k in ("thumbnail", "thumbnail_url", "thumb"):
+        v = it.get(k) if isinstance(it, dict) else None
+        if isinstance(v, dict):
+            v = v.get("url") or v.get("src") or next(
+                (x for x in v.values() if isinstance(x, str) and x.startswith("http")), None)
+        if isinstance(v, str) and v.startswith("http"):
+            return v.split(" ")[0]
+    return ""
+
+
+def cam_check(leads, limit=80):
+    """Is the streamer's face on the stream? One live picture each, the bot's own face detector.
+    A demo without a face never passes (03-04.12: 4 of 7 demo streamers had no webcam)."""
+    try:
+        import cv2
+        import numpy as np
+        from . import facecam
+    except Exception as e:
+        print(f"вебка: проверка недоступна ({e})")
+        return
+    from . import kick
+    for x in leads[:limit]:
+        url = x.get("thumb") or ""
+        if not url and x["platform"] == "kick":
+            try:
+                live = (kick._get_json(f"https://kick.com/api/v2/channels/{x['login']}") or {}).get("livestream") or {}
+                url = _thumb(live)
+            except Exception:
+                url = ""
+        if not url:
+            continue
+        try:
+            r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+            img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR) if r.status_code == 200 else None
+            if img is None:
+                continue
+            W = img.shape[1]
+            faces = facecam._faces([img])
+            x["cam"] = any(f[3] >= 0.04 * W and f[5] >= 0.75 for f in faces)
+        except Exception as e:
+            print(f"вебка {x['login']}: {str(e)[:80]}")
+        time.sleep(0.2)
+    seen = [x for x in leads[:limit] if "cam" in x]
+    print(f"вебка: проверено {len(seen)}, с лицом {sum(1 for x in seen if x['cam'])}")
 
 
 def kick_probe(lang="ru"):
@@ -147,7 +204,7 @@ def kick_probe(lang="ru"):
                         found.append({"platform": "kick", "lang": lang, "login": slug, "name": slug, "viewers": v,
                                       "followers": ch.get("followers_count"), "title": (it.get("session_title") or it.get("title") or "")[:90],
                                       "game": ((it.get("category") or (it.get("categories") or [{}])[0]) or {}).get("name", ""),
-                                      "url": f"https://kick.com/{slug}"})
+                                      "url": f"https://kick.com/{slug}", "thumb": _thumb(it)})
                 if found:
                     break
         except Exception as e:
@@ -176,15 +233,20 @@ def run(dst):
         if x["platform"] == "twitch":
             enrich(x)
             time.sleep(0.3)
+    cam_check(leads)
+    # a face on the stream first: without it a demo never gets sent
+    leads.sort(key=lambda x: (0 if "grand theft auto" in x.get("game", "").lower() else 1,
+                              {True: 0, None: 1, False: 2}[x.get("cam")], -x["viewers"]))
     stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
     with open(os.path.join(dst, "leads.json"), "w", encoding="utf-8") as f:
         json.dump({"at": stamp, "errors": errors, "leads": leads}, f, ensure_ascii=False, indent=1)
     lines = [f"# Кандидаты на нарезку на заказ — {stamp}", "",
-             "| язык | канал | зрит. | фолл. | игра | соцсети | записи |", "|---|---|---|---|---|---|---|"]
+             "| язык | канал | зрит. | фолл. | игра | вебка | соцсети | записи |", "|---|---|---|---|---|---|---|---|"]
     for x in leads[:150]:
         soc = ", ".join(sorted((x.get("socials") or {}).keys())) or "—"
+        cam = {True: "да", False: "нет"}.get(x.get("cam"), "?")
         lines.append(f"| {x['lang']} | [{x['name']}]({x['url']}) | {x['viewers']} | {x.get('followers') or ''} | "
-                     f"{x.get('game', '')[:24]} | {soc} | {x.get('vods', '')} |")
+                     f"{x.get('game', '')[:24]} | {cam} | {soc} | {x.get('vods', '')} |")
     with open(os.path.join(dst, "leads.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print(f"кандидатов: {len(leads)}" + (f"; ошибки: {errors}" if errors else ""))

@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Библиотеки
-        run: pip install --quiet --disable-pip-version-check requests curl_cffi
+        run: pip install --quiet --disable-pip-version-check requests curl_cffi opencv-python-headless numpy   # opencv: is there a webcam on the stream
       - name: Ищу
         env:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}           # Twitch by language: only through its official API now

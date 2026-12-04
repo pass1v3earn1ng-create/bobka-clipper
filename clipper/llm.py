@@ -21,7 +21,9 @@ a wtf moment, an awkward or chaotic moment, a wild or sharp line, hype.
 For each candidate you get what was said in a window (times in seconds from the window start), chat lines and loudness.
 Score 0-10 how well it works as a standalone short: does it hook in the first 2 seconds, make sense without
 context and pay off with a punchline or a reaction? Boring talk, tech setup, menus, silence and game cutscene
-dialogue score low. Be strict: most candidates are not 7+.
+dialogue score low. A moment where the streamer watches a TV show, film or someone else's video (other people's
+voices carry it, the streamer only reacts) scores 0: that footage is not ours to post.
+Be strict: most candidates are not 7+.
 Cut points inside the window: start right where the situation begins (never in the middle of a sentence),
 end right after the punchline or the reaction.
 {brief}
