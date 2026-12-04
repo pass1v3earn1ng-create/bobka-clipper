@@ -61,13 +61,21 @@ class TwitchSource:
         out = []
         if self.duration < 60:
             return out
+        kick_vod = str(self.vod_id).startswith("kick:")
         for k in range(n):
             t = self.duration * (0.08 + 0.84 * k / max(1, n - 1))
             p = os.path.join(workdir, f"frame_x{k}.jpg")
             try:
-                out.append(grab_frame(self.url, t, p))
+                if kick_vod:   # one segment from the list (ffmpeg seeking in a Kick playlist with an ad hangs)
+                    from . import kick
+                    seg = os.path.join(workdir, f"frame_x{k}.ts")
+                    kick.download_piece(self.url, t, 1, seg)
+                    out.append(grab_frame(seg, 0.5, p))
+                    os.remove(seg)
+                else:
+                    out.append(grab_frame(self.url, t, p))
             except Exception as e:
-                log(f"кадр {hms(t)} не скачался: {e}")
+                log(f"кадр {hms(t)} не скачался: {str(e)[:200]}")
         return out
 
 

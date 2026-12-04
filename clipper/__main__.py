@@ -347,7 +347,12 @@ def cmd_probe(cfg, args):
     log(f"видео: {f.get('height')}p {f.get('protocol')}")
     work = tempfile.mkdtemp()
     p = os.path.join(work, "probe.ts")
-    twitch.download_piece(f["url"], max(60.0, float(info.get("duration") or 600) / 2), 10, p)
+    mid = max(60.0, float(info.get("duration") or 600) / 2)
+    if str(vid).startswith("kick:"):   # the way the bot takes Kick pieces (ffmpeg seeking hangs on an ad)
+        from . import kick
+        kick.download_piece(f["url"], mid, 10, p)
+    else:
+        twitch.download_piece(f["url"], mid, 10, p)
     log(f"кусок 10 с скачался: {os.path.getsize(p) // 1024} КБ")
     auds = [x for x in info.get("formats") or [] if x.get("vcodec") in (None, "none")]
     log(f"отдельных аудиодорожек: {len(auds)}; источник работает")
@@ -437,6 +442,7 @@ def _probe_align(vid, info, work):
                     f"(сдвиг {got - hsegs[k][0]:+.2f} с), conf {conf:.2f}")
             except Exception as e:
                 log(f"  кусок как у бота с {start:.0f} с: {e}")
+        return   # ffmpeg's own seeking below is not what the bot does on Kick, and it hangs on an ad
     for start in (245.0, 600.0, 1037.0, max(60.0, dur * 0.8)):
         for name, f in (("1080p", high), (f"{low.get('height')}p", low)):
             p = os.path.join(work, f"al_{int(start)}.ts")
