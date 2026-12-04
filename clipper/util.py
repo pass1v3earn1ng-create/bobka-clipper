@@ -57,7 +57,8 @@ def stream_starts(path):
 
 
 def grab_frame(src, t, out_path):
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, t):.2f}", "-i", src,
+    # a frame straight from the stream's playlist (webcam search): Kick's segments have no extension
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, t):.2f}", *hls_opts(src), "-i", src,
          "-frames:v", "1", "-q:v", "3", out_path], timeout=180, retries=2)
     return out_path
 

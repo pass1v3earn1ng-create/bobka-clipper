@@ -245,16 +245,79 @@ def vod_info(vid):
 def download_audio(vid, workdir):
     """Whole stream audio from the smallest rendition → 16 kHz mono raw PCM."""
     import os
-    from .util import run
-    fmts = [f for f in vod_info(vid)["formats"] if f.get("height")]
+    from .util import hls_opts, log, run
+    info = vod_info(vid)
+    fmts = [f for f in info["formats"] if f.get("height")]
     if not fmts:
         raise RuntimeError("у эфира на Kick нет видеопотока")
     low = min(fmts, key=lambda f: (f["height"], f["tbr"]))
     raw = os.path.join(workdir, "audio16k.raw")
-    from .util import hls_opts
-    run(["ffmpeg", "-v", "error", "-y", *hls_opts(low["url"]), "-i", low["url"], "-vn", "-ac", "1", "-ar", "16000",
-         "-f", "s16le", raw], timeout=3 * 3600)
+    try:
+        run(["ffmpeg", "-v", "error", "-y", *hls_opts(low["url"]), "-i", low["url"], "-vn", "-ac", "1",
+             "-ar", "16000", "-f", "s16le", raw], timeout=3 * 3600)
+        got = os.path.getsize(raw) / 32000
+    except Exception as e:
+        log(f"Kick: звук через плейлист не скачался ({str(e)[:150]})")
+        got = 0.0
+    want = float(info.get("duration") or 0)
+    if not want:
+        try:
+            want = sum(s[1] for s in segments(low["url"])[0])
+        except Exception:
+            want = 0.0
+    # some VODs lose the sound when ffmpeg reads the whole playlist (a 6-hour stream gave 30 s):
+    # then every segment is decoded on its own and laid at its own time
+    if got <= 0 or (want > 120 and got < 0.9 * want):
+        log(f"Kick: звук через плейлист — {got:.0f} с из {want:.0f} с, собираю по сегментам")
+        audio_by_segments(low["url"], raw)
+        log(f"Kick: звук по сегментам — {os.path.getsize(raw) / 32000:.0f} с")
     return raw
+
+
+def audio_by_segments(media_url, raw_path, threads=8):
+    """16 kHz mono s16le of a whole playlist, segment by segment: each one decoded on its own and
+    padded or trimmed to its #EXTINF length, so the sound sits exactly where download_piece takes video."""
+    import concurrent.futures as cf
+    import os
+    from .util import run
+    segs, init = segments(media_url)
+    if not segs:
+        raise RuntimeError("в плейлисте эфира нет сегментов")
+    head = _fetch(init) if init else b""
+    rate, bad = 16000, []
+    tmp = raw_path + ".parts"
+    os.makedirs(tmp, exist_ok=True)
+
+    def one(i):
+        t, d, url = segs[i]
+        want = 2 * (int(round((t + d) * rate)) - int(round(t * rate)))
+        p = os.path.join(tmp, f"{i}.seg")
+        pcm = b""
+        try:
+            with open(p, "wb") as fh:
+                fh.write(head + _fetch(url))
+            pcm = run(["ffmpeg", "-v", "error", "-i", p, "-vn", "-ac", "1", "-ar", str(rate),
+                       "-f", "s16le", "-"], binary=True, timeout=120).stdout
+        except Exception:
+            bad.append(i)
+        finally:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+        return (pcm + b"\0" * max(0, want - len(pcm)))[:want]
+
+    with open(raw_path, "wb") as out, cf.ThreadPoolExecutor(threads) as ex:
+        for k in range(0, len(segs), 64):   # in order, a few dozen at a time: memory stays small
+            for chunk in ex.map(one, range(k, min(len(segs), k + 64))):
+                out.write(chunk)
+    try:
+        os.rmdir(tmp)
+    except OSError:
+        pass
+    if len(bad) > 0.2 * len(segs):
+        raise RuntimeError(f"звук эфира: не скачались {len(bad)} из {len(segs)} сегментов")
+    return raw_path
 
 
 # ---- pieces straight from the playlist segments

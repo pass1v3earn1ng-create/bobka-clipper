@@ -348,6 +348,11 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     os.makedirs(outdir, exist_ok=True)
     raw = audio.load_raw(raw_path)
     log(f"эфир «{src.title}», {human_len(audio.duration(raw))}")
+    full = float(getattr(src, "duration", 0) or 0)
+    if full > 20 * 60 and audio.duration(raw) < 0.5 * full:
+        # half the sound is missing: cutting now would give a "done" stream with no clips — try again later
+        raise RuntimeError(f"звук эфира скачался не целиком: {human_len(audio.duration(raw))} "
+                           f"из {human_len(full)}")
     chosen, _chatf = pick_moments(raw, comments, cfg)
     if not chosen:
         _safe("сообщение", lambda: tg.text(cfg.get("label", "") + f"«{src.title}»: годных моментов не нашлось 🤷"))

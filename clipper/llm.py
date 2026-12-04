@@ -63,6 +63,7 @@ def _anthropic(cfg, system, user, max_tokens):
         "messages": [{"role": "user", "content": user}]})
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+    _STATE["last"] = cfg.llm_model
     return "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text")
 
 
@@ -150,6 +151,7 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
             text = _text(cand)
             if text.strip():
                 _STATE["answered"] = True
+                _STATE["last"] = model   # for the log: which model scored the stream
                 if model in spare or "lite" in model.lower():   # a stand-in while the big ones are busy:
                     return text                                  # not moved up, not remembered
                 if models[0] != model:   # remember what works for the rest of the run
@@ -221,18 +223,27 @@ def _system(cfg):
 def rank(cfg, cands, min_len, max_len):
     if not provider(cfg) or not cands:
         return None
-    out = {}
+    out, who = {}, []
     for i in range(0, len(cands), 40):
-        part = _rank_batch(cfg, cands[i:i + 40], min_len, max_len)
-        if part is None and provider(cfg):   # overloaded (503) or timed out: once more after a pause
+        batch = cands[i:i + 40]
+        part = _rank_batch(cfg, batch, min_len, max_len)
+        model = _STATE.get("last") if part is not None else None
+        # overloaded (503), timed out, or a stand-in model that scored only a few of the moments
+        # (since 02.12 answers of 1-4 out of 40 came back): once more after a pause, the fuller answer wins
+        if provider(cfg) and (part is None or len(part) < len(batch) / 2):
             import time
-            log("пробую мозг ещё раз через 90 секунд")
+            log(("мозг не ответил" if part is None else f"мозг ({model}) оценил только {len(part)} из {len(batch)}")
+                + " — пробую ещё раз через 90 секунд")
             time.sleep(90)
-            part = _rank_batch(cfg, cands[i:i + 40], min_len, max_len)
+            again = _rank_batch(cfg, batch, min_len, max_len)
+            if again is not None and (part is None or len(again) > len(part)):
+                part, model = again, _STATE.get("last")
         if part is None and not out:
             return None
         out.update(part or {})
-    log(f"{_name(cfg)} оценил {len(out)} моментов")
+        if model and model not in who:
+            who.append(model)
+    log(f"{_name(cfg)} ({', '.join(who) or '?'}) оценил {len(out)} моментов из {len(cands)}")
     return out or None
 
 
@@ -248,7 +259,9 @@ def _rank_batch(cfg, cands, min_len, max_len):
                       f"speech:\n{speech}\nchat:\n{chat}")
     user = (f"Clip length must be {min_len:.0f}-{max_len:.0f} s, ideally about {cfg.clip_target_sec:.0f} s: "
             f"enough build-up to get what is going on, then the moment and the reaction.\n\n"
-            + "\n\n---\n\n".join(blocks))
+            + "\n\n---\n\n".join(blocks)
+            + f"\n\n---\n\nThere are {len(cands)} candidates. Reply with exactly {len(cands)} objects, one for "
+              f"every id above — the weak ones too, with a low score.")
     try:
         data = _json(_call(cfg, _system(cfg), user, 6000))
     except Exception as e:
