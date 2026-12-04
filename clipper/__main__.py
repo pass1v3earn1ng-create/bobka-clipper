@@ -300,6 +300,23 @@ def cmd_probe(cfg, args):
         out = llm._call(cfg, "Reply with JSON only.", 'Return {"ok": true, "word": "<one funny russian word>"}', 200)
         log(f"ответ: {out.strip()[:200]} — мозг работает ({llm.gemini_models(cfg)[0]})")
         return
+    if t.lower() in ("подписи", "captions"):   # how the brain captions real clips (no posting)
+        from . import captions, config as _c, llm
+        samples = [
+            ("задушила посмотри как она мочится нормально вообще ты видел? ты видел? это вообще люто фу-ка "
+             "она пиздится хорошо прям тебе и болевой и туда и сюда", "нпс-девушка жёстко дерётся на улице"),
+            ("ну всё побежал мальчик побежал вот и код так стеклянные мерные стаканы горелки чипсы", "разбирает лабораторию"),
+            ("да давай да давай блять в смысле подход провален я же сделал", "миссию засчитали проваленной"),
+        ]
+        for said, why in samples:
+            caps = llm.post_caption(cfg, said, why) or {}
+            text = captions.compose(cfg, caps.get("cap_ru"), caps.get("cap_en"), [], [], 0)
+            log(f"свой клип: «{said[:50]}…» → {text}" + (" (похоже на цитату!)" if captions.looks_quoted(text, said) else ""))
+        h = _c.for_channel(cfg, "kick:fullyhoodrich")
+        said = "so basically you call the collection agency and you ask them for a pay for delete letter in writing before you pay a dime"
+        caps = llm.post_caption(h, said, "совет: удаление долга после оплаты") or {}
+        log(f"кампания: → {captions.compose(h, None, caps.get('cap_en'), [], [], 0)}")
+        return
     vid = twitch.parse_vod_id(t)
     if not vid:
         ch = ("kick:" + kick.channels_in(t)[0]) if "kick.com" in t.lower() else t.rstrip("/").split("/")[-1].lower()
