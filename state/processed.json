@@ -539,6 +539,40 @@
    "hits": 7,
    "how": "рамка вебки"
   },
+  "kick:dziobaakk": {
+   "box": [
+    0.7646,
+    0.1296,
+    0.2354,
+    0.2296
+   ],
+   "face": [
+    0.8731,
+    0.2034,
+    0.0448,
+    0.0974
+   ],
+   "frames": 10,
+   "hits": 10,
+   "how": "рамка вебки"
+  },
+  "kick:jerzykoficjalny": {
+   "box": [
+    0.8333,
+    0.3185,
+    0.1667,
+    0.2667
+   ],
+   "face": [
+    0.905,
+    0.423,
+    0.0408,
+    0.0956
+   ],
+   "frames": 14,
+   "hits": 14,
+   "how": "рамка вебки"
+  },
   "kick:maryymme": {
    "box": [
     0.0,
@@ -571,6 +605,23 @@
    ],
    "frames": 12,
    "hits": 12,
+   "how": "рамка вебки"
+  },
+  "kick:richi-king": {
+   "box": [
+    0.7854,
+    0.5889,
+    0.2083,
+    0.4111
+   ],
+   "face": [
+    0.8365,
+    0.7291,
+    0.0771,
+    0.1768
+   ],
+   "frames": 16,
+   "hits": 16,
    "how": "рамка вебки"
   },
   "rpoxu": {
@@ -614,17 +665,21 @@
   "fasolya373": "2944437341",
   "juli_storm": "2947423561",
   "ketadel_": "2946538588",
+  "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
+  "kick:jerzykoficjalny": "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a",
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
+  "kick:richi-king": "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75",
   "kick:wankos": "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b",
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
  "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
   "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": "kick:edenitoo",
   "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8": "kick:edenitoo",
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": "kick:fullyhoodrich",
@@ -637,10 +692,12 @@
   "kick:fullyhoodrich/01a23468-6e88-73f2-9303-74b5f5a4f304": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
+  "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": "kick:jerzykoficjalny",
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
   "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261": "kick:masle1",
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
   "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga",
+  "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
   "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b": "kick:wankos"
  },
  "redo": [],
@@ -749,6 +806,13 @@
    "clips": 4,
    "status": "done",
    "title": "НАРЕШТІ СТРІМ, ПОВЕРНЕННЯ  !донат !замовити !тг !ю !мяу  !кря  !см ! кусь !цьом"
+  },
+  "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": {
+   "at": "2026-12-04 14:16",
+   "channel": "kick:dziobaakk",
+   "clips": 1,
+   "status": "done",
+   "title": "DZIEŃ 9 - ZARABIAM KASE NA BACHORA LUCYNY  [ROZDZIAŁ 4 - 87% FABUŁY]"
   },
   "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": {
    "at": "2026-12-03 12:54",
@@ -870,6 +934,13 @@
    "status": "skipped",
    "title": "get put on"
   },
+  "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": {
+   "at": "2026-12-04 14:26",
+   "channel": "kick:jerzykoficjalny",
+   "clips": 3,
+   "status": "done",
+   "title": "LECIMY PO 100%!  | GRAND THEFT AUTO VI"
+  },
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": {
    "at": "2026-12-04 12:21",
    "channel": "kick:maryymme",
@@ -899,6 +970,13 @@
    "clips": 3,
    "status": "done",
    "title": "[RP] Czy To Już Pora Zmienić Serwer? - Szefowa Dzwoniła i Powiedziała Prawde   !"
+  },
+  "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": {
+   "at": "2026-12-04 13:54",
+   "channel": "kick:richi-king",
+   "clips": 4,
+   "status": "done",
+   "title": "GTA 6 ПРОХОДИМ НА 99999%"
   },
   "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b": {
    "at": "2026-12-04 12:42",
