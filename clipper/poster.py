@@ -250,7 +250,7 @@ def _fresh_caption(ccfg, rec):
     if not caps or not (caps.get("cap_ru") or caps.get("cap_en")):
         return None
     text = captions.compose(ccfg, caps.get("cap_ru"), caps.get("cap_en"), [], [], 0)
-    return None if captions.looks_quoted(text, said) else text
+    return None if captions.copies(text, said) or not captions.words_of(text) else text
 
 
 def _unqueue(cfg, tg, st, mid, rec):

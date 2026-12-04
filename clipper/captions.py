@@ -81,6 +81,13 @@ def looks_quoted(text, quote):
     return bool(q) and sum(x in q for x in w) >= 0.6 * len(w)
 
 
+def copies(text, quote):
+    """True when the caption's words run word for word inside what was said (a cut-out quote)."""
+    w = words_of(text)
+    q = " " + " ".join(re.findall(r"[^\W\d_]+", (quote or "").lower())) + " "
+    return len(w) >= 2 and (" " + " ".join(w) + " ") in q
+
+
 def compose(cfg, cap_ru, cap_en, ru, en, dur):
     """The caption from what the brain wrote. Never from the clip's own words: without it — bare()."""
     tags = (cfg.get("hashtags") or "").strip()
