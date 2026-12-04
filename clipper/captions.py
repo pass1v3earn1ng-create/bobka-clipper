@@ -55,13 +55,39 @@ def template(cfg, ru, en, dur):
     return f"{base} {tags}".strip()
 
 
+STYLE_EXAMPLES = {"я больше не сяду за руль", "почему со мной так", "нпс тут вообще без тормозов"}
+
+
+def bare(cfg):
+    """No caption words: only what must be there (#ad and @ for campaigns, hashtags)."""
+    tags = (cfg.get("hashtags") or "").strip()
+    if cfg.get("is_other"):
+        return " ".join(x for x in ((cfg.get("disclosure") or "").strip(), (cfg.get("mention") or "").strip(), tags) if x)
+    return tags
+
+
+def words_of(text):
+    """The caption's own words: without #tags, @mentions and the English half."""
+    base = (text or "").split(" | ")[0]
+    return re.findall(r"[^\W\d_]+", re.sub(r"[#@]\S+", " ", base).lower())
+
+
+def looks_quoted(text, quote):
+    """True when a caption is just the clip's own words (the old template) or has no words at all."""
+    w = words_of(text)
+    if len(w) < 2:
+        return True
+    q = set(re.findall(r"[^\W\d_]+", (quote or "").lower()))
+    return bool(q) and sum(x in q for x in w) >= 0.6 * len(w)
+
+
 def compose(cfg, cap_ru, cap_en, ru, en, dur):
-    """The caption from the words the brain picked, in the same shape as template() (which is the fallback)."""
+    """The caption from what the brain wrote. Never from the clip's own words: without it — bare()."""
     tags = (cfg.get("hashtags") or "").strip()
     if cfg.get("is_other"):
         base = clean(cap_en)
         if len(base) < 4:
-            return template(cfg, ru, en, dur)
+            return bare(cfg)
         ad, mention = (cfg.get("disclosure") or "").strip(), (cfg.get("mention") or "").strip()
         tag_list = tags.split()
         # the whole thought beats the hashtags: drop tags from the end before cutting the caption
@@ -71,8 +97,10 @@ def compose(cfg, cap_ru, cap_en, ru, en, dur):
         words = " ".join(x for x in (ad, mention, base, " ".join(tag_list)) if x).split()
         return " ".join(w for i, w in enumerate(words) if not (w.startswith(("#", "@")) and w in words[:i]))
     r, e = clean(cap_ru), clean(cap_en)
+    if r.lower() in STYLE_EXAMPLES:   # the brain copied a style example from its instructions
+        r, e = "", ""
     if len(r) < 4 and len(e) < 4:
-        return template(cfg, ru, en, dur)
+        return bare(cfg)
     r = _fit(r, 48)
     e = _fit(e, max(0, 96 - len(tags) - len(r) - 3))
     base = f"{r} | {e}" if r and e else (r or e)
@@ -95,7 +123,12 @@ def from_message(caption):
     for line in lines:
         if line.startswith(CAPTION_LINE):
             return line[len(CAPTION_LINE):].strip()
-    for line in lines:   # clips sent before the buttons existed: use their quote
+    return ""   # never the clip's own words: the poster asks the brain for a caption instead
+
+
+def quote_of(caption):
+    """What was said in the clip, from its «…» line in the Telegram message."""
+    for line in (caption or "").splitlines():
         if line.startswith("«") and line.endswith("»"):
-            return _fit(clean(line[1:-1]), 90, from_end=True)
+            return line[1:-1]
     return ""

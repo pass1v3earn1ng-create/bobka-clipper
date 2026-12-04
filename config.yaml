@@ -56,7 +56,7 @@ fps: 30
 
 # Модели распознавания речи: быстрая — для поиска моментов, точная — для субтитров
 whisper_fast: small
-whisper_subs: medium
+whisper_subs: large-v3-turbo   # субтитры: точнее medium, а по скорости почти как он
 
 # Модель Claude для умного отбора (работает, только если добавлен секрет ANTHROPIC_API_KEY)
 llm_model: claude-sonnet-5-5

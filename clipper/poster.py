@@ -24,7 +24,7 @@ import re
 import secrets
 import time
 
-from . import buffer, campaigns, captions, config, kick, state, telegram
+from . import buffer, campaigns, captions, config, kick, llm, state, telegram
 from .util import ROOT, log
 
 STATE = os.path.join(ROOT, "state", "poster.json")
@@ -207,7 +207,20 @@ def _queue(cfg, tg, st, m, mid, rec, auto=False):
         return _show(tg, st, mid)
     ccfg = _ccfg(cfg, rec["who"])
     account = ccfg.get("post_account") or ("own" if rec["who"] == "own" else "clips")
-    text = st["captions"].get(mid) or captions.from_message(rec["base"]) or "gta 6"
+    custom = st["captions"].get(mid)
+    text = custom or captions.from_message(rec["base"])
+    if not custom and captions.looks_quoted(text, captions.quote_of(rec["base"])):
+        # the clip's own words (old clips) or nothing: the brain writes a real caption, or we don't post
+        text = _fresh_caption(ccfg, rec)
+        if not text and auto:
+            _note(rec, "⚠️", "⚠️ не вышло написать нормальную подпись — этот сам не ставлю. "
+                             "напиши свою ответом на клип и жми ✅")
+            return _show(tg, st, mid)
+        if text:
+            _note(rec, "✍️", f"✍️ подпись: {text}")
+        else:
+            text = captions.bare(ccfg)
+            _note(rec, "✍️", "✍️ подпись не получилась — выйдет только с тегами; своя — ответом на клип")
     slot = _next_slot(st, ccfg, account) if ccfg.get("post_times") else None
     st["items"][mid] = {"account": account, "who": rec["who"], "text": text, "file_id": video["file_id"],
                         "due": slot[0].timestamp() if slot else time.time(), "slot": slot[1] if slot else None,
@@ -220,6 +233,24 @@ def _queue(cfg, tg, st, m, mid, rec, auto=False):
         _note(rec, "🗓", "⏳ выложу в ближайшие ~10 минут, ссылки пришлю сюда")
     _note(rec, "⚠️")
     _show(tg, st, mid)
+
+
+def _fresh_caption(ccfg, rec):
+    """A caption written by the brain for a clip whose suggested one was just its own words."""
+    base = rec.get("base") or ""
+    said = captions.quote_of(base)
+    if not said:
+        return None
+    lines = [x for x in base.splitlines()[1:] if x and not x.startswith(("«", "http", captions.CAPTION_LINE))]
+    try:
+        caps = llm.post_caption(ccfg, said, lines[0] if lines else "")
+    except Exception as e:
+        log(f"подпись: {e}")
+        caps = None
+    if not caps or not (caps.get("cap_ru") or caps.get("cap_en")):
+        return None
+    text = captions.compose(ccfg, caps.get("cap_ru"), caps.get("cap_en"), [], [], 0)
+    return None if captions.looks_quoted(text, said) else text
 
 
 def _unqueue(cfg, tg, st, mid, rec):

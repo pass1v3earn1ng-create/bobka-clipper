@@ -37,9 +37,14 @@ Reply with JSON only, one object per candidate:
 [{{"id": <id>, "score": <0-10>, "start": <sec>, "end": <sec>, "why": "<3-8 words in Russian, lowercase>",
   "hook": "...", {cap_keys}}}]"""
 
-CAPS_OWN = """- "cap_ru": the post caption in Russian, max 45 characters;
-- "cap_en": the same caption in English, max 45 characters."""
-CAPS_OTHER = """- "cap_en": the post caption in English, max 70 characters (mention and hashtags are added later)."""
+CAPS_OWN = """- "cap_ru": the post caption in Russian as the streamer himself types it under his clip (he is male: "думал",
+  not "думала"), 2-7 words, max 45 characters: his reaction to the moment or the situation in his own words,
+  like a person posting, not a description of the video. Never repeat, quote or retell the lines said in the clip.
+  Style only, never reuse these: «я больше не сяду за руль», «почему со мной так», «нпс тут вообще без тормозов»;
+- "cap_en": a separate natural English caption for the same moment, max 45 characters, the way an English-speaking
+  gamer would caption it himself — not a word-for-word translation of cap_ru, not a quote from the clip."""
+CAPS_OTHER = """- "cap_en": the post caption in English, max 70 characters (mention and hashtags are added later): what a
+  viewer gets from the clip or a short reaction to it, in plain words. Never repeat or quote the lines said in the clip."""
 
 TR_SYS = """Translate Russian stream subtitle lines into short casual English, the way a 20-something gamer talks.
 Keep swearing and slang, lowercase, add nothing, no quotes. Same number of lines, same order.
@@ -350,6 +355,33 @@ def describe(cfg, frame_paths, about=""):
             imgs.append(f.read())
     sys_ = DESCRIBE_SYS.format(about=(f"About the brand: {about}" if about else ""), voice=VOICE)
     out = _json(_gemini(cfg, sys_, "Frames of the video, in order.", 300, True, images=imgs))
+    if isinstance(out, list):
+        out = out[0] if out else None
+    return out if isinstance(out, dict) else None
+
+
+POSTCAP_SYS = """You write the caption under a short vertical clip from a live stream (TikTok, Shorts, Reels).
+{brief}
+You get what is said in the clip (speech recognition, it can be wrong), why it was picked and its title.
+Rules for every caption:
+{caps}
+{voice}
+Reply with JSON only: {{{keys}}}"""
+
+
+def post_caption(cfg, said, why="", hook=""):
+    """The post caption for a finished clip when the ranking gave none: never built from its words."""
+    if not provider(cfg) or not (said or "").strip() or _STATE.get("dead"):
+        return None
+    other = bool(cfg.get("is_other"))
+    keys = '"cap_en": "..."' if other else '"cap_ru": "...", "cap_en": "..."'
+    sys_ = POSTCAP_SYS.format(brief=_brief(cfg), caps=CAPS_OTHER if other else CAPS_OWN, voice=VOICE, keys=keys)
+    user = f"Said in the clip: {said[:1500]}\nWhy it was picked: {why or '-'}\nTitle on the clip: {hook or '-'}"
+    try:
+        out = _json(_call(cfg, sys_, user, 250))
+    except Exception as e:
+        log(f"подпись через {_name(cfg)} не вышла ({e})")
+        return None
     if isinstance(out, list):
         out = out[0] if out else None
     return out if isinstance(out, dict) else None

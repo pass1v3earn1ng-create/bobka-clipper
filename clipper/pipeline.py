@@ -438,10 +438,13 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                 # no title from the ranking: the brain writes one from the clip's own words
                 hook = captions._fit(captions.clean(llm.title(cfg, " ".join(x["text"] for x in ru)) or ""), 34)
                 hook_src = "мозг по тексту клипа"
-            if cfg.get("edit_hook", True) and len(hook) >= 6:   # the brain's title beats the heuristic one
+            if cfg.get("edit_hook", True) and len(hook) >= 6:
                 ed["hook"] = hook
-            else:
-                hook_src = "запасной"
+            else:   # never a title made of the clip's own words: no brain title — no title
+                ed["hook"], hook_src = "", "без заголовка"
+                if cfg.get("is_other") and not cfg.get("demo"):
+                    log(f"  {hms(c['start'])}: мозг не дал заголовок — для кампании без заголовка не режу")
+                    continue
             ru = edit.apply_times(ru, ed["segments"])
             en = edit.apply_times(en, ed["segments"])
             dur = ed["out_dur"]
@@ -481,12 +484,10 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
             log(f"клип {rank_i}: {hms(c['start'])} +{dur:.0f}с «{said[:60]}»")
             msg, buttons = _caption(r), None
             if cfg.get("autopost"):
-                if brain.get("cap_ru") or brain.get("cap_en"):
-                    post_text = captions.compose(cfg, brain.get("cap_ru"), brain.get("cap_en"), ru, en, dur)
-                else:
-                    post_text = (captions.tidy(llm.caption(cfg, said, english))
-                                 or captions.template(cfg, ru, en, dur))
-                r["post_text"] = post_text
+                caps = brain if (brain.get("cap_ru") or brain.get("cap_en")) else (
+                    llm.post_caption(cfg, said, r["why"], ed["hook"]) or {})
+                post_text = captions.compose(cfg, caps.get("cap_ru"), caps.get("cap_en"), ru, en, dur)
+                r["post_text"], r["cap_src"] = post_text, "мозг" if (caps.get("cap_ru") or caps.get("cap_en")) else "нет"
                 msg += "\n" + captions.CAPTION_LINE + post_text
                 if cfg.get("is_other"):
                     buttons = [[("✅ Выложить", f"post:{cfg.get('channel_key')}"), ("❌ Мимо", "skip")]]
