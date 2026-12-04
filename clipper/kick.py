@@ -243,7 +243,10 @@ def vod_info(vid):
 
 
 def download_audio(vid, workdir):
-    """Whole stream audio from the smallest rendition → 16 kHz mono raw PCM."""
+    """Whole stream audio from the smallest rendition → 16 kHz mono raw PCM.
+    Segment by segment from the same list download_piece uses (inserted ads left out): ffmpeg reading
+    the player's playlist itself took the ad as the start of the stream — the sound went 30 s off the
+    video (plagaplaga) or stopped after the ad (edenitoo: 30 s of sound from 6 h)."""
     import os
     from .util import hls_opts, log, run
     info = vod_info(vid)
@@ -253,24 +256,15 @@ def download_audio(vid, workdir):
     low = min(fmts, key=lambda f: (f["height"], f["tbr"]))
     raw = os.path.join(workdir, "audio16k.raw")
     try:
+        audio_by_segments(low["url"], raw)
+    except Exception as e:   # the old way: ffmpeg reads the whole playlist
+        log(f"Kick: звук по сегментам не собрался ({str(e)[:150]}) — беру через плейлист")
         run(["ffmpeg", "-v", "error", "-y", *hls_opts(low["url"]), "-i", low["url"], "-vn", "-ac", "1",
              "-ar", "16000", "-f", "s16le", raw], timeout=3 * 3600)
-        got = os.path.getsize(raw) / 32000
-    except Exception as e:
-        log(f"Kick: звук через плейлист не скачался ({str(e)[:150]})")
-        got = 0.0
     want = float(info.get("duration") or 0)
-    if not want:
-        try:
-            want = sum(s[1] for s in segments(low["url"])[0])
-        except Exception:
-            want = 0.0
-    # some VODs lose the sound when ffmpeg reads the whole playlist (a 6-hour stream gave 30 s):
-    # then every segment is decoded on its own and laid at its own time
-    if got <= 0 or (want > 120 and got < 0.9 * want):
-        log(f"Kick: звук через плейлист — {got:.0f} с из {want:.0f} с, собираю по сегментам")
-        audio_by_segments(low["url"], raw)
-        log(f"Kick: звук по сегментам — {os.path.getsize(raw) / 32000:.0f} с")
+    got = os.path.getsize(raw) / 32000
+    if want and abs(got - want) > max(5.0, 0.01 * want):
+        log(f"Kick: звука {got:.0f} с, а запись идёт {want:.0f} с")
     return raw
 
 
@@ -328,14 +322,23 @@ def audio_by_segments(media_url, raw_path, threads=8):
 _SEGS = {}
 
 
+def _family(url):
+    """A segment's path without its own number: all segments of one recording share it
+    (…/production-kick-vod/<video>/<rendition>/<n>), an inserted ad lives elsewhere."""
+    from urllib.parse import urlsplit
+    return urlsplit(url).path.rsplit("/", 1)[0]
+
+
 def segments(media_url):
-    """[(start_sec, dur_sec, url)] of a media playlist, and the init segment URL (fMP4) if any."""
+    """[(start_sec, dur_sec, url)] of a media playlist, and the init segment URL (fMP4) if any.
+    Times count only the recording's own segments: Kick's player may hand out the playlist with an ad
+    inside (a 30 s pre-roll on partner channels), and only in some copies of it."""
     if media_url in _SEGS:
         return _SEGS[media_url]
     import requests
     from urllib.parse import urljoin
     text = requests.get(media_url, timeout=30).text
-    segs, t, d, init = [], 0.0, 0.0, None
+    found, d, init = [], 0.0, None
     for line in text.splitlines():
         line = line.strip()
         if line.startswith("#EXT-X-MAP:"):
@@ -344,9 +347,37 @@ def segments(media_url):
         elif line.startswith("#EXTINF:"):
             d = float(line[8:].split(",")[0] or 0)
         elif line and not line.startswith("#"):
-            segs.append((t, d, urljoin(media_url, line)))
-            t += d
-    _SEGS[media_url] = (segs, init)
+            found.append((d, urljoin(media_url, line), init))
+    total, fam = sum(x[0] for x in found), {}
+    for d, url, _i in found:
+        fam[_family(url)] = fam.get(_family(url), 0.0) + d
+    main = max(fam, key=fam.get) if fam else None
+    if main is not None and fam[main] < 0.7 * total:
+        main = None   # no clear "recording" part: keep everything as it is
+    # an insert = a short run (an ad is 15-90 s) of segments from elsewhere; a long one is kept
+    runs = []
+    for j, (d, url, _i) in enumerate(found):
+        k = _family(url)
+        if runs and runs[-1][0] == k:
+            runs[-1][1].append(j)
+            runs[-1][2] += d
+        else:
+            runs.append([k, [j], d])
+    drop = {j for k, idx, dur in runs if main is not None and k != main and dur <= 150 for j in idx}
+    segs, t, first_init, extra = [], 0.0, None, []
+    for j, (d, url, i) in enumerate(found):
+        if j in drop:
+            extra.append((d, url))
+            continue
+        if not segs:
+            first_init = i
+        segs.append((t, d, url))
+        t += d
+    if extra:
+        from .util import log
+        log(f"Kick: в плейлисте вставка не из записи (реклама?) — {len(extra)} сегм., "
+            f"{sum(x[0] for x in extra):.0f} с, пропускаю; например …{_family(extra[0][1])[-60:]}")
+    _SEGS[media_url] = (segs, first_init)
     return segs, init
 
 

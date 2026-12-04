@@ -406,6 +406,10 @@ def _probe_align(vid, info, work):
             segs.append((t, d, urljoin(low["url"], line)))
             t += d
     log(f"плейлист {low.get('height')}p: сегментов {len(segs)}, сумма {t:.1f} с, разрывов {len(disc)}: {disc[:12]}")
+    if str(vid).startswith("kick:"):   # the bot's own list: inserted ads left out
+        from . import kick
+        segs = kick.segments(low["url"])[0]
+        log(f"  без вставок: сегментов {len(segs)}, сумма {sum(s[1] for s in segs):.1f} с")
     for start in (600.0, 1037.0, max(60.0, dur * 0.8)):
         k = max(i for i, sg in enumerate(segs) if sg[0] <= start)
         p = os.path.join(work, f"direct_{int(start)}.ts")
@@ -417,6 +421,22 @@ def _probe_align(vid, info, work):
         seg = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
         got, conf = audio.align(seg, raw, segs[k][0], search=300.0)
         log(f"  сегменты напрямую с {segs[k][0]:.1f} с: в звуке эфира на {got:.2f} (сдвиг {got - segs[k][0]:+.2f} с), conf {conf:.2f}")
+    if str(vid).startswith("kick:"):   # a piece exactly the way the bot cuts it: 1080p list vs the sound
+        from . import kick
+        hsegs = kick.segments(high["url"])[0]
+        for start in (600.0, max(60.0, dur * 0.8)):
+            k = max(i for i, sg in enumerate(hsegs) if sg[0] <= start)
+            p = os.path.join(work, f"kp_{int(start)}.ts")
+            try:
+                kick.download_piece(high["url"], start, 12, p)
+                pcm = run(["ffmpeg", "-v", "error", "-i", p, "-t", "12", "-vn", "-ac", "1", "-ar", "16000",
+                           "-f", "s16le", "-"], binary=True, timeout=120).stdout
+                seg = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
+                got, conf = audio.align(seg, raw, hsegs[k][0], search=240.0)
+                log(f"  кусок как у бота (1080p) с {hsegs[k][0]:.1f} с: в звуке на {got:.2f} "
+                    f"(сдвиг {got - hsegs[k][0]:+.2f} с), conf {conf:.2f}")
+            except Exception as e:
+                log(f"  кусок как у бота с {start:.0f} с: {e}")
     for start in (245.0, 600.0, 1037.0, max(60.0, dur * 0.8)):
         for name, f in (("1080p", high), (f"{low.get('height')}p", low)):
             p = os.path.join(work, f"al_{int(start)}.ts")
