@@ -50,9 +50,18 @@ class ASR:
             from faster_whisper import WhisperModel
             os.makedirs(self.cfg.models_dir, exist_ok=True)
             log(f"загружаю распознавание речи ({self.name})")
-            self._model = WhisperModel(self.name, device="cpu", compute_type="int8",
-                                       cpu_threads=os.cpu_count() or 2,
-                                       download_root=self.cfg.models_dir)
+            try:
+                self._model = WhisperModel(self.name, device="cpu", compute_type="int8",
+                                           cpu_threads=os.cpu_count() or 2,
+                                           download_root=self.cfg.models_dir)
+            except Exception as e:   # a model that won't load must not stop the clips: the proven one
+                if self.name == "medium":
+                    raise
+                log(f"модель {self.name} не загрузилась ({e}) — беру medium")
+                self.name = "medium"
+                self._model = WhisperModel("medium", device="cpu", compute_type="int8",
+                                           cpu_threads=os.cpu_count() or 2,
+                                           download_root=self.cfg.models_dir)
         return self._model
 
     def transcribe(self, audio, offset, task="transcribe", beam=5):
