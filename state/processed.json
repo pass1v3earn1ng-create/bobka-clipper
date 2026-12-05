@@ -624,6 +624,23 @@
    "hits": 16,
    "how": "рамка вебки"
   },
+  "kick:valerapm": {
+   "box": [
+    0.0,
+    0.1127,
+    0.8873,
+    0.8873
+   ],
+   "face": [
+    0.2868,
+    0.3598,
+    0.1087,
+    0.261
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "вокруг лица"
+  },
   "rpoxu": {
    "box": [
     0.0,
@@ -673,7 +690,10 @@
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "kick:richi-king": "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75",
+  "kick:valerapm": "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5",
   "kick:wankos": "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b",
+  "kick:xn0rth": "kick:xn0rth/01a2415c-9fd8-7ef7-9dc6-0c6fcb3a8d51",
+  "kick:yom1s": "kick:yom1s/01a241cd-e3f0-7301-8d70-86aeb3dabacb",
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
@@ -978,12 +998,33 @@
    "status": "done",
    "title": "GTA 6 ПРОХОДИМ НА 99999%"
   },
+  "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5": {
+   "at": "2026-12-05 11:19",
+   "channel": "kick:valerapm",
+   "clips": 4,
+   "status": "done",
+   "title": "ЗВОНИМ МОШЕННИКАМ 🐰 ЗАЮШАМ — #998"
+  },
   "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b": {
    "at": "2026-12-04 12:42",
    "channel": "kick:wankos",
    "clips": 4,
    "status": "done",
    "title": "TROCHE TEGO TROCHE TAMTEGO | Nowe emotki dla Subow |  !csgoskins !dc #ad +18"
+  },
+  "kick:xn0rth/01a2415c-9fd8-7ef7-9dc6-0c6fcb3a8d51": {
+   "at": "2026-12-05 11:28",
+   "channel": "kick:xn0rth",
+   "clips": 3,
+   "status": "done",
+   "title": "🌴[PL/ENG] NOPIXEL V🌴NEW CAR GRIND🌴PIĄTKOWY CHILLOUT🌴|!g4skins !giveaway !sociale"
+  },
+  "kick:yom1s/01a241cd-e3f0-7301-8d70-86aeb3dabacb": {
+   "at": "2026-12-05 11:34",
+   "channel": "kick:yom1s",
+   "clips": 2,
+   "status": "done",
+   "title": "PRZEPROWADZKA 🎄 PIEKĘ PIERNICZKI NA !mikolajki🎁 | !wigilia | !g4 !ig !dc #reklam"
   }
  }
 }
