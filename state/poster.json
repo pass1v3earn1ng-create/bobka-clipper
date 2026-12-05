@@ -89,6 +89,42 @@
    "state": "sent",
    "text": "давай в смысле подход провален я же сделал сдум | failed, i did it i give up #gta6 #гта6",
    "who": "own"
+  },
+  "1250": {
+   "account": "hoodrich",
+   "due": 1796470858.9834564,
+   "file_id": "BAACAgIAAxkDAAIE4msPaQ_olterK6PDTaN4ghg0t-UxAAKwsQACH4l5SKcaea8p_w1aPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1796470862.142236,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich always pay direct creditors first #hoodrich #credit #funding",
+   "who": "kick:fullyhoodrich"
+  },
+  "1301": {
+   "account": "hoodrich",
+   "due": 1796470858.0066478,
+   "file_id": "BAACAgIAAxkDAAIFFWsP2qXeDSiLGUYjBSHYVQIU1G5OAAKhowACtcKBSH6dk5s0Zn-SPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1796470860.223907,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich building credit trust with banks makes getting approved easier #hoodrich #credit",
+   "who": "kick:fullyhoodrich"
+  },
+  "1330": {
+   "account": "hoodrich",
+   "due": 1796470858.527768,
+   "file_id": "BAACAgIAAxkDAAIFMmsQK_lWf2-QMX4JYzYTqwcvhb-nAAIgpwACtcKBSI73siUwshpXPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1796470861.2399077,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich easy way to remove hard inquiries from your credit report #hoodrich #credit",
+   "who": "kick:fullyhoodrich"
   }
  },
  "msgs": {
@@ -124,14 +160,42 @@
    ],
    "tg_ok": false,
    "who": "own"
+  },
+  "1250": {
+   "base": "#1 · 37:04 · 34 сек\n«the direct creditor i tell them to just pay it and then i'll sweep off like the negative off your report that way they don't get another negative from another from like a random collection agency you see what i'm saying? cause then they're gonna sell off that debt to a collection agency and the coll»\nсхема удаления долгов из кредитного отчета\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich always pay direct creditors first #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
+  "1301": {
+   "base": "#1 · 7:44 · 31 сек\n«yeah hell yeah credit strong is definitely worth it i mean keep in mind they're gonna report $25,000 to your credit you know? it's like a $25 ,000 loan to your so how does that look like to the banks or like credit unions whenever you try to apply for like some shit right? like you look like okay he»\nкак бустить кредит на 25k\nhttps://kick.com/fullyhoodrich/videos/01a1c2be-7868-7584-8ea2-227ff44e36f6\n✍️ #ad @fullyhoodrich building credit trust with banks makes getting approved easier #hoodrich #credit",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
+  "1330": {
+   "base": "#1 · 23:42 · 28 сек\n«get inquiries off your report quicker? i mean honestly i do know a method where you get inquiries removed in the matter of a week to two weeks filing an ftc report on those inquiries on your credit report right? or you could go through cfpb as well too but an ftc report is gonna clear that shit bruh»\nметод удаления запросґв\nhttps://kick.com/fullyhoodrich/videos/01a1a971-1190-7578-bf68-2ac6192af111\n✍️ #ad @fullyhoodrich easy way to remove hard inquiries from your credit report #hoodrich #credit",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
   }
  },
  "offset": 0,
- "press": [
-  "1301",
-  "1330",
-  "1250"
- ],
  "slots": {
   "own": []
  }
