@@ -410,9 +410,13 @@ def _probe_kick_sources(slug, uuid):
     try:
         web = kick.web_videos(slug)
         log(f"  новый список: {len(web)} записей; ключи {sorted(web[0])[:16] if web else '-'}")
-        for it in web[:3]:
+        for it in web[:8]:   # titles and categories too: a casino or a co-watching channel shows at once
             e = kick._web_entry(it)
-            log(f"    {e['uuid']} старт {e['start']} {int(e['duration'] // 60)} мин статус {e['status'] or '?'}{' идёт' if e['live'] else ''}")
+            cat = it.get("category")
+            cat = (cat.get("name") if isinstance(cat, dict) else cat) or "?"
+            day = time.strftime("%d.%m", time.gmtime(e["start"])) if e["start"] else "?"
+            log(f"    {e['uuid']} {day} {int(e['duration'] // 60)} мин {e['status'] or '?'}{' идёт' if e['live'] else ''}"
+                f" · {cat} · «{e['title'][:70]}»")
         first = next((kick._web_entry(it) for it in web if not it.get("is_live")), None)
         if first:
             url = kick.playback_url(first["uuid"])
