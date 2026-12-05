@@ -113,6 +113,31 @@ def enrich(lead):
     return lead
 
 
+def kick_enrich(lead):
+    """Kick: his last recordings — how many anyone can open (sub-only ones the bot cannot cut), and whether
+    casino shows up among them: xn0rth (05.12) was in GTA live, but 5 of his last 8 streams were «Slots & Casino»."""
+    from . import kick
+    try:
+        vids = kick.web_videos(lead["login"])[:10]
+    except Exception as e:
+        lead["note"] = f"нет данных: {e}"[:80]
+        return lead
+    cats, titles, open_ = [], [], []
+    for v in vids:
+        c = v.get("category")
+        cats.append(str((c.get("name") if isinstance(c, dict) else c) or "").lower())
+        titles.append(str(v.get("title") or v.get("session_title") or "").lower())
+        if str(v.get("status") or "public").lower() == "public":
+            open_.append(v)
+    lead["vods"] = len(open_)
+    if open_:
+        start = kick._web_entry(open_[0])["start"]
+        lead["last_vod"] = time.strftime("%Y-%m-%d", time.gmtime(start)) if start else ""
+    lead["gamble"] = (any(w in c for c in cats for w in NOT_FOR_US)
+                      or any(w in t for t in titles for w in GAMBLE_TITLE))
+    return lead
+
+
 NOT_FOR_US = ("casino", "slots", "poker", "gambling", "betting", "roulette", "blackjack")
 RERUN = ("24/7", "24\\7", "rerun", "повтор", "запис")
 # casino under "Just Chatting" (seen 03.12: «КАЗИНО», «лудоман», «бездеп»)
@@ -232,7 +257,13 @@ def run(dst):
     for x in leads[:80]:
         if x["platform"] == "twitch":
             enrich(x)
-            time.sleep(0.3)
+        else:
+            kick_enrich(x)
+        time.sleep(0.3)
+    gamblers = [x["login"] for x in leads if x.get("gamble")]
+    if gamblers:
+        print("казино в прошлых эфирах — убираю: " + ", ".join(gamblers))
+    leads = [x for x in leads if not x.get("gamble")]
     cam_check(leads)
     # a face on the stream first: without it a demo never gets sent
     leads.sort(key=lambda x: (0 if "grand theft auto" in x.get("game", "").lower() else 1,
