@@ -260,6 +260,7 @@ def for_channel(cfg, channel):
                 home = f"kick.com/{ch[5:]}" if ch.startswith("kick:") else f"twitch.tv/{ch}"
                 # a sample for a streamer who might pay: his channel on the clip, no #ad, no posting
                 c.update(demo=True, autopost=False, disclosure="", handle_text=home, clips_max=4,
-                         min_brain_score=6.0, label=f"🎁 демо для {home} — лучшие 2–3 перешли стримеру\n")
+                         min_brain_score=6.0,   # whether to send it on: the daily check looks first (a weak or risky demo stays here)
+                         label=f"🎁 демо для {home} — пока не пересылай: годится ли, скажу в ежедневном отчёте\n")
             return c
     return cfg
