@@ -538,15 +538,47 @@ def _autopick(cfg, tg, st):
             queued += 1
 
 
+def _press_saved(cfg, tg, st):
+    """✅ pressed for her by the daily check: clip messages listed in poster.json "press" (their ids).
+    A campaign clip without a Buffer key then comes back at the bottom of the chat, with its caption,
+    ready to post by hand — no scrolling back days to find it."""
+    want = [str(x) for x in st.pop("press", None) or []]
+    if not want:
+        return
+    clips = {}
+    for b in state.load().get("batches") or []:
+        key = str(b.get("key") or "")
+        who = "own" if b.get("own") else (key.split(":kick:")[0] if ":kick:" in key else key.rsplit(":", 1)[0])
+        for c in b.get("clips") or []:
+            if c.get("mid") and c.get("file_id"):
+                clips[str(c["mid"])] = (who, c)
+    for mid in want:
+        if mid not in clips:
+            log(f"клип {mid}: нет его в списке нарезок — не ставлю")
+            continue
+        who, c = clips[mid]
+        m = {"message_id": int(mid), "caption": c.get("caption") or "", "video": {"file_id": c["file_id"]},
+             "reply_markup": {"inline_keyboard": [[{"callback_data": f"post:{who}"}]]}}
+        mid, rec = _rec(st, m)
+        if rec.get("skip"):
+            continue   # she said ❌ to this one
+        rec["who"] = who
+        log(f"✅ за неё: клип {mid} ({who})")
+        _queue(cfg, tg, st, m, mid, rec)
+
+
 def _manual(cfg, tg, st, mid, it):
     """No Buffer key for this account: hand the clip back at its time, ready to post."""
     rec = st["msgs"].setdefault(mid, {"base": "", "who": it["who"], "notes": [], "done": {}})
-    tg.video_to(cfg.telegram_chat, it["file_id"], it["text"])
+    ccfg = _ccfg(cfg, it["who"])
+    ms = (ccfg.get("mentions") or {}) if it["who"] != "own" else {}
+    # TikTok goes first by hand: its caption comes ready, with the @ the campaign wants there
+    tg.video_to(cfg.telegram_chat, it["file_id"], _for_service(ccfg, it["text"], "tiktok") if ms else it["text"])
     tip = "⏰ пора: выложи клип выше в тт, ютуб и инсту. подпись — в нём (зажми → «Копировать»)"
     if it["who"] != "own":
-        ms = _ccfg(cfg, it["who"]).get("mentions") or {}
         if ms:
-            tip += "\nв первой строке подписи отметь: " + ", ".join(f"{NAMES.get(k, k)} — {v}" for k, v in ms.items())
+            tip += ("\nв первой строке подписи отметь: " + ", ".join(f"{NAMES.get(k, k)} — {v}" for k, v in ms.items())
+                    + (" (для тт уже стоит)" if ms.get("tiktok") else ""))
         tip += "\n⏱ и сразу сдай ссылку в Content Rewards — у тебя 30 минут"
     tg.text(tip)
     it["state"], it["sent"] = "manual", time.time()
@@ -646,8 +678,8 @@ def prepare(cfg, site):
             _press(cfg, tg, st, cq)
         except Exception as e:
             log(f"кнопка не обработалась: {e}")
-    for step in (lambda: _check_keys(cfg, tg, st), lambda: _autopick(cfg, tg, st), lambda: _expire_campaigns(tg),
-                 lambda: _check_links(cfg, tg, st)):
+    for step in (lambda: _check_keys(cfg, tg, st), lambda: _autopick(cfg, tg, st), lambda: _press_saved(cfg, tg, st),
+                 lambda: _expire_campaigns(tg), lambda: _check_links(cfg, tg, st)):
         try:
             step()
         except Exception as e:
