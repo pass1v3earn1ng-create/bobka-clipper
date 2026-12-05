@@ -6,6 +6,7 @@ import glob
 import os
 import re
 import shutil
+import time
 
 from .util import log, run
 
@@ -153,6 +154,38 @@ def listing_problem(channel):
     if ((user.get("videos") or {}).get("edges")) if isinstance(user, dict) else None:
         return "эфиры есть, но yt-dlp их не разобрал — проверю через час"
     return ""
+
+
+def last_broadcast(channel):
+    """When the channel last went live, by Twitch's own channel info (a plain question, the same client id
+    yt-dlp uses): {"at": unix time, "title", "live"}, or {"error": ...} when Twitch did not say.
+    Tells "no stream lately" apart from "streamed, but Twitch kept no recording"."""
+    import calendar
+    import json
+    import requests
+    q = "query($login: String!) { user(login: $login) { lastBroadcast { startedAt title } stream { id } } }"
+    try:
+        js = requests.post("https://gql.twitch.tv/gql", timeout=30,
+                           data=json.dumps({"query": q, "variables": {"login": channel}}),
+                           headers={"Client-ID": YTDLP_CID, "Content-Type": "text/plain;charset=UTF-8"}).json()
+    except Exception as e:
+        return {"error": f"Twitch не ответил: {str(e)[:100]}"}
+    js = js[0] if isinstance(js, list) and js else js
+    if not isinstance(js, dict):
+        return {"error": "непонятный ответ"}
+    if js.get("errors") or js.get("error"):
+        errs = js.get("errors") or [js.get("message") or js.get("error")]
+        return {"error": "; ".join(str(e.get("message") if isinstance(e, dict) else e)[:100] for e in errs[:2])}
+    user = (js.get("data") or {}).get("user")
+    if not isinstance(user, dict):
+        return {"error": "канал не найден"}
+    lb = user.get("lastBroadcast") or {}
+    at = 0
+    try:
+        at = calendar.timegm(time.strptime(str(lb.get("startedAt") or "")[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        pass
+    return {"at": at, "title": str(lb.get("title") or ""), "live": bool(user.get("stream"))}
 
 
 def _ytdlp_vods(channel, limit=5):

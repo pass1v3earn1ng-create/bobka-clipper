@@ -100,8 +100,7 @@ def _new_vods(cfg, st, twitch, channel):
     old_cap, old_taken = int(cfg.get("backlog_per_run") or 1), 0
     vods = twitch.list_vods(channel, limit=20 if backlog else 5)
     if not vods:
-        log(f"{channel}: нет сохранённых эфиров"
-            + (" — проверь, что в Twitch включено «Сохранять прошлые трансляции»" if own else ""))
+        log(f"{channel}: нет сохранённых эфиров" + (f" — {_vodless(cfg, twitch, channel)}" if own else ""))
     for v in vods:
         rec = st["vods"].get(str(v["id"])) or {}
         if state.is_finished(st, v["id"]) and not (backlog and rec.get("status") == "skipped"):
@@ -132,6 +131,25 @@ def _new_vods(cfg, st, twitch, channel):
         if first_run:
             break   # first time we see this channel: only its newest stream, no backlog
     return todo
+
+
+def _vodless(cfg, twitch, channel):
+    """Her channel has no recordings: say whether there simply was no stream lately, or there was one
+    and Twitch kept no recording (then «Сохранять прошлые трансляции» is off)."""
+    if channel.startswith("kick:"):
+        return "проверь, что записи эфиров включены"
+    lb = twitch.last_broadcast(channel)
+    if not lb.get("at"):
+        return ("проверь, что в Twitch включено «Сохранять прошлые трансляции»"
+                + (f" (когда был эфир, Twitch не сказал: {lb['error']})" if lb.get("error") else ""))
+    import datetime as dt
+    when = dt.datetime.fromtimestamp(lb["at"], dt.timezone.utc).strftime("%d.%m %H:%M UTC")
+    hours = (time.time() - lb["at"]) / 3600
+    if lb.get("live"):
+        return f"эфир идёт с {when}, а запись не пишется — в Twitch выключено «Сохранять прошлые трансляции»"
+    if hours <= 7 * 24:   # Twitch keeps recordings at least a week
+        return f"последний эфир {when}, а записи нет — в Twitch выключено «Сохранять прошлые трансляции»"
+    return f"последний эфир {when} ({int(hours // 24)} дн. назад), его запись Twitch уже удалил"
 
 
 BRAIN_GIVE_UP_H = 72   # a campaign / demo stream the brain could not score for this long is dropped
@@ -346,6 +364,13 @@ def cmd_probe(cfg, args):
                                                   f"; Twitch ответил: {twitch.listing_problem(ch) or 'список пуст'}"))
             except Exception as e:
                 log(f"yt-dlp: {e}")
+            lb = twitch.last_broadcast(ch)
+            if lb.get("at"):
+                import datetime as dt
+                log("последний эфир: " + dt.datetime.fromtimestamp(lb["at"], dt.timezone.utc).strftime("%d.%m %H:%M UTC")
+                    + f" «{lb.get('title', '')[:60]}»" + (", идёт сейчас" if lb.get("live") else ""))
+            else:
+                log(f"последний эфир: Twitch не сказал ({lb.get('error') or 'пусто'})")
         try:
             vods = twitch.list_vods(ch, 5)
         except twitch.ListingBlocked as e:
