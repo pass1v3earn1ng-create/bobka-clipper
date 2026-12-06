@@ -378,7 +378,12 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
         overlay = None
     bar = render.overlay_bar(overlay) if overlay else None
     faces = {}
-    if cfg.layout == "square":   # campaigns: a square on the speaker under their watermark
+    # a "webcam" as big as half the picture is no webcam: the stream is the camera itself (just chatting, IRL) —
+    # a square on the speaker, not the same picture stacked twice
+    full_cam = bool(cam) and cfg.layout == "auto" and cam["box"][2] * cam["box"][3] >= 0.5
+    if full_cam:
+        log(f"«вебка» на {cam['box'][2] * cam['box'][3]:.0%} кадра — эфир целиком с камеры: квадрат на говорящем")
+    if cfg.layout == "square" or full_cam:   # campaigns: a square on the speaker under their watermark
         for c in first:
             try:
                 faces[c["id"]] = face_at(c["piece"], c, workdir)
