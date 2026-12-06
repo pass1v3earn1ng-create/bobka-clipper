@@ -539,6 +539,23 @@
    "hits": 7,
    "how": "рамка вебки"
   },
+  "kick:andrii_karpov": {
+   "box": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "face": [
+    0.1188,
+    0.1637,
+    0.1763,
+    0.4138
+   ],
+   "frames": 14,
+   "hits": 10,
+   "how": "вокруг лица"
+  },
   "kick:dziobaakk": {
    "box": [
     0.7646,
@@ -556,6 +573,23 @@
    "hits": 10,
    "how": "рамка вебки"
   },
+  "kick:frecia254": {
+   "box": [
+    0.6478,
+    0.6248,
+    0.3522,
+    0.3522
+   ],
+   "face": [
+    0.8543,
+    0.7209,
+    0.0464,
+    0.1036
+   ],
+   "frames": 12,
+   "hits": 12,
+   "how": "вокруг лица"
+  },
   "kick:jerzykoficjalny": {
    "box": [
     0.8333,
@@ -568,6 +602,23 @@
     0.423,
     0.0408,
     0.0956
+   ],
+   "frames": 14,
+   "hits": 14,
+   "how": "рамка вебки"
+  },
+  "kick:krillsmg": {
+   "box": [
+    0.0167,
+    0.5,
+    0.1542,
+    0.2556
+   ],
+   "face": [
+    0.1378,
+    0.5452,
+    0.0315,
+    0.073
    ],
    "frames": 14,
    "hits": 14,
@@ -682,15 +733,18 @@
   "fasolya373": "2944437341",
   "juli_storm": "2947423561",
   "ketadel_": "2946538588",
+  "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
+  "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
   "kick:jerzykoficjalny": "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a",
-  "kick:krillsmg": "kick:krillsmg/01a241cd-c0c8-7d54-a1e1-e5b30fc55922",
+  "kick:krillsmg": "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2",
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "kick:richi-king": "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75",
+  "kick:szukamkasyyt": "kick:szukamkasyyt/01a245c1-de58-7c42-93b0-9100b91431a8",
   "kick:valerapm": "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5",
   "kick:wankos": "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b",
   "kick:xn0rth": "kick:xn0rth/01a2415c-9fd8-7ef7-9dc6-0c6fcb3a8d51",
@@ -700,9 +754,11 @@
  },
  "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
+  "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
   "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": "kick:edenitoo",
   "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8": "kick:edenitoo",
+  "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76": "kick:frecia254",
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1a971-1190-7578-bf68-2ac6192af111": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1c2be-7868-7584-8ea2-227ff44e36f6": "kick:fullyhoodrich",
@@ -714,11 +770,13 @@
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
   "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": "kick:jerzykoficjalny",
+  "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2": "kick:krillsmg",
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
   "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261": "kick:masle1",
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
   "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga",
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
+  "kick:szukamkasyyt/01a245c1-de58-7c42-93b0-9100b91431a8": "kick:szukamkasyyt",
   "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b": "kick:wankos"
  },
  "redo": [],
@@ -828,6 +886,13 @@
    "status": "done",
    "title": "НАРЕШТІ СТРІМ, ПОВЕРНЕННЯ  !донат !замовити !тг !ю !мяу  !кря  !см ! кусь !цьом"
   },
+  "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": {
+   "at": "2026-12-06 11:27",
+   "channel": "kick:andrii_karpov",
+   "clips": 3,
+   "status": "done",
+   "title": "Вечірній Карпов. 💙💛"
+  },
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": {
    "at": "2026-12-04 14:16",
    "channel": "kick:dziobaakk",
@@ -848,6 +913,13 @@
    "clips": 4,
    "status": "done",
    "title": "[Onbeat] PD POV NA CHWILE | NP LATER?"
+  },
+  "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76": {
+   "at": "2026-12-06 11:20",
+   "channel": "kick:frecia254",
+   "clips": 2,
+   "status": "done",
+   "title": "Gotowi na impreze?"
   },
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": {
    "at": "2026-12-02 17:22",
@@ -969,6 +1041,13 @@
    "status": "done",
    "title": "GTA 6 (100%).  Дорога к платине день 2 и фрироум."
   },
+  "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2": {
+   "at": "2026-12-06 11:05",
+   "channel": "kick:krillsmg",
+   "clips": 3,
+   "status": "done",
+   "title": "GTA 6 (100%).  Дорога к платине день 3 + фрироум и доп. миссии. Смоотри пока как"
+  },
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": {
    "at": "2026-12-04 12:21",
    "channel": "kick:maryymme",
@@ -1005,6 +1084,13 @@
    "clips": 4,
    "status": "done",
    "title": "GTA 6 ПРОХОДИМ НА 99999%"
+  },
+  "kick:szukamkasyyt/01a245c1-de58-7c42-93b0-9100b91431a8": {
+   "at": "2026-12-06 11:12",
+   "channel": "kick:szukamkasyyt",
+   "clips": 0,
+   "status": "done",
+   "title": "GTA 6 ZAPRASZAM!"
   },
   "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5": {
    "at": "2026-12-05 11:19",
