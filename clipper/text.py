@@ -145,8 +145,15 @@ def subtitle_lines(segs, clip_start, clip_end):
     return res
 
 
-def lang_name(s):
-    """Which language a stream speaks, by its letters → "in Ukrainian" etc. (for the titles the brain writes)."""
+LANG_NAMES = {"ru": "in Russian", "uk": "in Ukrainian", "pl": "in Polish", "en": "in English",
+              "de": "in German", "es": "in Spanish", "fr": "in French", "it": "in Italian", "pt": "in Portuguese"}
+
+
+def lang_name(s, code=None):
+    """Which language a stream speaks, by its letters → "in Ukrainian" etc. (for the titles the brain writes).
+    code: the language the streamer is known to speak (config) — it wins over the letters."""
+    if LANG_NAMES.get(str(code or "").strip().lower()):
+        return LANG_NAMES[str(code).strip().lower()]
     s = (s or "").lower()
     uk, cyr = len(re.findall(r"[іїєґ]", s)), len(re.findall(r"[а-яёіїєґ]", s))
     pl, lat = len(re.findall(r"[ąęłśżźćńó]", s)), len(re.findall(r"[a-ząęłśżźćńó]", s))

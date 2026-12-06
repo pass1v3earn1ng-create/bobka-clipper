@@ -62,13 +62,22 @@ def cmd_check(cfg, args):
                 continue
             had = st.setdefault("demos", {}).get(ch)
             if had:   # cut once; again only when that try did not finish (the brain was down, a hiccup)
-                if not state.is_finished(st, had) and had not in todo:
-                    todo.append(had)
-                    log(f"демо {ch}: в прошлый раз не вышло — пробую {had} снова")
-                continue
+                if not state.is_finished(st, had):
+                    if had not in todo:
+                        todo.append(had)
+                        log(f"демо {ch}: в прошлый раз не вышло — пробую {had} снова")
+                    continue
+                # a sample with no clip at all is no sample: his other recordings, a few tries
+                rec = st["vods"].get(str(had)) or {}
+                tries = sum(1 for r in st["vods"].values() if r.get("channel") == ch)
+                if rec.get("status") != "done" or rec.get("clips") != 0 or tries >= DEMO_TRIES:
+                    continue
+                log(f"демо {ch}: с {had} не вышло ни одного клипа — беру другую его запись "
+                    f"(попытка {tries + 1} из {DEMO_TRIES})")
             try:
-                vods = [v for v in twitch.list_vods(ch, limit=5)
-                        if not v["recording"] and float(v.get("duration") or 0) >= 20 * 60]
+                vods = [v for v in twitch.list_vods(ch, limit=10 if had else 5)
+                        if not v["recording"] and float(v.get("duration") or 0) >= 20 * 60
+                        and not state.is_finished(st, v["id"])]
             except Exception as e:
                 log(f"демо {ch}: не смог взять записи ({e})")
                 continue
@@ -153,6 +162,7 @@ def _vodless(cfg, twitch, channel):
 
 
 BRAIN_GIVE_UP_H = 72   # a campaign / demo stream the brain could not score for this long is dropped
+DEMO_TRIES = 3         # a demo that gave no clip (a quiet stream) moves on to his other recordings, this many in all
 
 
 def _quota_reset():

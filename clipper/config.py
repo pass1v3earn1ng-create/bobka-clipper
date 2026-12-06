@@ -176,7 +176,12 @@ def load(path=None):
             log(f"config.yaml не прочитался ({e}), беру настройки по умолчанию")
     cfg["channel"] = str(cfg["channel"]).strip().lower()
     cfg["others"] = _others(cfg.get("others"))
-    cfg["demos"] = [o["channel"] for o in _others(cfg.get("demos"))]
+    demos = _others(cfg.get("demos"))
+    cfg["demos"] = [o["channel"] for o in demos]
+    # a demo may name the streamer's language: {channel: kick.com/nick, language: ru} — speech and titles in it,
+    # not what Whisper guesses from a quiet stream full of English game voices
+    cfg["demo_langs"] = {o["channel"]: str(o["language"]).strip().lower() for o in demos
+                         if str(o.get("language") or "").strip()}
     cfg["reposts"] = _reposts(cfg.get("reposts"))
     listed = {o["channel"] for o in cfg["others"]}
     try:   # streamers she sent to the bot (state/campaigns.json)
@@ -262,5 +267,7 @@ def for_channel(cfg, channel):
                 c.update(demo=True, autopost=False, disclosure="", handle_text=home, clips_max=4,
                          min_brain_score=6.0,   # whether to send it on: the daily check looks first (a weak or risky demo stays here)
                          label=f"🎁 демо для {home} — пока не пересылай: годится ли, скажу в ежедневном отчёте\n")
+                if (cfg.get("demo_langs") or {}).get(ch):
+                    c["language"] = cfg["demo_langs"][ch]
             return c
     return cfg
