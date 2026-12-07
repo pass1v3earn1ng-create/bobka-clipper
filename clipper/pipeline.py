@@ -159,14 +159,37 @@ def find_webcam(src, chosen, cfg, st, workdir, tg):
             except Exception as e:
                 log(f"не отправил кадр с вебкой: {e}")
         cams[key] = cam
-        return cam
+        return _with_moving(cam, imgs)
     if facecam.LAST.get("why") == "picture":   # the "webcam" was a logo: forget it, the game goes on a blurred bg
         cams.pop(key, None)
         return None
     if prev and cfg.layout != "blur":
         log("беру прошлое положение вебки")
-        return prev
+        return _with_moving(prev, imgs)
     return None
+
+
+STILL_SHARE = 0.25   # less than this much of the picture around the webcam moves: no game there, just a still scene
+
+
+def _with_moving(cam, imgs):
+    """The webcam, plus how much of the picture around it moves between frames far apart in time
+    ("moving", 0..1): a game moves almost everywhere, a just-chatting scene behind a small webcam barely does."""
+    out = dict(cam)
+    out.pop("moving", None)
+    if len(imgs) >= 6:
+        try:
+            from . import facecam
+            share = facecam.moving_outside(imgs, cam["box"])
+            if share is not None:
+                out["moving"] = round(share, 3)
+        except Exception as e:
+            log(f"не понял, двигается ли картинка вокруг вебки: {e}")
+    return out
+
+
+def _inside(face, box):
+    return bool(face) and box[0] <= face[0] <= box[0] + box[2] and box[1] <= face[1] <= box[1] + box[3]
 
 
 def _topics(cfg):
@@ -383,16 +406,30 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     full_cam = bool(cam) and cfg.layout == "auto" and cam["box"][2] * cam["box"][3] >= 0.5
     if full_cam:
         log(f"«вебка» на {cam['box'][2] * cam['box'][3]:.0%} кадра — эфир целиком с камеры: квадрат на говорящем")
-    if cfg.layout == "square" or full_cam:   # campaigns: a square on the speaker under their watermark
+    # a small webcam over a still picture (just chatting, pustun41k 07.12): no game under it, only the same
+    # wallpaper on every clip — a square on the speaker, kept inside the webcam panel
+    still = (bool(cam) and cfg.layout == "auto" and not full_cam
+             and cam.get("moving") is not None and cam["moving"] < STILL_SHARE)
+    region = cam["box"] if still else None
+    if cam and cam.get("moving") is not None:
+        log(f"вокруг вебки меняется {cam['moving']:.0%} картинки"
+            + (" — игры нет, неподвижная сцена: квадрат на говорящем внутри вебки" if still else ""))
+    if cfg.layout == "square" or full_cam or still:   # campaigns: a square on the speaker under their watermark
         for c in first:
             try:
                 faces[c["id"]] = face_at(c["piece"], c, workdir)
             except Exception as e:
                 log(f"лицо в клипе {c['id']} не нашлось: {e}")
+            if region and faces.get(c["id"]) and not _inside(faces[c["id"]], region):
+                faces[c["id"]] = None   # a face on the picture behind, not the streamer
         found = [f for f in faces.values() if f]
         usual = (float(np.median([f[0] for f in found])), float(np.median([f[1] for f in found]))) if found else None
-        geo = render.geometry(src_w, src_h, "square", face=usual, bar=bar)
-        log(f"раскладка: квадрат, лицо {usual}, водяной знак {'есть' if overlay else 'нет'}")
+        if region and not usual and cam.get("face"):
+            fb = cam["face"]
+            usual = (fb[0] + fb[2] / 2, fb[1] + fb[3] / 2)
+        geo = render.geometry(src_w, src_h, "square", face=usual, bar=bar, region=region)
+        log(f"раскладка: квадрат, лицо {usual}, водяной знак {'есть' if overlay else 'нет'}"
+            + (f", внутри вебки {region}" if region else ""))
     else:
         layout = "cam_top" if cam and cfg.layout in ("auto", "cam_top") else "blur"
         geo = render.geometry(src_w, src_h, layout, cam["box"] if cam else None)
@@ -463,8 +500,10 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                         faces[c["id"]] = face_at(c["piece"], c, workdir)
                     except Exception:
                         faces[c["id"]] = None
+                if region and faces.get(c["id"]) and not _inside(faces[c["id"]], region):
+                    faces[c["id"]] = None
                 if faces.get(c["id"]):
-                    cgeo = render.geometry(src_w, src_h, "square", face=faces[c["id"]], bar=bar)
+                    cgeo = render.geometry(src_w, src_h, "square", face=faces[c["id"]], bar=bar, region=region)
             ass = render.write_ass(os.path.join(workdir, f"{name}.ass"), cgeo, ru, en,
                                    cfg.handle_text, dur, hook=ed["hook"],
                                    karaoke=cfg.get("edit_karaoke", True),

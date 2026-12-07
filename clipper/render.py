@@ -32,14 +32,24 @@ def overlay_bar(path):
         return None
 
 
-def geometry(src_w, src_h, layout, cam_box=None, face=None, bar=None):
+def geometry(src_w, src_h, layout, cam_box=None, face=None, bar=None, region=None):
     """Crops (in source pixels) and where the text goes (in output pixels).
-    square: face = (x, y) of the speaker's face in fractions of the frame; bar = overlay_bar()."""
+    square: face = (x, y) of the speaker's face in fractions of the frame; bar = overlay_bar();
+    region = [x, y, w, h] in fractions: keep the square inside it (a webcam panel over a still picture)."""
     if layout == "square":
-        side = _even(min(src_w, src_h))
-        fx, fy = face or (0.5, 0.42)
-        sx = _even(min(max(fx * src_w - side / 2, 0), src_w - side))
-        sy = _even(min(max(fy * src_h - side * 0.42, 0), src_h - side))
+        if region:
+            rx, ry = region[0] * src_w, region[1] * src_h
+            rw, rh = min(region[2] * src_w, src_w - rx), min(region[3] * src_h, src_h - ry)
+            side = max(2, int(min(rw, rh)) // 2 * 2)
+            lo_x, hi_x, lo_y, hi_y = rx, rx + rw - side, ry, ry + rh - side
+            fx, fy = face or (region[0] + region[2] / 2, region[1] + region[3] * 0.42)
+        else:
+            side = _even(min(src_w, src_h))
+            lo_x, hi_x, lo_y, hi_y = 0, src_w - side, 0, src_h - side
+            fx, fy = face or (0.5, 0.42)
+        sx = _even(min(max(fx * src_w - side / 2, lo_x), hi_x))
+        sy = _even(min(max(fy * src_h - side * 0.42, lo_y), hi_y))
+        sx, sy = max(0, min(sx, int(src_w) - side)), max(0, min(sy, int(src_h) - side))   # rounding never leaves the frame
         if bar:   # the watermark band sits across the bottom edge of the square
             top = _even(max(0, min(OUT_H - OUT_W, (bar[0] + bar[1]) / 2 - OUT_W)))
             tag_y = bar[1] + 20

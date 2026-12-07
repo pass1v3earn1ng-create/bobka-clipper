@@ -77,6 +77,21 @@ def std_map(frames):
     return np.std(np.stack(gs), axis=0)
 
 
+def moving_outside(frames, box, thresh=6.0):
+    """Share of the picture outside the webcam panel that changes between frames far apart in time.
+    A game changes almost everywhere; a "just chatting" scene — a still picture around a small webcam
+    (pustun41k 07.12) — barely does: only video noise and a chat box. The threshold is low so that a dark game
+    (night driving) still counts as moving. None when there is too little picture outside the panel to tell."""
+    std = std_map(frames)
+    H, W = std.shape
+    x, y, w, h = box
+    mask = np.ones((H, W), bool)
+    mask[max(0, int(y * H)):int(np.ceil((y + h) * H)), max(0, int(x * W)):int(np.ceil((x + w) * W))] = False
+    if mask.sum() < 0.25 * H * W:
+        return None
+    return float((std[mask] >= thresh).mean())
+
+
 def overlay_rect(std, face):
     """face/result in std-map pixels (x, y, w, h)."""
     fx, fy, fw, fh = face
