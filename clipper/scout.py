@@ -139,9 +139,9 @@ def kick_enrich(lead):
 
 
 NOT_FOR_US = ("casino", "slots", "poker", "gambling", "betting", "roulette", "blackjack")
-RERUN = ("24/7", "24\\7", "rerun", "повтор", "запис")
-# casino under "Just Chatting" (seen 03.12: «КАЗИНО», «лудоман», «бездеп»)
-GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "слоты", "бездеп", "кешбек", "кэшбек", "фриспин",
+RERUN = ("24/7", "24\\7", "24-7", "rerun", "повтор", "запис")
+# casino under "Just Chatting" (seen 03.12: «КАЗИНО», «лудоман», «бездеп»; 07.12: «денёк на стейк» in GTA 6)
+GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "стейк", "слоты", "бездеп", "кешбек", "кэшбек", "фриспин",
                 "заносим", "tonplay")
 # watching TV, films, anime: the footage on such clips belongs to someone else (juli_storm 04.12: a TV show)
 WATCHING = ("дивимось", "дивимося", "смотрим", "oglądamy", "фильм", "фільм", "сериал", "серіал", "аниме",
