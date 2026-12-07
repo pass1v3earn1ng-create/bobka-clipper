@@ -590,6 +590,23 @@
    "hits": 12,
    "how": "вокруг лица"
   },
+  "kick:hipatty": {
+   "box": [
+    0.7438,
+    0.6815,
+    0.2562,
+    0.2889
+   ],
+   "face": [
+    0.8204,
+    0.6779,
+    0.0641,
+    0.1417
+   ],
+   "frames": 14,
+   "hits": 8,
+   "how": "рамка вебки"
+  },
   "kick:jerzykoficjalny": {
    "box": [
     0.8333,
@@ -788,6 +805,7 @@
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
   "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
+  "kick:hipatty": "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05",
   "kick:jerzykoficjalny": "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a",
   "kick:krillsmg": "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2",
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
@@ -805,7 +823,7 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.6-flash",
+ "gemini_ok": "gemini-3.5-flash",
  "kick_channel": {
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
@@ -1080,6 +1098,13 @@
    "channel": "kick:fullyhoodrich",
    "status": "skipped",
    "title": "get put on"
+  },
+  "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05": {
+   "at": "2026-12-07 11:56",
+   "channel": "kick:hipatty",
+   "clips": 3,
+   "status": "done",
+   "title": "🎅 MIKOŁAJKI | 24 NAGRODY| UBIERANIE CHOINKI  !csgoskins !paczkomat"
   },
   "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": {
    "at": "2026-12-04 14:26",
