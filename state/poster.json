@@ -90,6 +90,18 @@
    "text": "давай в смысле подход провален я же сделал сдум | failed, i did it i give up #gta6 #гта6",
    "who": "own"
   },
+  "1244": {
+   "account": "hoodrich",
+   "due": 1796645468.5929794,
+   "file_id": "BAACAgIAAxkDAAIE3GsPZZyE65_wmDWjpoUkU5v_jCH5AAKdsQACH4l5SIjhKWVWRZZIPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1796645481.1130939,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich how to apply for a car loan and credit cards at the same time #hoodrich #credit",
+   "who": "kick:fullyhoodrich"
+  },
   "1250": {
    "account": "hoodrich",
    "due": 1796470858.9834564,
@@ -100,6 +112,30 @@
    "slot": null,
    "state": "manual",
    "text": "#ad @fullyhoodrich always pay direct creditors first #hoodrich #credit #funding",
+   "who": "kick:fullyhoodrich"
+  },
+  "1251": {
+   "account": "hoodrich",
+   "due": 1796645469.102355,
+   "file_id": "BAACAgIAAxkDAAIE42sPaTm3Tb7QD-bhdXC2nSfcSf_IAAKxsQACH4l5SDiOagPJb2hgPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1796645482.4812334,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich stop closing your business credit accounts #hoodrich #credit #funding",
+   "who": "kick:fullyhoodrich"
+  },
+  "1252": {
+   "account": "hoodrich",
+   "due": 1796645478.38045,
+   "file_id": "BAACAgIAAxkDAAIE5GsPaW1mxT2r1l5JNjbb4Ytfk7ccAAKysQACH4l5SHb9tQyCWhGnPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1796645483.8351827,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich how pay to delete actually works #hoodrich #credit #funding",
    "who": "kick:fullyhoodrich"
   },
   "1301": {
@@ -161,8 +197,42 @@
    "tg_ok": false,
    "who": "own"
   },
+  "1244": {
+   "base": "#1 · 1:21:15 · 26 сек\n«should i grab a car first before stacking cars? no get both of them at the same time get a bunch of credit cards and your auto loan at the same time you can get vehicles and credit cards at the same time y'all i've done it multiple times what's that state saying? that shit dinner!»\nсовет про автокредит и карты\nhttps://kick.com/fullyhoodrich/videos/01a22505-1db0-7bab-aa27-852ec98cdfe6\n✍️ #ad @fullyhoodrich how to get an auto loan and credit cards at the #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✍️ подпись: #ad @fullyhoodrich how to apply for a car loan and credit cards at the same time #hoodrich #credit",
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
   "1250": {
    "base": "#1 · 37:04 · 34 сек\n«the direct creditor i tell them to just pay it and then i'll sweep off like the negative off your report that way they don't get another negative from another from like a random collection agency you see what i'm saying? cause then they're gonna sell off that debt to a collection agency and the coll»\nсхема удаления долгов из кредитного отчета\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich always pay direct creditors first #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
+  "1251": {
+   "base": "#2 · 42:31 · 40 сек\n«there's also a letter that you can send because legally they're not supposed to just close an account they're not supposed to just close an account due to inactivity i forgot what the law like what the letter is but you can like send them that letter i don't know you gotta find it somewhere but ther»\nполезный совет про бизнес кредиты\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich stop closing your business credit accounts #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
+  "1252": {
+   "base": "#3 · 36:41 · 46 сек\n«what if they agree to delete the collection? they have to agree prior to paying it and it has to be in writing like they gotta send you a mail a piece of mail a pay to delete you be having your people do that? pay to delete? yeah yeah you can do that or honestly bro i'm not gonna lie if it's like a »\nкак правильно делать pay to delete\nhttps://kick.com/fullyhoodrich/videos/01a1c80e-68f0-7a42-9a9c-b9f62a36e9f7\n✍️ #ad @fullyhoodrich how pay to delete actually works #hoodrich #credit #funding",
    "done": {
     "post": "manual"
    },
@@ -196,11 +266,6 @@
   }
  },
  "offset": 0,
- "press": [
-  "1244",
-  "1251",
-  "1252"
- ],
  "slots": {
   "own": []
  }
