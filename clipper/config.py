@@ -266,6 +266,10 @@ def for_channel(cfg, channel):
                 # a sample for a streamer who might pay: his channel on the clip, no #ad, no posting
                 c.update(demo=True, autopost=False, disclosure="", handle_text=home, clips_max=4,
                          min_brain_score=6.0,   # whether to send it on: the daily check looks first (a weak or risky demo stays here)
+                         # one shot at selling: 90 spots instead of 40, heard by the accurate model — the small one
+                         # garbles Ukrainian and Polish, and the brain cannot see a joke in a garbled line
+                         # (26 demos by 07.12, none with 2 clips at 7+)
+                         thorough=True,
                          label=f"🎁 демо для {home} — пока не пересылай: годится ли, скажу в ежедневном отчёте\n")
                 if (cfg.get("demo_langs") or {}).get(ch):
                     c["language"] = cfg["demo_langs"][ch]
