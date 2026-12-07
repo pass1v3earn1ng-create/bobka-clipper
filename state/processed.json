@@ -453,7 +453,6 @@
    "own": false
   }
  ],
- "brain_wait": 1796647159.5673316,
  "cam": {
   "box": [
    0.0,
@@ -684,13 +683,13 @@
     0.3667
    ],
    "face": [
-    0.8131,
-    0.734,
+    0.8096,
+    0.7299,
     0.0547,
-    0.1224
+    0.1234
    ],
-   "frames": 12,
-   "hits": 12,
+   "frames": 16,
+   "hits": 16,
    "how": "рамка вебки"
   },
   "kick:richi-king": {
@@ -1159,13 +1158,13 @@
    "title": "[RP] Czy To Już Pora Zmienić Serwer? - Szefowa Dzwoniła i Powiedziała Prawde   !"
   },
   "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709": {
-   "at": "2026-12-07 12:09",
+   "at": "2026-12-07 14:13",
    "brain_first": 1796645359.5673296,
    "brain_tries": 1,
    "channel": "kick:pustun41k",
-   "clips": 2,
+   "clips": 4,
    "note": "мозг не ответил — чужой эфир без его оценки не режу, повторю в следующий запуск",
-   "status": "retry",
+   "status": "done",
    "title": "по рофлу"
   },
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": {
