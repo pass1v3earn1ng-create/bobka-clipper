@@ -658,6 +658,23 @@
    "hits": 12,
    "how": "рамка вебки"
   },
+  "kick:pustun41k": {
+   "box": [
+    0.675,
+    0.6333,
+    0.325,
+    0.3667
+   ],
+   "face": [
+    0.8131,
+    0.734,
+    0.0547,
+    0.1224
+   ],
+   "frames": 12,
+   "hits": 12,
+   "how": "рамка вебки"
+  },
   "kick:richi-king": {
    "box": [
     0.7854,
@@ -708,6 +725,23 @@
    "frames": 16,
    "hits": 16,
    "how": "вокруг лица"
+  },
+  "kick:zibert1715": {
+   "box": [
+    0.0,
+    0.3296,
+    0.2667,
+    0.2667
+   ],
+   "face": [
+    0.1053,
+    0.3813,
+    0.0425,
+    0.1086
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
   },
   "rpoxu": {
    "box": [
@@ -760,16 +794,18 @@
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
+  "kick:pustun41k": "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709",
   "kick:richi-king": "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75",
   "kick:szukamkasyyt": "kick:szukamkasyyt/01a24526-f618-7444-b4f3-0f469759d0d9",
   "kick:valerapm": "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5",
   "kick:wankos": "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b",
   "kick:xn0rth": "kick:xn0rth/01a2415c-9fd8-7ef7-9dc6-0c6fcb3a8d51",
   "kick:yom1s": "kick:yom1s/01a241cd-e3f0-7301-8d70-86aeb3dabacb",
+  "kick:zibert1715": "kick:zibert1715/01a24beb-b808-7575-b051-1cf54bdef0fb",
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.7-flash",
+ "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
@@ -1096,6 +1132,13 @@
    "status": "done",
    "title": "[RP] Czy To Już Pora Zmienić Serwer? - Szefowa Dzwoniła i Powiedziała Prawde   !"
   },
+  "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709": {
+   "at": "2026-12-07 11:30",
+   "channel": "kick:pustun41k",
+   "clips": 2,
+   "status": "done",
+   "title": "по рофлу"
+  },
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": {
    "at": "2026-12-04 13:54",
    "channel": "kick:richi-king",
@@ -1144,6 +1187,13 @@
    "clips": 2,
    "status": "done",
    "title": "PRZEPROWADZKA 🎄 PIEKĘ PIERNICZKI NA !mikolajki🎁 | !wigilia | !g4 !ig !dc #reklam"
+  },
+  "kick:zibert1715/01a24beb-b808-7575-b051-1cf54bdef0fb": {
+   "at": "2026-12-07 11:44",
+   "channel": "kick:zibert1715",
+   "clips": 4,
+   "status": "done",
+   "title": "GTA 6 ДЕНЬ 18"
   }
  }
 }
