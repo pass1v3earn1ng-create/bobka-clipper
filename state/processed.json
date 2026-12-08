@@ -624,6 +624,40 @@
    "hits": 14,
    "how": "рамка вебки"
   },
+  "kick:kaopej": {
+   "box": [
+    0.7667,
+    0.6815,
+    0.2333,
+    0.263
+   ],
+   "face": [
+    0.8604,
+    0.7811,
+    0.0625,
+    0.1425
+   ],
+   "frames": 16,
+   "hits": 14,
+   "how": "рамка вебки"
+  },
+  "kick:kirpich-7": {
+   "box": [
+    0.0,
+    0.3259,
+    0.2917,
+    0.3556
+   ],
+   "face": [
+    0.0549,
+    0.3822,
+    0.0419,
+    0.0967
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
+  },
   "kick:krillsmg": {
    "box": [
     0.0167,
@@ -807,6 +841,8 @@
   "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
   "kick:hipatty": "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05",
   "kick:jerzykoficjalny": "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a",
+  "kick:kaopej": "kick:kaopej/01a25045-32d0-78fc-9a63-cb1edc63d391",
+  "kick:kirpich-7": "kick:kirpich-7/01a25185-9270-7bae-b7b8-d55bfc48179a",
   "kick:krillsmg": "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2",
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
@@ -1107,6 +1143,20 @@
    "clips": 3,
    "status": "done",
    "title": "LECIMY PO 100%!  | GRAND THEFT AUTO VI"
+  },
+  "kick:kaopej/01a25045-32d0-78fc-9a63-cb1edc63d391": {
+   "at": "2026-12-08 12:23",
+   "channel": "kick:kaopej",
+   "clips": 4,
+   "status": "done",
+   "title": "PRZEDŁUŻANY | To będzie normalny stream xd"
+  },
+  "kick:kirpich-7/01a25185-9270-7bae-b7b8-d55bfc48179a": {
+   "at": "2026-12-08 11:52",
+   "channel": "kick:kirpich-7",
+   "clips": 4,
+   "status": "done",
+   "title": "ПОГРАЄМО ЮФС , І ГТА 6 ТА СПІЛКУЄМОСЬ"
   },
   "kick:krillsmg/01a241cd-c0c8-7d54-a1e1-e5b30fc55922": {
    "at": "2026-12-05 11:39",
