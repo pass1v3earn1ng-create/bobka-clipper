@@ -29,6 +29,10 @@ def save(st):
 
 def mark(st, vod_id, status, **extra):
     rec = st["vods"].setdefault(str(vod_id), {})
+    if status == "done":   # a stream cut in the end keeps no note of an earlier failed try («мозг не ответил»)
+        for k in ("note", "error"):
+            if k not in extra:
+                rec.pop(k, None)
     rec.update(extra)
     rec["status"] = status
     rec["at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
