@@ -360,6 +360,45 @@ def describe(cfg, frame_paths, about=""):
     return out if isinstance(out, dict) else None
 
 
+LOOK_SYS = """You check moments picked from someone else's live stream before they are cut into short clips.
+For every clip you get a few frames from the stream at that moment, in order.{cam}
+Say what fills the picture{outside}:
+- "game": a video game the streamer plays;
+- "camera": the streamer's own camera: talking to the camera, his room, IRL outside, cooking, a guest next to him
+  or live on a call;
+- "wallpaper": a still or looping stream background, a "starting soon" or "be right back" scene, an empty desktop:
+  nothing happens there;
+- "foreign": footage the streamer only watches: a YouTube video, TikTok, a TV show, a film, news, someone else's
+  stream or clip — edited footage of other people who are not with him live.
+Reply with JSON only: {{"clips": [{{"n": 1, "main": "game|camera|wallpaper|foreign", "why": "<3-6 words>"}}]}}"""
+
+
+def look(cfg, clips, cam_marked=False):
+    """Someone else's stream: what fills the picture in each clip (Gemini looks at its frames, image input is
+    free). clips: [[jpeg bytes, ...], ...]. Returns {clip number from 1: (main, why)}; None when the brain is out."""
+    if provider(cfg) != "gemini" or not clips:
+        return None
+    imgs, lines = [], []
+    for n, frames in enumerate(clips, 1):
+        a = len(imgs) + 1
+        imgs += frames
+        lines.append(f"clip {n}: images {a}-{len(imgs)}")
+    sys_ = LOOK_SYS.format(
+        cam=" A green box marks the streamer's webcam." if cam_marked else "",
+        outside=" outside the green webcam box" if cam_marked else "")
+    out = _json(_gemini(cfg, sys_, "\n".join(lines), 600, True, images=imgs))
+    items = out.get("clips") if isinstance(out, dict) else out
+    res = {}
+    for it in items if isinstance(items, list) else []:
+        try:
+            main = str(it.get("main") or "").strip().lower()
+            if main in ("game", "camera", "wallpaper", "foreign"):
+                res[int(it.get("n"))] = (main, str(it.get("why") or "")[:60])
+        except (TypeError, ValueError, AttributeError):
+            continue
+    return res
+
+
 POSTCAP_SYS = """You write the caption under a short vertical clip from a live stream (TikTok, Shorts, Reels).
 {brief}
 You get what is said in the clip (speech recognition, it can be wrong), why it was picked and its title.

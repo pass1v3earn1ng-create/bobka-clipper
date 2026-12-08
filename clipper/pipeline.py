@@ -229,6 +229,50 @@ def face_at(piece, c, workdir, n=3):
     return cx, cy
 
 
+def looks(cfg, clips, cam, workdir):
+    """Someone else's stream: what fills the picture in each clip — the brain looks at three frames of it.
+    pustun41k 07.12: the brain picked by the words, and two of four clips were a YouTube video he watched.
+    Returns {clip id: (main, why)}; {} when the brain could not look (then nothing is dropped)."""
+    import cv2
+    batch = []
+    for c in clips:
+        frames = []
+        for k, frac in enumerate((0.2, 0.5, 0.8)):
+            t = c["start"] + frac * (c["end"] - c["start"]) - c["origin"]
+            p = os.path.join(workdir, f"look_{c['id']}_{k}.jpg")
+            try:
+                im = cv2.imread(grab_frame(c["piece"], t, p))
+            except Exception:
+                im = None
+            if im is None:
+                continue
+            h, w = im.shape[:2]
+            if cam:   # the webcam in a green box: the model is asked about the picture around it
+                x, y, bw, bh = cam["box"]
+                cv2.rectangle(im, (int(x * w), int(y * h)), (int((x + bw) * w) - 1, int((y + bh) * h) - 1),
+                              (0, 255, 0), max(3, w // 200))
+            im = cv2.resize(im, (640, max(2, int(h * 640 / w))), interpolation=cv2.INTER_AREA)
+            ok, buf = cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            if ok:
+                frames.append(buf.tobytes())
+        if frames:
+            batch.append((c, frames))
+    if not batch:
+        return {}
+    try:
+        got = llm.look(cfg, [f for _c, f in batch], cam_marked=bool(cam))
+    except Exception as e:
+        log(f"мозг не посмотрел кадры клипов ({str(e)[:150]}) — беру как есть")
+        return {}
+    out = {}
+    for n, (c, _f) in enumerate(batch, 1):
+        if got and n in got:
+            out[c["id"]] = got[n]
+    if out:
+        log("на экране: " + ", ".join(f"{hms(c['start'])} {out[c['id']][0]}" for c, _f in batch if c["id"] in out))
+    return out
+
+
 def pick_moments(raw, comments, cfg):
     loud = audio.loudness_db(raw)
     speech = audio.speech_mask(raw, len(loud))
@@ -395,6 +439,23 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
         _fetch(src, c, raw)
     cam = find_webcam(src, first, cfg, st, workdir, tg)
     src_w, src_h = video_size(first[0]["piece"])
+    seen = {}
+    if cfg.get("is_other"):   # someone else's stream: footage he only watches is not ours to post
+        seen = looks(cfg, first, cam, workdir)
+        gone = [c for c in first if (seen.get(c["id"]) or ("",))[0] == "foreign"]
+        for c in gone:
+            log(f"  {hms(c['start'])}: на экране чужое видео ({seen[c['id']][1]}) — не беру")
+            piece = c.get("piece")
+            if piece and isinstance(src, TwitchSource) and os.path.exists(piece):
+                os.remove(piece)
+        if gone:
+            chosen = [c for c in chosen if c not in gone]
+            first = [c for c in first if c not in gone]
+            log(f"клипов будет: {len(chosen)} (без чужого видео)")
+        if not chosen:
+            _safe("сообщение", lambda: tg.text(cfg.get("label", "") + f"«{src.title}»: в годных моментах на экране "
+                                               "чужое видео — такое не режу 🤷"))
+            return []
     overlay = os.path.join(ROOT, cfg.overlay) if cfg.get("overlay") else None
     if overlay and not os.path.exists(overlay):
         log(f"водяной знак {cfg.overlay} не найден — клипы без него")
@@ -504,6 +565,22 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                     faces[c["id"]] = None
                 if faces.get(c["id"]):
                     cgeo = render.geometry(src_w, src_h, "square", face=faces[c["id"]], bar=bar, region=region)
+            elif cam and geo["layout"] == "cam_top" and (seen.get(c["id"]) or ("",))[0] == "wallpaper" \
+                    and min(cam["box"][2] * src_w, cam["box"][3] * src_h) >= 300:
+                # under the small webcam only a stream background, no game: the same wallpaper twice is no clip —
+                # a square on the speaker inside the webcam (the "still" layout, decided clip by clip;
+                # a webcam under 300 px would be blown up into mush, then the wallpaper stays)
+                try:
+                    f = face_at(c["piece"], c, workdir)
+                except Exception:
+                    f = None
+                if f and not _inside(f, cam["box"]):
+                    f = None
+                if not f and cam.get("face"):
+                    fb = cam["face"]
+                    f = (fb[0] + fb[2] / 2, fb[1] + fb[3] / 2)
+                cgeo = render.geometry(src_w, src_h, "square", face=f, bar=bar, region=cam["box"])
+                log(f"  {hms(c['start'])}: под вебкой заставка — квадрат на говорящем внутри вебки")
             ass = render.write_ass(os.path.join(workdir, f"{name}.ass"), cgeo, ru, en,
                                    cfg.handle_text, dur, hook=ed["hook"],
                                    karaoke=cfg.get("edit_karaoke", True),
