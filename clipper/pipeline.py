@@ -230,7 +230,7 @@ def face_at(piece, c, workdir, n=3):
 
 
 def looks(cfg, clips, cam, workdir):
-    """Someone else's stream: what fills the picture in each clip — the brain looks at three frames of it.
+    """A demo: what fills the picture in each clip — the brain looks at three frames of it.
     pustun41k 07.12: the brain picked by the words, and two of four clips were a YouTube video he watched.
     Returns {clip id: (main, why)}; {} when the brain could not look (then nothing is dropped)."""
     import cv2
@@ -440,7 +440,9 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     cam = find_webcam(src, first, cfg, st, workdir, tg)
     src_w, src_h = video_size(first[0]["piece"])
     seen = {}
-    if cfg.get("is_other"):   # someone else's stream: footage he only watches is not ours to post
+    # a demo: footage he only watches is not his stream to sell. Not for campaigns: Hoodrich airs his own
+    # edited vlogs on stream (several rooms in one clip) — the model would call that someone else's video
+    if cfg.get("demo"):
         seen = looks(cfg, first, cam, workdir)
         gone = [c for c in first if (seen.get(c["id"]) or ("",))[0] == "foreign"]
         for c in gone:
