@@ -335,12 +335,14 @@ def cmd_probe(cfg, args):
                      "segs": [{"start": 2.0 + 9 * k, "end": 10.0 + 9 * k, "text": s} for k, s in enumerate(said)]}
                     for i, (said, loud) in enumerate(lines)]
         tests = [
+            # 40 moments, like one real batch: the answer's shape has to be served at full size
             ("кампания", _c.for_channel(cfg, "kick:fullyhoodrich"), fake([
                 (["so you want a car loan right", "they look at your auto loan score not your regular score",
                   "first time buyer with no money down that's high risk for them", "put 10k down and they work with you"], 7.5),
                 (["hold on chat let me fix the mic", "can y'all hear me now", "alright we good"], 4.0),
                 (["bro i paid off a collection and my score went down", "nobody told me about pay for delete",
-                  "get that letter in writing before you pay a dime", "that's the whole game right there"], 9.0)])),
+                  "get that letter in writing before you pay a dime", "that's the whole game right there"], 9.0)] * 13
+                + [(["ok chat that's it for today", "see y'all tomorrow"], 2.0)])),
             ("свой", cfg, fake([
                 (["так поехали на миссию", "ну и куда он поехал", "стой стой стой", "он меня просто бросил посреди трассы"], 11.0),
                 (["так сейчас настройки звука поправлю", "ну вот вроде нормально"], 3.0),
@@ -351,7 +353,7 @@ def cmd_probe(cfg, args):
             got = llm.rank(c, cands, c.clip_min_sec, c.clip_max_sec)
             log(f"оценка ({name}): {len(got or {})} из {len(cands)} за {time.time() - t0:.0f} с, "
                 f"схема ответа {'не принята' if llm._STATE.get('no_schema') else 'работает'}, {llm._why_short()}")
-            for k, v in sorted((got or {}).items()):
+            for k, v in sorted((got or {}).items())[:4]:
                 log(f"  {k}: {v['score']:.0f} «{v['hook']}» {v['start']:.0f}-{v['end']:.0f} с · {v['why']}"
                     f" · {v['cap_ru'] or v['cap_en']}")
         return

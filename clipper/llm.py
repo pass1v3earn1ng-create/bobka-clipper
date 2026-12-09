@@ -160,9 +160,9 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None, schema=None, lo
         r = None
         relaxed = False
         while True:
-            try:
+            try:   # a 90-moment demo under load took over 4 minutes (09.12 11:42 «Read timed out»)
                 r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=request(model, relaxed),
-                                  timeout=240,
+                                  timeout=420 if long else 240,
                                   headers={"x-goog-api-key": cfg.gemini_key, "content-type": "application/json"})
             except Exception as e:
                 errors.append(f"{model}: {e}")
@@ -170,7 +170,11 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None, schema=None, lo
                 break
             if schema and not _STATE.get("no_schema") and _schema_refused(r):
                 _STATE["no_schema"] = True   # this API won't take the answer's shape: ask as before, without it
-                log(f"Gemini не принял схему ответа ({r.text[:120]}) — прошу без неё")
+                try:
+                    why = str(((r.json() or {}).get("error") or {}).get("message") or "")[:160]
+                except (ValueError, AttributeError):
+                    why = r.text[:160]
+                log(f"Gemini не принял схему ответа ({why}) — прошу без неё")
                 continue
             if r.status_code != 200 or relaxed:
                 break
@@ -332,11 +336,12 @@ def rank(cfg, cands, min_len, max_len):
     return out or None
 
 
-def _rank_schema(cfg, n):
-    """The answer's exact shape (Gemini structured output): n objects, the score before the texts."""
+def _rank_schema(cfg):
+    """The answer's shape (Gemini structured output): a list of objects, the score before the texts.
+    No minItems/maxItems: «exactly 40» made the constraint too big to serve (HTTP 400 «too many states», 09.12)."""
     keys = ["id", "score", "start", "end", "why", "hook"] + (["cap_en"] if cfg.get("is_other") else ["cap_ru", "cap_en"])
     kind = {"id": "INTEGER", "score": "NUMBER", "start": "NUMBER", "end": "NUMBER"}
-    return {"type": "ARRAY", "minItems": n, "maxItems": n,
+    return {"type": "ARRAY",
             "items": {"type": "OBJECT", "properties": {k: {"type": kind.get(k, "STRING")} for k in keys},
                       "required": keys, "propertyOrdering": keys}}
 
@@ -359,7 +364,7 @@ def _rank_batch(cfg, cands, min_len, max_len):
     gem = provider(cfg) == "gemini"
     _STATE["salvaged"] = _STATE["finish"] = _STATE["usage"] = None
     try:
-        data = _json(_call(cfg, _system(cfg), user, 6000, schema=_rank_schema(cfg, len(cands)), long=True))
+        data = _json(_call(cfg, _system(cfg), user, 6000, schema=_rank_schema(cfg), long=True))
     except Exception as e:
         log(f"{_name(cfg)} не ответил ({e}{'; ' + _why_short() if gem and _STATE.get('finish') else ''})"
             f" — выбираю сам")
