@@ -600,20 +600,20 @@
   },
   "kick:borodatiyky": {
    "box": [
-    0.6149,
-    0.0,
-    0.3851,
-    0.3851
+    0.675,
+    0.6926,
+    0.3125,
+    0.2926
    ],
    "face": [
-    0.8316,
-    0.0795,
-    0.0466,
-    0.1133
+    0.7956,
+    0.7469,
+    0.0487,
+    0.123
    ],
    "frames": 16,
-   "hits": 15,
-   "how": "вокруг лица"
+   "hits": 16,
+   "how": "рамка вебки"
   },
   "kick:dziobaakk": {
    "box": [
@@ -896,7 +896,7 @@
   "ketadel_": "2946538588",
   "kick:ahapulco": "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376",
   "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
-  "kick:borodatiyky": "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee",
+  "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
   "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
@@ -920,10 +920,11 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.5-flash",
+ "gemini_ok": "gemini-3-flash-preview",
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
+  "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": "kick:borodatiyky",
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": "kick:borodatiyky",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
   "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": "kick:edenitoo",
@@ -1067,6 +1068,13 @@
    "clips": 3,
    "status": "done",
    "title": "Вечірній Карпов. 💙💛"
+  },
+  "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": {
+   "at": "2026-12-09 12:35",
+   "channel": "kick:borodatiyky",
+   "clips": 4,
+   "status": "done",
+   "title": "!розіграш 💚ДОЧЕКАЛИСЯ!  Cквад вонючєк @remboslav @ElinPlay"
   },
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": {
    "at": "2026-12-09 11:45",
