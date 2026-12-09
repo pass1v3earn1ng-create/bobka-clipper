@@ -35,7 +35,8 @@ For every candidate you score 5 or more also write:
 {voice}
 Reply with JSON only, one object per candidate:
 [{{"id": <id>, "score": <0-10>, "start": <sec>, "end": <sec>, "why": "<3-8 words in Russian, lowercase>",
-  "hook": "...", {cap_keys}}}]"""
+  "hook": "...", {cap_keys}}}]
+Under 5 the hook and the captions stay empty (""). Never put double quotes inside a text."""
 
 CAPS_OWN = """- "cap_ru": the post caption in Russian as the streamer himself types it under his clip (he is male: "думал",
   not "думала"), 2-7 words, max 45 characters: his reaction to the moment or the situation in his own words,
@@ -115,47 +116,76 @@ def _text(cand):
     return "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or [] if not p.get("thought"))
 
 
-def _gemini(cfg, system, user, max_tokens, as_json, images=None):
+def _out_limit(model):
+    """Gemini 2.5 and newer write up to 65536 tokens, older ones 8192."""
+    v = _version(model.lower())
+    return 65536 if v >= 2.5 or not v else 8192
+
+
+def _schema_refused(r):
+    low = (r.text or "").lower()
+    return r.status_code == 400 and any(x in low for x in ("schema", "unknown name", "propertyordering",
+                                                           "min_items", "minitems", "max_items", "maxitems"))
+
+
+def _gemini(cfg, system, user, max_tokens, as_json, images=None, schema=None, long=False):
     import base64
     import requests
     parts = [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}}
              for b in images or []] + [{"text": user}]
-    body = {"systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": parts}],
-            "safetySettings": [{"category": c, "threshold": "BLOCK_ONLY_HIGH"} for c in (
-                "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
-                "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT")],
-            "generationConfig": {"maxOutputTokens": max(max_tokens, 8192), "temperature": 0.6}}
-    if as_json:
-        body["generationConfig"]["responseMimeType"] = "application/json"
-    # stream talk is full of swearing: a "SAFETY" stop on a clean scoring answer is a false alarm,
-    # so such a model is asked once more with the filter's own "don't block" setting
-    relaxed = dict(body, safetySettings=[dict(s, threshold="BLOCK_NONE") for s in body["safetySettings"]])
+    safety = [{"category": c, "threshold": "BLOCK_ONLY_HIGH"} for c in (
+        "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
+        "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT")]
+    # thinking counts against maxOutputTokens: on a 40-moment scoring the model thought so long that the answer
+    # itself was cut after 7-35 objects (03:38 09.12: «Expecting ',' delimiter»). Long answers get room to spare
+    want = 32768 if long else max(max_tokens, 8192)
+
+    def request(model, relaxed):
+        gc = {"maxOutputTokens": min(want, _out_limit(model)), "temperature": 0.6}
+        if as_json:
+            gc["responseMimeType"] = "application/json"
+            if schema and not _STATE.get("no_schema"):
+                gc["responseSchema"] = schema   # constrained output: always valid JSON of the asked shape
+        # stream talk is full of swearing: a "SAFETY" stop on a clean scoring answer is a false alarm,
+        # so such a model is asked once more with the filter's own "don't block" setting
+        return {"systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": parts}],
+                "safetySettings": [dict(s, threshold="BLOCK_NONE") for s in safety] if relaxed else safety,
+                "generationConfig": gc}
     errors = []
     models = gemini_models(cfg)
     # when every big Flash is "experiencing high demand" (503) at once, a Flash-Lite usually still answers
     spare = [m for m in models[5:] if "flash" in m.lower() and "lite" in m.lower()][:2]
     for model in list(models[:5]) + spare:
         r = None
-        for req in (body, relaxed):
+        relaxed = False
+        while True:
             try:
-                r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=req, timeout=240,
+                r = requests.post(f"{GEMINI}/models/{model}:generateContent", json=request(model, relaxed),
+                                  timeout=240,
                                   headers={"x-goog-api-key": cfg.gemini_key, "content-type": "application/json"})
             except Exception as e:
                 errors.append(f"{model}: {e}")
                 r = None
                 break
-            if r.status_code != 200 or req is relaxed:
+            if schema and not _STATE.get("no_schema") and _schema_refused(r):
+                _STATE["no_schema"] = True   # this API won't take the answer's shape: ask as before, without it
+                log(f"Gemini не принял схему ответа ({r.text[:120]}) — прошу без неё")
+                continue
+            if r.status_code != 200 or relaxed:
                 break
             cand = (r.json().get("candidates") or [{}])[0]
             if cand.get("finishReason") != "SAFETY" or _text(cand).strip():
                 break
+            relaxed = True
         if r is None:
             continue
         if r.status_code == 200:
             js = r.json()
             cand = (js.get("candidates") or [{}])[0]
             text = _text(cand)
+            # for the log when an answer comes back short: why it stopped and how long the model thought
+            _STATE["finish"], _STATE["usage"] = cand.get("finishReason"), js.get("usageMetadata") or {}
             if text.strip():
                 _STATE["answered"] = True
                 _STATE["last"] = model   # for the log: which model scored the stream
@@ -188,15 +218,56 @@ def _gemini(cfg, system, user, max_tokens, as_json, images=None):
     raise RuntimeError("; ".join(errors)[:900] or "Gemini не ответил")
 
 
-def _call(cfg, system, user, max_tokens, as_json=True):
+def _call(cfg, system, user, max_tokens, as_json=True, schema=None, long=False):
     if provider(cfg) == "claude":
         return _anthropic(cfg, system, user, max_tokens)
-    return _gemini(cfg, system, user, max_tokens, as_json)
+    return _gemini(cfg, system, user, max_tokens, as_json, schema=schema, long=long)
 
 
 def _json(text):
-    m = re.search(r"[\[{].*[\]}]", text or "", re.S)
-    return json.loads(m.group(0)) if m else None
+    t = (text or "").strip()
+    try:
+        return json.loads(t)
+    except ValueError:
+        pass
+    m = re.search(r"[\[{].*[\]}]", t, re.S)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except ValueError as e:
+        err = e
+    # an answer cut off mid-list (out of tokens) or with one broken object: every whole object of the list
+    # is kept instead of losing the lot
+    dec, items = json.JSONDecoder(), []
+    start = t.find("[")
+    pos = start + 1 if start >= 0 else 0
+    while True:
+        j = t.find("{", pos)
+        if j < 0:
+            break
+        try:
+            obj, pos = dec.raw_decode(t, j)
+        except ValueError:
+            pos = j + 1
+            continue
+        if isinstance(obj, dict):
+            items.append(obj)
+    if not items:
+        raise err
+    _STATE["salvaged"] = f"{err}"[:80]
+    return items
+
+
+def _why_short():
+    """Why the last Gemini answer stopped and how much of it was thinking — for the log."""
+    u = _STATE.get("usage") or {}
+    bits = [str(_STATE.get("finish") or "?")]
+    if u.get("thoughtsTokenCount"):
+        bits.append(f"думал {u['thoughtsTokenCount']} ток.")
+    if u.get("candidatesTokenCount"):
+        bits.append(f"ответ {u['candidatesTokenCount']} ток.")
+    return ", ".join(bits)
 
 
 def _name(cfg):
@@ -235,16 +306,23 @@ def rank(cfg, cands, min_len, max_len):
         batch = cands[i:i + 40]
         part = _rank_batch(cfg, batch, min_len, max_len)
         model = _STATE.get("last") if part is not None else None
-        # overloaded (503), timed out, or a stand-in model that scored only a few of the moments
-        # (since 02.12 answers of 1-4 out of 40 came back): once more after a pause, the fuller answer wins
-        if provider(cfg) and (part is None or len(part) < len(batch) / 2):
+        # overloaded (503), timed out, cut off, or only a few of the moments scored (since 02.12 answers of
+        # 1-8 out of 40 came back): after a pause the brain is asked once more — only about the unscored ones
+        missing = [c for c in batch if c["id"] not in (part or {})]
+        if provider(cfg) and missing and (part is None or len(missing) >= max(2, len(batch) // 8)):
             import time
             log(("мозг не ответил" if part is None else f"мозг ({model}) оценил только {len(part)} из {len(batch)}")
-                + " — пробую ещё раз через 90 секунд")
+                + f" — через 90 секунд спрошу ещё про {len(missing)}")
             time.sleep(90)
-            again = _rank_batch(cfg, batch, min_len, max_len)
-            if again is not None and (part is None or len(again) > len(part)):
-                part, model = again, _STATE.get("last")
+            again = _rank_batch(cfg, missing, min_len, max_len)
+            if again:
+                ids = {c["id"] for c in missing}
+                merged = {k: v for k, v in again.items() if k in ids}
+                merged.update(part or {})
+                part = merged
+                model = model or _STATE.get("last")
+                if _STATE.get("last") and _STATE["last"] not in who:
+                    who.append(_STATE["last"])
         if part is None and not out:
             return None
         out.update(part or {})
@@ -252,6 +330,15 @@ def rank(cfg, cands, min_len, max_len):
             who.append(model)
     log(f"{_name(cfg)} ({', '.join(who) or '?'}) оценил {len(out)} моментов из {len(cands)}")
     return out or None
+
+
+def _rank_schema(cfg, n):
+    """The answer's exact shape (Gemini structured output): n objects, the score before the texts."""
+    keys = ["id", "score", "start", "end", "why", "hook"] + (["cap_en"] if cfg.get("is_other") else ["cap_ru", "cap_en"])
+    kind = {"id": "INTEGER", "score": "NUMBER", "start": "NUMBER", "end": "NUMBER"}
+    return {"type": "ARRAY", "minItems": n, "maxItems": n,
+            "items": {"type": "OBJECT", "properties": {k: {"type": kind.get(k, "STRING")} for k in keys},
+                      "required": keys, "propertyOrdering": keys}}
 
 
 def _rank_batch(cfg, cands, min_len, max_len):
@@ -269,14 +356,21 @@ def _rank_batch(cfg, cands, min_len, max_len):
             + "\n\n---\n\n".join(blocks)
             + f"\n\n---\n\nThere are {len(cands)} candidates. Reply with exactly {len(cands)} objects, one for "
               f"every id above — the weak ones too, with a low score.")
+    gem = provider(cfg) == "gemini"
+    _STATE["salvaged"] = _STATE["finish"] = _STATE["usage"] = None
     try:
-        data = _json(_call(cfg, _system(cfg), user, 6000))
+        data = _json(_call(cfg, _system(cfg), user, 6000, schema=_rank_schema(cfg, len(cands)), long=True))
     except Exception as e:
-        log(f"{_name(cfg)} не ответил ({e}) — выбираю сам")
+        log(f"{_name(cfg)} не ответил ({e}{'; ' + _why_short() if gem and _STATE.get('finish') else ''})"
+            f" — выбираю сам")
         return None
-    out = {}
+    if isinstance(data, dict):   # {"candidates": [...]} instead of the bare list
+        data = next((v for v in data.values() if isinstance(v, list)), [])
+    ids, out = {c["id"] for c in cands}, {}
     for d in data if isinstance(data, list) else []:
         try:
+            if int(d["id"]) not in ids:
+                continue
             out[int(d["id"])] = {"score": float(d["score"]), "start": float(d["start"]),
                                  "end": float(d["end"]), "why": str(d.get("why") or "")[:80],
                                  "hook": str(d.get("hook") or "")[:80],
@@ -284,6 +378,9 @@ def _rank_batch(cfg, cands, min_len, max_len):
                                  "cap_en": str(d.get("cap_en") or "")[:110]}
         except (KeyError, TypeError, ValueError):
             continue
+    if gem and (_STATE.get("salvaged") or len(out) < len(cands)):
+        log(f"  ответ мозга: {len(out)} из {len(cands)} ({_why_short()}"
+            + (f"; целые объекты из обрывка: {_STATE['salvaged']}" if _STATE.get("salvaged") else "") + ")")
     return out
 
 

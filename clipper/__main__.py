@@ -327,6 +327,33 @@ def cmd_probe(cfg, args):
         log("модели: " + ", ".join(llm.gemini_models(cfg)[:6]))
         out = llm._call(cfg, "Reply with JSON only.", 'Return {"ok": true, "word": "<one funny russian word>"}', 200)
         log(f"ответ: {out.strip()[:200]} — мозг работает ({llm.gemini_models(cfg)[0]})")
+        # the real scoring request (answer shape, room for thinking) on a few made-up moments
+        from . import config as _c
+
+        def fake(lines):
+            return [{"id": i, "win": (0.0, 40.0), "t": 30.0, "loud_db": loud, "marked": False, "chat_lines": [],
+                     "segs": [{"start": 2.0 + 9 * k, "end": 10.0 + 9 * k, "text": s} for k, s in enumerate(said)]}
+                    for i, (said, loud) in enumerate(lines)]
+        tests = [
+            ("кампания", _c.for_channel(cfg, "kick:fullyhoodrich"), fake([
+                (["so you want a car loan right", "they look at your auto loan score not your regular score",
+                  "first time buyer with no money down that's high risk for them", "put 10k down and they work with you"], 7.5),
+                (["hold on chat let me fix the mic", "can y'all hear me now", "alright we good"], 4.0),
+                (["bro i paid off a collection and my score went down", "nobody told me about pay for delete",
+                  "get that letter in writing before you pay a dime", "that's the whole game right there"], 9.0)])),
+            ("свой", cfg, fake([
+                (["так поехали на миссию", "ну и куда он поехал", "стой стой стой", "он меня просто бросил посреди трассы"], 11.0),
+                (["так сейчас настройки звука поправлю", "ну вот вроде нормально"], 3.0),
+                (["смотри как я сейчас прыгну", "ааа нет нет нет", "я в воде я утонул ахахах"], 14.0)])),
+        ]
+        for name, c, cands in tests:
+            t0 = time.time()
+            got = llm.rank(c, cands, c.clip_min_sec, c.clip_max_sec)
+            log(f"оценка ({name}): {len(got or {})} из {len(cands)} за {time.time() - t0:.0f} с, "
+                f"схема ответа {'не принята' if llm._STATE.get('no_schema') else 'работает'}, {llm._why_short()}")
+            for k, v in sorted((got or {}).items()):
+                log(f"  {k}: {v['score']:.0f} «{v['hook']}» {v['start']:.0f}-{v['end']:.0f} с · {v['why']}"
+                    f" · {v['cap_ru'] or v['cap_en']}")
         return
     if t.lower() in ("подписи", "captions"):   # how the brain captions real clips (no posting)
         from . import captions, config as _c, llm

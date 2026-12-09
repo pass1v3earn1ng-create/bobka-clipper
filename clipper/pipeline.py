@@ -535,6 +535,11 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
                 _fetch(src, c, raw)
             src_dur = c["end"] - c["start"]
             ru, en = subtitles(raw, c, cfg, subs_asr) if subs_asr else ([], [])
+            if cfg.get("avoid_slurs") and text.SLUR.search(" ".join(x["text"] for x in ru)):
+                # the fast model heard the moment cleaner than it is: the accurate subtitles carry a slur
+                # (Hoodrich 09.12, «spending 400 on cologne») — never on a paid page
+                log(f"  {hms(c['start'])}: в субтитрах оскорбление — для кампании не беру")
+                continue
             ed = edit.plan(c, src_dur, ru, raw, cfg)          # jump cuts, punch-in, hook title
             brain = c.get("llm") or {}
             raw_hook = captions.clean(brain.get("hook") or "")
