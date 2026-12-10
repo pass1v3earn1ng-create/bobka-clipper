@@ -751,6 +751,23 @@
    "hits": 8,
    "how": "рамка вебки"
   },
+  "kick:melapustelnik": {
+   "box": [
+    0.4708,
+    0.1667,
+    0.3667,
+    0.4296
+   ],
+   "face": [
+    0.4703,
+    0.3674,
+    0.0966,
+    0.2268
+   ],
+   "frames": 16,
+   "hits": 11,
+   "how": "рамка вебки"
+  },
   "kick:oops-games": {
    "box": [
     0.7583,
@@ -896,6 +913,7 @@
   "ketadel_": "2946538588",
   "kick:ahapulco": "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376",
   "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
+  "kick:bialkooo": "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe",
   "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
@@ -907,6 +925,7 @@
   "kick:krillsmg": "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2",
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
+  "kick:melapustelnik": "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "kick:pustun41k": "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709",
@@ -920,10 +939,11 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3-flash-preview",
+ "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
+  "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": "kick:bialkooo",
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": "kick:borodatiyky",
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": "kick:borodatiyky",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
@@ -945,6 +965,7 @@
   "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2": "kick:krillsmg",
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
   "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261": "kick:masle1",
+  "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4": "kick:melapustelnik",
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
   "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga",
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
@@ -1068,6 +1089,13 @@
    "clips": 3,
    "status": "done",
    "title": "Вечірній Карпов. 💙💛"
+  },
+  "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": {
+   "at": "2026-12-10 11:48",
+   "channel": "kick:bialkooo",
+   "clips": 4,
+   "status": "done",
+   "title": "TRASKA DO BIAŁEGOSTOKU | PRZEDŁUŻANY DZIEŃ 12 #REKLAMA !casehug KOD: BIALKOOO"
   },
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": {
    "at": "2026-12-09 12:35",
@@ -1278,6 +1306,13 @@
    "clips": 4,
    "status": "done",
    "title": "POWRÓT CHMIELARZA"
+  },
+  "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4": {
+   "at": "2026-12-10 12:16",
+   "channel": "kick:melapustelnik",
+   "clips": 4,
+   "status": "done",
+   "title": "GTA VI W KOŃCU OMG!🌴 60 FPS NOWAY💜"
   },
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
    "at": "2026-12-02 02:03",
