@@ -75,12 +75,20 @@ def cmd_check(cfg, args):
                 log(f"демо {ch}: с {had} не вышло ни одного клипа — беру другую его запись "
                     f"(попытка {tries + 1} из {DEMO_TRIES})")
             try:
-                vods = [v for v in twitch.list_vods(ch, limit=10 if had else 5)
-                        if not v["recording"] and float(v.get("duration") or 0) >= 20 * 60
-                        and not state.is_finished(st, v["id"])]
+                listed = twitch.list_vods(ch, limit=10 if had else 5)
             except Exception as e:
                 log(f"демо {ch}: не смог взять записи ({e})")
                 continue
+            # casino or betting in his titles: not a streamer to work for (bialkooo 10.12, «!casehug» —
+            # the scout did not know that word and the demo was cut for nothing)
+            from .scout import gamble_word
+            bet = gamble_word(v.get("title") for v in listed)
+            if bet:
+                log(f"демо {ch}: в названиях его эфиров «{bet}» — реклама казино или ставок, демо не режу")
+                continue
+            vods = [v for v in listed
+                    if not v["recording"] and float(v.get("duration") or 0) >= 20 * 60
+                    and not state.is_finished(st, v["id"])]
             if not vods:
                 log(f"демо {ch}: нет записей длиннее 20 минут")
                 continue

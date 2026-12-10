@@ -141,8 +141,26 @@ def kick_enrich(lead):
 NOT_FOR_US = ("casino", "slots", "poker", "gambling", "betting", "roulette", "blackjack")
 RERUN = ("24/7", "24\\7", "24-7", "rerun", "повтор", "запис")
 # casino under "Just Chatting" (seen 03.12: «КАЗИНО», «лудоман», «бездеп»; 07.12: «денёк на стейк» in GTA 6)
+# case openings and bookmakers advertised in the title are casino too (bialkooo 10.12: «#REKLAMA !casehug KOD: …»,
+# vaniszek1916 09.12 and yom1s 05.12: «!g4» — G4Skins)
 GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "стейк", "слоты", "бездеп", "кешбек", "кэшбек", "фриспин",
-                "заносим", "tonplay")
+                "заносим", "tonplay",
+                "casehug", "keydrop", "key-drop", "hellcase", "g4skin", "!g4", "farmskins", "datdrop", "csgoroll",
+                "skinclub", "clash.gg", "csgoempire", "gamdom", "roobet", "rollbit", "bc.game", "duelbits", "packdraw",
+                "hypedrop", "csfail", "cs.fail", "ggdrop", "forcedrop", "csgorun", "easydrop", "bulldrop",
+                "открытие кейсов", "открываю кейсы", "otwieranie skrzynek", "otwieram skrzynki",
+                "1xbet", "parimatch", "vavada", "melbet", "fonbet", "winline", "betboom", "favbet", "pokerdom",
+                "superbet", "betclic", "lvbet", "betfan", "totalbet", "bukmacher", "букмекер")
+
+
+def gamble_word(titles):
+    """The first casino or betting word in these stream titles, '' when there is none."""
+    for t in titles:
+        t = str(t or "").lower()
+        for w in GAMBLE_TITLE:
+            if w in t:
+                return w
+    return ""
 # watching TV, films, anime: the footage on such clips belongs to someone else (juli_storm 04.12: a TV show)
 WATCHING = ("дивимось", "дивимося", "смотрим", "oglądamy", "фильм", "фільм", "сериал", "серіал", "аниме",
             "аніме", "анімезал", "шоу", "кохання на виживання", "реакция на", "реакція на", "watchparty",
