@@ -493,6 +493,27 @@
    ],
    "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a257e3-9f68-7a19-8f74-c6f649efbc64",
    "own": false
+  },
+  {
+   "at": 1796961706.459178,
+   "clips": [
+    {
+     "brain": 7.0,
+     "caption": "#2 · 6:48 · 27 сек\n«bmc mm -hmm i'm taking the offers but yeah like i said i wanted to get you on the stream yendamos to talk shit yes sir also i told you i'm gonna get your credit right too yeah we're gonna do that too i'm gonna get his credit right for free chad we're gonna get chino right that way he can have good c»\nсовет по исправлению кредитной истории\nhttps://kick.com/fullyhoodrich/videos/01a262ac-cac8-725c-953b-983ba4b80884\n✍️ #ad @fullyhoodrich why having good credit is so important #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIF7Gsbdd9vXlRg7rqD8WHEIphM6QIzAAK_sQAC1MHYSMzfe2WShmgtPQQ",
+     "mid": 1516,
+     "rank": 2
+    },
+    {
+     "brain": 6.5,
+     "caption": "#3 · 16:35 · 41 сек\n«said don't get married man i'm married and it's not fun laugh out loud right? you'll never get married? not again not again? you got married before? i was with her for 12 years and what happened? we got tired of each other i feel like that's normal that always happens yeah i got with her right? no h»\nистория про двенадцать лет брака\nhttps://kick.com/fullyhoodrich/videos/01a262ac-cac8-725c-953b-983ba4b80884\n✍️ #ad @fullyhoodrich he spent 12 years married and shares his thoughts #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIF7WsbdhZFBVQKP7fryK3L7EX4t6CFAALBsQAC1MHYSLRJglaFor3jPQQ",
+     "mid": 1517,
+     "rank": 3
+    }
+   ],
+   "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a262ac-cac8-725c-953b-983ba4b80884",
+   "own": false
   }
  ],
  "cam": {
@@ -959,6 +980,7 @@
   "kick:fullyhoodrich/01a22505-1db0-7bab-aa27-852ec98cdfe6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a23468-6e88-73f2-9303-74b5f5a4f304": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a257e3-9f68-7a19-8f74-c6f649efbc64": "kick:fullyhoodrich",
+  "kick:fullyhoodrich/01a262ac-cac8-725c-953b-983ba4b80884": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
   "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": "kick:jerzykoficjalny",
@@ -1207,6 +1229,13 @@
    "at": "2026-12-09 03:42",
    "channel": "kick:fullyhoodrich",
    "clips": 5,
+   "status": "done",
+   "title": "get put on"
+  },
+  "kick:fullyhoodrich/01a262ac-cac8-725c-953b-983ba4b80884": {
+   "at": "2026-12-11 04:03",
+   "channel": "kick:fullyhoodrich",
+   "clips": 2,
    "status": "done",
    "title": "get put on"
   },
