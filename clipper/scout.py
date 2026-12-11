@@ -2,6 +2,7 @@
 python -m clipper scout <out dir>  (runs in scout.yml; the list goes to the "scout" branch)."""
 import json
 import os
+import re
 import time
 
 import requests
@@ -222,37 +223,133 @@ def cam_check(leads, limit=80):
     print(f"вебка: проверено {len(seen)}, с лицом {sum(1 for x in seen if x['cam'])}")
 
 
+KICK_PAGES = 8   # 50 streams a page, biggest first: the first page is mostly over 400 viewers, the 20–300 ones come later
+
+
+def _kick_items(js):
+    data = js.get("data") if isinstance(js, dict) else js
+    if isinstance(data, dict):
+        data = data.get("livestreams") or data.get("data") or []
+    return data if isinstance(data, list) else []
+
+
+def _kick_next(js):
+    """Where Kick's list says the next page is, if it says so: (key, value)."""
+    boxes = [js] if isinstance(js, dict) else []
+    for b in list(boxes):
+        for k in ("data", "meta", "pagination", "links"):
+            v = b.get(k)
+            if isinstance(v, dict):
+                boxes.append(v)
+                boxes += [v[k2] for k2 in ("pagination", "meta", "links") if isinstance(v.get(k2), dict)]
+    for b in boxes:
+        for k in ("next_cursor", "nextCursor", "cursor", "after", "next_page_url", "next"):
+            v = b.get(k)
+            if isinstance(v, (str, int)) and str(v) not in ("", "None", "null"):
+                return k, str(v)
+    return None, None
+
+
+def _shape(o, depth=3):
+    """The keys of an answer, short — how Kick packs its pages (for the log)."""
+    if isinstance(o, list):
+        return f"[{len(o)}]"
+    if not isinstance(o, dict) or depth == 0:
+        return "…"
+    return "{" + ", ".join(f"{k}: {_shape(v, depth - 1)}" if isinstance(v, (dict, list)) else str(k)
+                           for k, v in list(o.items())[:12]) + "}"
+
+
+def _kick_lead(it, lang):
+    ch = it.get("channel") or {}
+    slug = ch.get("slug") or it.get("slug")
+    return slug, int(it.get("viewer_count") or it.get("viewers") or 0), {
+        "platform": "kick", "lang": lang, "login": slug, "name": slug,
+        "viewers": int(it.get("viewer_count") or it.get("viewers") or 0),
+        "followers": ch.get("followers_count"), "title": (it.get("session_title") or it.get("title") or "")[:90],
+        "game": ((it.get("category") or (it.get("categories") or [{}])[0]) or {}).get("name", ""),
+        "url": f"https://kick.com/{slug}", "thumb": _thumb(it)}
+
+
 def kick_probe(lang="ru"):
-    """Kick by language — which endpoint still answers (logged only, for later)."""
+    """Kick's live streams by language, biggest first, page after page down to MIN_V viewers.
+    Until 11.12 only the first page was read: the same 20–25 channels every evening."""
     try:
         from curl_cffi import requests as cr
     except ImportError:
         return []
-    found = []
-    for url in (f"https://web.kick.com/api/v1/livestreams?limit=50&sort=viewer_count_desc&language={lang}",
-                f"https://kick.com/stream/livestreams/{lang}?page=1&limit=50&sort=desc"):
+    from urllib.parse import quote
+    found, seen = [], set()
+    base = f"https://web.kick.com/api/v1/livestreams?limit=50&sort=viewer_count_desc&language={lang}"
+    url, page = base, 1
+    while url and page <= KICK_PAGES:
         try:
             r = cr.get(url, impersonate="chrome", timeout=30)
-            print(f"kick {url.split('kick.com')[1][:60]}: HTTP {r.status_code}, {len(r.text)} симв.")
-            if r.status_code == 200:
-                js = r.json()
-                data = js.get("data") if isinstance(js, dict) else js
-                if isinstance(data, dict):
-                    data = data.get("livestreams") or data.get("data") or []
-                for it in (data or [])[:200]:
-                    ch = it.get("channel") or {}
-                    v = int(it.get("viewer_count") or it.get("viewers") or 0)
-                    slug = ch.get("slug") or it.get("slug")
-                    if slug and MIN_V <= v <= MAX_V:
-                        found.append({"platform": "kick", "lang": lang, "login": slug, "name": slug, "viewers": v,
-                                      "followers": ch.get("followers_count"), "title": (it.get("session_title") or it.get("title") or "")[:90],
-                                      "game": ((it.get("category") or (it.get("categories") or [{}])[0]) or {}).get("name", ""),
-                                      "url": f"https://kick.com/{slug}", "thumb": _thumb(it)})
-                if found:
-                    break
+            if r.status_code != 200:
+                print(f"kick {lang} стр. {page}: HTTP {r.status_code}")
+                break
+            js = r.json()
         except Exception as e:
-            print(f"kick {url[:60]}: {e}")
+            print(f"kick {lang} стр. {page}: {str(e)[:100]}")
+            break
+        items = _kick_items(js)
+        if page == 1:
+            print(f"kick {lang}: ответ {_shape(js)}")
+        new, last_v = 0, None
+        for it in items:
+            slug, v, lead = _kick_lead(it, lang)
+            last_v = v
+            if not slug or slug in seen:
+                continue
+            seen.add(slug)
+            new += 1
+            if MIN_V <= v <= MAX_V:
+                found.append(lead)
+        print(f"kick {lang} стр. {page}: эфиров {len(items)}, новых {new}, у последнего {last_v} зрит.")
+        if not items or not new or (last_v is not None and last_v < MIN_V):
+            break
+        key, val = _kick_next(js)
+        if key and val.startswith("http"):
+            url = val
+        elif key:
+            url = base + ("&after=" if key == "after" else "&cursor=") + quote(val)
+        else:
+            url = base + f"&page={page + 1}"   # no cursor in the answer: try the page number
+        page += 1
+        time.sleep(0.5)
+    if not found:   # the old list, in case the new one stops answering
+        try:
+            r = cr.get(f"https://kick.com/stream/livestreams/{lang}?page=1&limit=50&sort=desc",
+                       impersonate="chrome", timeout=30)
+            print(f"kick {lang} (старый список): HTTP {r.status_code}")
+            if r.status_code == 200:
+                for it in _kick_items(r.json())[:200]:
+                    slug, v, lead = _kick_lead(it, lang)
+                    if slug and MIN_V <= v <= MAX_V:
+                        found.append(lead)
+        except Exception as e:
+            print(f"kick {lang} (старый список): {str(e)[:100]}")
     return found
+
+
+def _kind(x):
+    """What a demo is made for: GTA and RP first, then live talk; other games last."""
+    game, title = x.get("game", "").lower(), x.get("title", "").lower()
+    if "grand theft auto" in game or re.search(r"\b(rp|roleplay)\b", title):
+        return 0
+    if any(w in game for w in ("just chatting", "irl", "talk", "podcast")):
+        return 1
+    return 2
+
+
+def _known():
+    """Channels already tried or turned down: every name config.yaml mentions, comments included."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config.yaml"),
+                  encoding="utf-8") as f:
+            return set(re.findall(r"[a-z0-9_][a-z0-9_-]{2,}", f.read().lower()))
+    except OSError:
+        return set()
 
 
 def run(dst):
@@ -270,9 +367,12 @@ def run(dst):
     for lang in ("ru", "uk", "pl"):
         leads += kick_probe(lang)
     leads = [x for x in leads if _fits(x)]
-    # GTA first (the bot is made for it), then by audience
-    leads.sort(key=lambda x: (0 if "grand theft auto" in x.get("game", "").lower() else 1, -x["viewers"]))
-    for x in leads[:80]:
+    known = _known()
+    for x in leads:
+        x["known"] = x["login"].lower() in known   # already a demo or turned down (config.yaml)
+    # new channels first, GTA / RP and live talk before other games, then by audience
+    leads.sort(key=lambda x: (x["known"], _kind(x), -x["viewers"]))
+    for x in leads[:120]:
         if x["platform"] == "twitch":
             enrich(x)
         else:
@@ -282,20 +382,21 @@ def run(dst):
     if gamblers:
         print("казино в прошлых эфирах — убираю: " + ", ".join(gamblers))
     leads = [x for x in leads if not x.get("gamble")]
-    cam_check(leads)
+    cam_check(leads, limit=120)
     # a face on the stream first: without it a demo never gets sent
-    leads.sort(key=lambda x: (0 if "grand theft auto" in x.get("game", "").lower() else 1,
-                              {True: 0, None: 1, False: 2}[x.get("cam")], -x["viewers"]))
+    leads.sort(key=lambda x: (x["known"], _kind(x), {True: 0, None: 1, False: 2}[x.get("cam")], -x["viewers"]))
     stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
     with open(os.path.join(dst, "leads.json"), "w", encoding="utf-8") as f:
         json.dump({"at": stamp, "errors": errors, "leads": leads}, f, ensure_ascii=False, indent=1)
     lines = [f"# Кандидаты на нарезку на заказ — {stamp}", "",
-             "| язык | канал | зрит. | фолл. | игра | вебка | соцсети | записи |", "|---|---|---|---|---|---|---|---|"]
-    for x in leads[:150]:
+             "Сверху — новые каналы (в config.yaml их ещё нет), внизу с пометкой «было» — уже пробованные или отклонённые.", "",
+             "| язык | канал | зрит. | фолл. | игра | вебка | соцсети | записи | было |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for x in leads[:200]:
         soc = ", ".join(sorted((x.get("socials") or {}).keys())) or "—"
         cam = {True: "да", False: "нет"}.get(x.get("cam"), "?")
         lines.append(f"| {x['lang']} | [{x['name']}]({x['url']}) | {x['viewers']} | {x.get('followers') or ''} | "
-                     f"{x.get('game', '')[:24]} | {cam} | {soc} | {x.get('vods', '')} |")
+                     f"{x.get('game', '')[:24]} | {cam} | {soc} | {x.get('vods', '')} | {'было' if x['known'] else ''} |")
     with open(os.path.join(dst, "leads.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print(f"кандидатов: {len(leads)}" + (f"; ошибки: {errors}" if errors else ""))
