@@ -224,7 +224,7 @@ def cam_check(leads, limit=80):
 
 
 KICK_PAGES = 8   # 50 streams a page, biggest first: in the evening the first page ends near 120 viewers
-PAGE_PARAMS = ("after", "cursor", "next_cursor", "page_token")
+PAGE_PARAMS = ("after", "cursor", "next_cursor", "page_token")   # 11.12: Kick takes «after»
 _PAGE_PARAM = None   # the one Kick answered to, once found
 
 
