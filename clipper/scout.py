@@ -149,6 +149,8 @@ GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "стейк
                 "casehug", "keydrop", "key-drop", "hellcase", "g4skin", "!g4", "farmskins", "datdrop", "csgoroll",
                 "skinclub", "clash.gg", "csgoempire", "gamdom", "roobet", "rollbit", "bc.game", "duelbits", "packdraw",
                 "hypedrop", "csfail", "cs.fail", "ggdrop", "forcedrop", "csgorun", "easydrop", "bulldrop",
+                # makito 11.12: «!csgoskins» is csgoskins.gg — case battles on stream, not a price list as thought on 07.12
+                "csgoskins", "case battle", "casebattle", "кейс батл", "кейс-батл",
                 "открытие кейсов", "открываю кейсы", "otwieranie skrzynek", "otwieram skrzynki",
                 "1xbet", "parimatch", "vavada", "melbet", "fonbet", "winline", "betboom", "favbet", "pokerdom",
                 "superbet", "betclic", "lvbet", "betfan", "totalbet", "bukmacher", "букмекер")
