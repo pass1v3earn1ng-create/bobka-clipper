@@ -35,6 +35,6 @@ jobs:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: |
-          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
+          bash scripts/ffmpeg.sh
           pip install -q yt-dlp curl_cffi pyyaml requests numpy
           python -m clipper probe "$TARGET"

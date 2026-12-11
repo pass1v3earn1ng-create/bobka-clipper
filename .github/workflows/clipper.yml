@@ -64,7 +64,8 @@ jobs:
 
       - name: Ставлю ffmpeg
         if: steps.check.outputs.todo != ''
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+        working-directory: ${{ env.PROJ }}
+        run: bash scripts/ffmpeg.sh   # with retries: the runner's apt mirror sometimes fails for a minute
 
       - name: Ставлю зависимости
         if: steps.check.outputs.todo != ''

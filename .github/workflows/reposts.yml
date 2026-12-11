@@ -25,7 +25,7 @@ jobs:
           python-version: "3.12"
       - name: ffmpeg и библиотеки
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          bash scripts/ffmpeg.sh   # with retries: the runner's apt mirror sometimes fails for a minute
           pip install --quiet --disable-pip-version-check pyyaml requests gdown
       - name: Беру новые ролики
         env:
