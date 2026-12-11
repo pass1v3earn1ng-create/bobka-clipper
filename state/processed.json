@@ -670,6 +670,23 @@
    "hits": 12,
    "how": "вокруг лица"
   },
+  "kick:goodchaostv": {
+   "box": [
+    0.0104,
+    0.3852,
+    0.2104,
+    0.2222
+   ],
+   "face": [
+    0.0939,
+    0.4295,
+    0.0291,
+    0.0696
+   ],
+   "frames": 16,
+   "hits": 10,
+   "how": "рамка вебки"
+  },
   "kick:hipatty": {
    "box": [
     0.7438,
@@ -753,6 +770,23 @@
    ],
    "frames": 14,
    "hits": 14,
+   "how": "рамка вебки"
+  },
+  "kick:makito": {
+   "box": [
+    0.775,
+    0.4148,
+    0.1396,
+    0.5444
+   ],
+   "face": [
+    0.8508,
+    0.4133,
+    0.0456,
+    0.1161
+   ],
+   "frames": 16,
+   "hits": 7,
    "how": "рамка вебки"
   },
   "kick:maryymme": {
@@ -939,11 +973,13 @@
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
   "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
+  "kick:goodchaostv": "kick:goodchaostv/01a25eb1-3710-70be-bce1-51cfc5c85ca6",
   "kick:hipatty": "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05",
   "kick:jerzykoficjalny": "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a",
   "kick:kaopej": "kick:kaopej/01a25045-32d0-78fc-9a63-cb1edc63d391",
   "kick:kirpich-7": "kick:kirpich-7/01a25185-9270-7bae-b7b8-d55bfc48179a",
   "kick:krillsmg": "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2",
+  "kick:makito": "kick:makito/01a25f21-4690-703b-a195-e2d59fa90885",
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:melapustelnik": "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4",
@@ -983,8 +1019,10 @@
   "kick:fullyhoodrich/01a262ac-cac8-725c-953b-983ba4b80884": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
+  "kick:goodchaostv/01a25eb1-3710-70be-bce1-51cfc5c85ca6": "kick:goodchaostv",
   "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": "kick:jerzykoficjalny",
   "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2": "kick:krillsmg",
+  "kick:makito/01a25f21-4690-703b-a195-e2d59fa90885": "kick:makito",
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
   "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261": "kick:masle1",
   "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4": "kick:melapustelnik",
@@ -1280,6 +1318,13 @@
    "status": "skipped",
    "title": "get put on"
   },
+  "kick:goodchaostv/01a25eb1-3710-70be-bce1-51cfc5c85ca6": {
+   "at": "2026-12-11 11:27",
+   "channel": "kick:goodchaostv",
+   "clips": 4,
+   "status": "done",
+   "title": "🌴 GTA VI — Я УЖЕ НЕ ИГРАЮ, Я ЗДЕСЬ ЖИВУ | XBOX SERIES  НЛО найдено 👽 Секреты Лео"
+  },
   "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05": {
    "at": "2026-12-07 11:56",
    "channel": "kick:hipatty",
@@ -1321,6 +1366,13 @@
    "clips": 3,
    "status": "done",
    "title": "GTA 6 (100%).  Дорога к платине день 3 + фрироум и доп. миссии. Смоотри пока как"
+  },
+  "kick:makito/01a25f21-4690-703b-a195-e2d59fa90885": {
+   "at": "2026-12-11 11:44",
+   "channel": "kick:makito",
+   "clips": 4,
+   "status": "done",
+   "title": "hey bb girl  | !tiktok  !csgoskins !pirateswap #reklama"
   },
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": {
    "at": "2026-12-04 12:21",
