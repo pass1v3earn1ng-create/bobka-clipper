@@ -223,7 +223,9 @@ def cam_check(leads, limit=80):
     print(f"вебка: проверено {len(seen)}, с лицом {sum(1 for x in seen if x['cam'])}")
 
 
-KICK_PAGES = 8   # 50 streams a page, biggest first: the first page is mostly over 400 viewers, the 20–300 ones come later
+KICK_PAGES = 8   # 50 streams a page, biggest first: in the evening the first page ends near 120 viewers
+PAGE_PARAMS = ("after", "cursor", "next_cursor", "page_token")
+_PAGE_PARAM = None   # the one Kick answered to, once found
 
 
 def _kick_items(js):
@@ -278,23 +280,26 @@ def kick_probe(lang="ru"):
         from curl_cffi import requests as cr
     except ImportError:
         return []
+    global _PAGE_PARAM
     from urllib.parse import quote
+
+    def get(url):
+        r = cr.get(url, impersonate="chrome", timeout=30)
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}")
+        return r.json()
+
     found, seen = [], set()
     base = f"https://web.kick.com/api/v1/livestreams?limit=50&sort=viewer_count_desc&language={lang}"
-    url, page = base, 1
-    while url and page <= KICK_PAGES:
-        try:
-            r = cr.get(url, impersonate="chrome", timeout=30)
-            if r.status_code != 200:
-                print(f"kick {lang} стр. {page}: HTTP {r.status_code}")
-                break
-            js = r.json()
-        except Exception as e:
-            print(f"kick {lang} стр. {page}: {str(e)[:100]}")
-            break
+    try:
+        js = get(base)
+        print(f"kick {lang}: ответ {_shape(js)}")
+    except Exception as e:
+        print(f"kick {lang}: {str(e)[:100]}")
+        js = None
+    page = 1
+    while js is not None and page <= KICK_PAGES:
         items = _kick_items(js)
-        if page == 1:
-            print(f"kick {lang}: ответ {_shape(js)}")
         new, last_v = 0, None
         for it in items:
             slug, v, lead = _kick_lead(it, lang)
@@ -308,13 +313,31 @@ def kick_probe(lang="ru"):
         print(f"kick {lang} стр. {page}: эфиров {len(items)}, новых {new}, у последнего {last_v} зрит.")
         if not items or not new or (last_v is not None and last_v < MIN_V):
             break
+        # the answer names the next page (data.pagination.next_cursor), not the parameter it goes back in:
+        # 11.12 «cursor=» gave the first page again, so try the usual names and keep the one that works
         key, val = _kick_next(js)
-        if key and val.startswith("http"):
-            url = val
-        elif key:
-            url = base + ("&after=" if key == "after" else "&cursor=") + quote(val)
+        if not key:
+            tries = [("page", str(page + 1))]
+        elif val.startswith("http"):
+            tries = [(None, val)]
         else:
-            url = base + f"&page={page + 1}"   # no cursor in the answer: try the page number
+            tries = [(p, val) for p in ([_PAGE_PARAM] if _PAGE_PARAM else PAGE_PARAMS)]
+        js = None
+        for p, v in tries:
+            try:
+                nxt = get(v if p is None else f"{base}&{p}={quote(v)}")
+            except Exception as e:
+                print(f"kick {lang} стр. {page + 1} ({p}): {str(e)[:80]}")
+                continue
+            if {_kick_lead(it, lang)[0] for it in _kick_items(nxt)} - seen:
+                if p not in (None, "page") and _PAGE_PARAM != p:
+                    _PAGE_PARAM = p
+                    print(f"kick: следующая страница — параметр «{p}»")
+                js = nxt
+                break
+            time.sleep(0.3)
+        if js is None:
+            print(f"kick {lang}: дальше стр. {page} не листается (пробовал: {', '.join(str(p) for p, _ in tries)})")
         page += 1
         time.sleep(0.5)
     if not found:   # the old list, in case the new one stops answering
