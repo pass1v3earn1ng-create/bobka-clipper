@@ -1002,6 +1002,7 @@
   "ketadel_": "2946538588",
   "kick:ahapulco": "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376",
   "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
+  "kick:askarick": "kick:askarick/01a26b97-33a8-7de3-9291-710c64eeadae",
   "kick:bialkooo": "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe",
   "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
@@ -1037,6 +1038,7 @@
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
+  "kick:askarick/01a26b97-33a8-7de3-9291-710c64eeadae": "kick:askarick",
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": "kick:bialkooo",
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": "kick:borodatiyky",
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": "kick:borodatiyky",
@@ -1189,6 +1191,13 @@
    "clips": 3,
    "status": "done",
    "title": "Вечірній Карпов. 💙💛"
+  },
+  "kick:askarick/01a26b97-33a8-7de3-9291-710c64eeadae": {
+   "at": "2026-12-12 21:35",
+   "channel": "kick:askarick",
+   "clips": 0,
+   "status": "done",
+   "title": "Казахский Маргинал стримит"
   },
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": {
    "at": "2026-12-10 11:48",
