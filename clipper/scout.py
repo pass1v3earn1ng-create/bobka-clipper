@@ -135,7 +135,7 @@ def kick_enrich(lead):
         start = kick._web_entry(open_[0])["start"]
         lead["last_vod"] = time.strftime("%Y-%m-%d", time.gmtime(start)) if start else ""
     lead["gamble"] = (any(w in c for c in cats for w in NOT_FOR_US)
-                      or any(w in t for t in titles for w in GAMBLE_TITLE))
+                      or any(_gamble_in(t) for t in titles))
     return lead
 
 
@@ -153,16 +153,30 @@ GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "стейк
                 "csgoskins", "case battle", "casebattle", "кейс батл", "кейс-батл",
                 "открытие кейсов", "открываю кейсы", "otwieranie skrzynek", "otwieram skrzynki",
                 "1xbet", "parimatch", "vavada", "melbet", "fonbet", "winline", "betboom", "favbet", "pokerdom",
-                "superbet", "betclic", "lvbet", "betfan", "totalbet", "bukmacher", "букмекер")
+                "superbet", "betclic", "lvbet", "betfan", "totalbet", "bukmacher", "букмекер",
+                # kirpichtv 11.12: «105k dep ЛОВИМ МАКСВИН» passed as clean — slots slang
+                "максвин", "maxwin", "додеп", "додэп", "бонусбай", "бонус бай",
+                "bonus buy", "bonusbuy", "депаю", "депнул", "депаем")
+# short slang only as a whole word: «dep» / «деп» (deposit) — not inside «depresja», «депутат»; «max win», not «max winter»
+GAMBLE_WORD_RE = re.compile(r"(?<![a-zа-яё])(dep|деп|дэп|max win|макс вин)(?![a-zа-яё])")
+
+
+def _gamble_in(t):
+    """The casino or betting word in one title (any case), '' when there is none."""
+    t = str(t or "").lower()
+    for w in GAMBLE_TITLE:
+        if w in t:
+            return w
+    m = GAMBLE_WORD_RE.search(t)
+    return m.group(1) if m else ""
 
 
 def gamble_word(titles):
     """The first casino or betting word in these stream titles, '' when there is none."""
     for t in titles:
-        t = str(t or "").lower()
-        for w in GAMBLE_TITLE:
-            if w in t:
-                return w
+        w = _gamble_in(t)
+        if w:
+            return w
     return ""
 # watching TV, films, anime: the footage on such clips belongs to someone else (juli_storm 04.12: a TV show)
 WATCHING = ("дивимось", "дивимося", "смотрим", "oglądamy", "фильм", "фільм", "сериал", "серіал", "аниме",
@@ -174,7 +188,7 @@ def _fits(x):
     """No gambling streams (her rule), no 24/7 reruns, no watch-alongs."""
     game, title = x.get("game", "").lower(), x.get("title", "").lower()
     return (not any(w in game for w in NOT_FOR_US) and not any(w in title for w in RERUN)
-            and not any(w in title for w in GAMBLE_TITLE) and not any(w in title for w in WATCHING))
+            and not _gamble_in(title) and not any(w in title for w in WATCHING))
 
 
 def _thumb(it):
