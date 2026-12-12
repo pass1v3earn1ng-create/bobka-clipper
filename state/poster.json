@@ -161,6 +161,42 @@
    "state": "manual",
    "text": "#ad @fullyhoodrich easy way to remove hard inquiries from your credit report #hoodrich #credit",
    "who": "kick:fullyhoodrich"
+  },
+  "1480": {
+   "account": "hoodrich",
+   "due": 1797077722.093611,
+   "file_id": "BAACAgIAAxkDAAIFyGsYzYO-jKB8MvcTaGWzrq0AAZRrpwACqLYAAncuwEhPpCUrwaZetj0E",
+   "links": {},
+   "posts": {},
+   "sent": 1797077724.6850803,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich how to keep overhead low when starting your business #hoodrich #credit #funding",
+   "who": "kick:fullyhoodrich"
+  },
+  "1481": {
+   "account": "hoodrich",
+   "due": 1797077722.6549592,
+   "file_id": "BAACAgIAAxkDAAIFyWsYzbjbHwABBRli87rbDyhOhKb-kwACq7YAAncuwEiVMkjIOZKHij0E",
+   "links": {},
+   "posts": {},
+   "sent": 1797077726.164529,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich what banks look at when approving your first car loan #hoodrich #credit #funding",
+   "who": "kick:fullyhoodrich"
+  },
+  "1516": {
+   "account": "hoodrich",
+   "due": 1797077723.1470692,
+   "file_id": "BAACAgIAAxkDAAIF7Gsbdd9vXlRg7rqD8WHEIphM6QIzAAK_sQAC1MHYSMzfe2WShmgtPQQ",
+   "links": {},
+   "posts": {},
+   "sent": 1797077727.7544925,
+   "slot": null,
+   "state": "manual",
+   "text": "#ad @fullyhoodrich why having good credit is so important #hoodrich #credit #funding",
+   "who": "kick:fullyhoodrich"
   }
  },
  "msgs": {
@@ -263,14 +299,42 @@
    ],
    "tg_ok": false,
    "who": "kick:fullyhoodrich"
+  },
+  "1480": {
+   "base": "#1 · 29:43 · 34 сек\n«manage like your escalations if like a client reaches out to you and they have a complaint the ai is gonna reach out to them message them in your voice like bro it's gonna be some next level shit the automations everything like everything is gonna be smooth if you wanna start your credit repair busi»\nсоветы по созданию бизнеса на кредитах\nhttps://kick.com/fullyhoodrich/videos/01a257e3-9f68-7a19-8f74-c6f649efbc64\n✍️ #ad @fullyhoodrich how to keep overhead low when starting your business #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
+  "1481": {
+   "base": "#2 · 5:32 · 38 сек\n«there's tiers to credit like for example if you want to get a vehicle you got credit for auto loan it's called your auto loan credit your auto loan score so yeah they're going to look at your auto loan score for let's say for example if they check an experian in that case they're going to look for y»\nкак получить одобрение на автокредит\nhttps://kick.com/fullyhoodrich/videos/01a257e3-9f68-7a19-8f74-c6f649efbc64\n✍️ #ad @fullyhoodrich what banks look at when approving your first car loan #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
+  },
+  "1516": {
+   "base": "#2 · 6:48 · 27 сек\n«bmc mm -hmm i'm taking the offers but yeah like i said i wanted to get you on the stream yendamos to talk shit yes sir also i told you i'm gonna get your credit right too yeah we're gonna do that too i'm gonna get his credit right for free chad we're gonna get chino right that way he can have good c»\nсовет по исправлению кредитной истории\nhttps://kick.com/fullyhoodrich/videos/01a262ac-cac8-725c-953b-983ba4b80884\n✍️ #ad @fullyhoodrich why having good credit is so important #hoodrich #credit #funding",
+   "done": {
+    "post": "manual"
+   },
+   "notes": [
+    "✅ отдал тебе выложить руками (нет ключа Buffer)"
+   ],
+   "tg_ok": false,
+   "who": "kick:fullyhoodrich"
   }
  },
  "offset": 0,
- "press": [
-  "1480",
-  "1481",
-  "1516"
- ],
  "slots": {
   "own": []
  }
