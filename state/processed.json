@@ -738,6 +738,23 @@
    "hits": 14,
    "how": "рамка вебки"
   },
+  "kick:kill4pill": {
+   "box": [
+    0.7583,
+    0.7593,
+    0.1167,
+    0.2407
+   ],
+   "face": [
+    0.769,
+    0.7572,
+    0.0533,
+    0.1256
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
+  },
   "kick:kirpich-7": {
    "box": [
     0.0,
@@ -908,6 +925,23 @@
    "hits": 16,
    "how": "вокруг лица"
   },
+  "kick:venom1994x": {
+   "box": [
+    0.8042,
+    0.3889,
+    0.1958,
+    0.263
+   ],
+   "face": [
+    0.8553,
+    0.386,
+    0.0572,
+    0.132
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
+  },
   "kick:zibert1715": {
    "box": [
     0.0,
@@ -977,6 +1011,7 @@
   "kick:hipatty": "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05",
   "kick:jerzykoficjalny": "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a",
   "kick:kaopej": "kick:kaopej/01a25045-32d0-78fc-9a63-cb1edc63d391",
+  "kick:kill4pill": "kick:kill4pill/01a26574-89d0-7f4c-87d3-6a3510792fa1",
   "kick:kirpich-7": "kick:kirpich-7/01a25185-9270-7bae-b7b8-d55bfc48179a",
   "kick:krillsmg": "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2",
   "kick:makito": "kick:makito/01a25f21-4690-703b-a195-e2d59fa90885",
@@ -989,6 +1024,8 @@
   "kick:richi-king": "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75",
   "kick:szukamkasyyt": "kick:szukamkasyyt/01a24526-f618-7444-b4f3-0f469759d0d9",
   "kick:valerapm": "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5",
+  "kick:venom1994x": "kick:venom1994x/01a2653c-cc48-79ac-89a7-8401e7a5f708",
+  "kick:viniplay": "kick:viniplay/01a26686-b168-7627-b1b7-6857ee5ecb09",
   "kick:wankos": "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b",
   "kick:xn0rth": "kick:xn0rth/01a2415c-9fd8-7ef7-9dc6-0c6fcb3a8d51",
   "kick:yom1s": "kick:yom1s/01a241cd-e3f0-7301-8d70-86aeb3dabacb",
@@ -996,7 +1033,7 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.6-flash",
+ "gemini_ok": "gemini-3.5-flash",
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
@@ -1021,6 +1058,7 @@
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
   "kick:goodchaostv/01a25eb1-3710-70be-bce1-51cfc5c85ca6": "kick:goodchaostv",
   "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": "kick:jerzykoficjalny",
+  "kick:kill4pill/01a26574-89d0-7f4c-87d3-6a3510792fa1": "kick:kill4pill",
   "kick:krillsmg/01a2474e-1408-7c29-ad11-72888cc2fcf2": "kick:krillsmg",
   "kick:makito/01a25f21-4690-703b-a195-e2d59fa90885": "kick:makito",
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
@@ -1031,6 +1069,8 @@
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
   "kick:szukamkasyyt/01a24526-f618-7444-b4f3-0f469759d0d9": "kick:szukamkasyyt",
   "kick:szukamkasyyt/01a245c1-de58-7c42-93b0-9100b91431a8": "kick:szukamkasyyt",
+  "kick:venom1994x/01a2653c-cc48-79ac-89a7-8401e7a5f708": "kick:venom1994x",
+  "kick:viniplay/01a26686-b168-7627-b1b7-6857ee5ecb09": "kick:viniplay",
   "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b": "kick:wankos"
  },
  "redo": [],
@@ -1346,6 +1386,13 @@
    "status": "done",
    "title": "PRZEDŁUŻANY | To będzie normalny stream xd"
   },
+  "kick:kill4pill/01a26574-89d0-7f4c-87d3-6a3510792fa1": {
+   "at": "2026-12-12 11:30",
+   "channel": "kick:kill4pill",
+   "clips": 3,
+   "status": "done",
+   "title": "🪽 ТРИФОРСНУЮ БРАТВУ ДРАЙВБАЙНУЛИ НА ВХОДЕ | https://kill4pill.ru"
+  },
   "kick:kirpich-7/01a25185-9270-7bae-b7b8-d55bfc48179a": {
    "at": "2026-12-08 11:52",
    "channel": "kick:kirpich-7",
@@ -1446,6 +1493,20 @@
    "clips": 4,
    "status": "done",
    "title": "ЗВОНИМ МОШЕННИКАМ 🐰 ЗАЮШАМ — #998"
+  },
+  "kick:venom1994x/01a2653c-cc48-79ac-89a7-8401e7a5f708": {
+   "at": "2026-12-12 12:10",
+   "channel": "kick:venom1994x",
+   "clips": 4,
+   "status": "done",
+   "title": "Grand Theft Auto VI"
+  },
+  "kick:viniplay/01a26686-b168-7627-b1b7-6857ee5ecb09": {
+   "at": "2026-12-12 11:48",
+   "channel": "kick:viniplay",
+   "clips": 4,
+   "status": "done",
+   "title": "GTA 6 - TRICKI W NAPADACH, NAGRYWAM I SZUKAM :D"
   },
   "kick:wankos/01a23ca4-e040-71df-ac64-34c6e452d64b": {
    "at": "2026-12-04 12:42",
