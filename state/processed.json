@@ -874,6 +874,23 @@
    "hits": 11,
    "how": "рамка вебки"
   },
+  "kick:niemiec216": {
+   "box": [
+    0.7146,
+    0.0148,
+    0.2729,
+    0.3333
+   ],
+   "face": [
+    0.8477,
+    0.1419,
+    0.0306,
+    0.0743
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
+  },
   "kick:oops-games": {
    "box": [
     0.7583,
@@ -1055,7 +1072,7 @@
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:melapustelnik": "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4",
-  "kick:niemiec216": "kick:niemiec216/01a26b9e-ffc0-763f-b951-b258c41524ce",
+  "kick:niemiec216": "kick:niemiec216/01a270fa-d340-7a59-a581-22adaa00fc65",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "kick:pustun41k": "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709",
@@ -1107,6 +1124,7 @@
   "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261": "kick:masle1",
   "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4": "kick:melapustelnik",
   "kick:niemiec216/01a26b9e-ffc0-763f-b951-b258c41524ce": "kick:niemiec216",
+  "kick:niemiec216/01a270fa-d340-7a59-a581-22adaa00fc65": "kick:niemiec216",
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
   "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga",
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
@@ -1519,6 +1537,13 @@
    "clips": 0,
    "status": "done",
    "title": "START AdrenalinaRP OG!"
+  },
+  "kick:niemiec216/01a270fa-d340-7a59-a581-22adaa00fc65": {
+   "at": "2026-12-13 22:52",
+   "channel": "kick:niemiec216",
+   "clips": 4,
+   "status": "done",
+   "title": "AdrenalinaRP OG EDYCJA GRAMY!"
   },
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
    "at": "2026-12-02 02:03",
