@@ -471,8 +471,10 @@ Say what fills the picture{outside}:
 - "wallpaper": a still or looping stream background, a "starting soon" or "be right back" scene, an empty desktop:
   nothing happens there;
 - "foreign": footage the streamer only watches: a YouTube video, TikTok, a TV show, a film, news, someone else's
-  stream or clip — edited footage of other people who are not with him live.
-Reply with JSON only: {{"clips": [{{"n": 1, "main": "game|camera|wallpaper|foreign", "why": "<3-6 words>"}}]}}"""
+  stream or clip — edited footage of other people who are not with him live;
+- "strangers": a random video chat (chat roulette, OmeTV, Omegle-like sites with Next / Stop buttons): strangers
+  he meets on camera and skips through — not a guest or a friend he called.
+Reply with JSON only: {{"clips": [{{"n": 1, "main": "game|camera|wallpaper|foreign|strangers", "why": "<3-6 words>"}}]}}"""
 
 
 def look(cfg, clips, cam_marked=False):
@@ -494,7 +496,7 @@ def look(cfg, clips, cam_marked=False):
     for it in items if isinstance(items, list) else []:
         try:
             main = str(it.get("main") or "").strip().lower()
-            if main in ("game", "camera", "wallpaper", "foreign"):
+            if main in ("game", "camera", "wallpaper", "foreign", "strangers"):
                 res[int(it.get("n"))] = (main, str(it.get("why") or "")[:60])
         except (TypeError, ValueError, AttributeError):
             continue

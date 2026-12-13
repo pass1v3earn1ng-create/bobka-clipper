@@ -441,22 +441,25 @@ def process(src, raw_path, comments, cfg, tg, st, outdir, workdir):
     src_w, src_h = video_size(first[0]["piece"])
     seen = {}
     # a demo: footage he only watches is not his stream to sell. Not for campaigns: Hoodrich airs his own
-    # edited vlogs on stream (several rooms in one clip) — the model would call that someone else's video
+    # edited vlogs on stream (several rooms in one clip) — the model would call that someone else's video.
+    # Chat roulette is out too: strangers who never agreed to be clipped, teenagers among them
+    # (dosiaczux 13.12: «ile masz lat? szesnaście»)
     if cfg.get("demo"):
         seen = looks(cfg, first, cam, workdir)
-        gone = [c for c in first if (seen.get(c["id"]) or ("",))[0] == "foreign"]
+        what = {"foreign": "чужое видео", "strangers": "чат-рулетка с незнакомыми"}
+        gone = [c for c in first if (seen.get(c["id"]) or ("",))[0] in what]
         for c in gone:
-            log(f"  {hms(c['start'])}: на экране чужое видео ({seen[c['id']][1]}) — не беру")
+            log(f"  {hms(c['start'])}: на экране {what[seen[c['id']][0]]} ({seen[c['id']][1]}) — не беру")
             piece = c.get("piece")
             if piece and isinstance(src, TwitchSource) and os.path.exists(piece):
                 os.remove(piece)
         if gone:
             chosen = [c for c in chosen if c not in gone]
             first = [c for c in first if c not in gone]
-            log(f"клипов будет: {len(chosen)} (без чужого видео)")
+            log(f"клипов будет: {len(chosen)} (без чужого видео и чат-рулетки)")
         if not chosen:
             _safe("сообщение", lambda: tg.text(cfg.get("label", "") + f"«{src.title}»: в годных моментах на экране "
-                                               "чужое видео — такое не режу 🤷"))
+                                               "чужое видео или чат-рулетка — такое не режу 🤷"))
             return []
     overlay = os.path.join(ROOT, cfg.overlay) if cfg.get("overlay") else None
     if overlay and not os.path.exists(overlay):
