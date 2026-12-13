@@ -653,6 +653,23 @@
    "hits": 16,
    "how": "рамка вебки"
   },
+  "kick:desertodtv": {
+   "box": [
+    0.2062,
+    0.6889,
+    0.225,
+    0.3111
+   ],
+   "face": [
+    0.2873,
+    0.754,
+    0.0624,
+    0.1502
+   ],
+   "frames": 16,
+   "hits": 13,
+   "how": "рамка вебки"
+  },
   "kick:dziobaakk": {
    "box": [
     0.7646,
@@ -1022,6 +1039,8 @@
   "kick:askarick": "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35",
   "kick:bialkooo": "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe",
   "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
+  "kick:desertodtv": "kick:desertodtv/01a26aff-8788-79a0-8ee3-c257a7290deb",
+  "kick:dosiaczux": "kick:dosiaczux/01a26b02-5e18-7a17-b688-c0520a27f578",
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
   "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
@@ -1036,6 +1055,7 @@
   "kick:maryymme": "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09",
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:melapustelnik": "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4",
+  "kick:niemiec216": "kick:niemiec216/01a26b9e-ffc0-763f-b951-b258c41524ce",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "kick:pustun41k": "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709",
@@ -1051,7 +1071,7 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.8-flash",
+ "gemini_ok": "gemini-3.6-flash",
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
@@ -1060,6 +1080,8 @@
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": "kick:bialkooo",
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": "kick:borodatiyky",
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": "kick:borodatiyky",
+  "kick:desertodtv/01a26aff-8788-79a0-8ee3-c257a7290deb": "kick:desertodtv",
+  "kick:dosiaczux/01a26b02-5e18-7a17-b688-c0520a27f578": "kick:dosiaczux",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
   "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": "kick:edenitoo",
   "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8": "kick:edenitoo",
@@ -1084,6 +1106,7 @@
   "kick:maryymme/01a23825-8628-7c48-9435-f3b639c6aa09": "kick:maryymme",
   "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261": "kick:masle1",
   "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4": "kick:melapustelnik",
+  "kick:niemiec216/01a26b9e-ffc0-763f-b951-b258c41524ce": "kick:niemiec216",
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
   "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga",
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
@@ -1244,6 +1267,20 @@
    "clips": 0,
    "status": "done",
    "title": "!донат !сабка 💚 Жінка у Білого вдома!!!"
+  },
+  "kick:desertodtv/01a26aff-8788-79a0-8ee3-c257a7290deb": {
+   "at": "2026-12-13 11:20",
+   "channel": "kick:desertodtv",
+   "clips": 4,
+   "status": "done",
+   "title": "Игра не вызывает AUTISM - GTA VI #14"
+  },
+  "kick:dosiaczux/01a26b02-5e18-7a17-b688-c0520a27f578": {
+   "at": "2026-12-13 11:55",
+   "channel": "kick:dosiaczux",
+   "clips": 1,
+   "status": "done",
+   "title": "BUDUJEMY SANKI A POTEM DOMEK Z PIERNIKA ft. Kijek | #reklama"
   },
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": {
    "at": "2026-12-04 14:16",
@@ -1475,6 +1512,13 @@
    "clips": 4,
    "status": "done",
    "title": "GTA VI W KOŃCU OMG!🌴 60 FPS NOWAY💜"
+  },
+  "kick:niemiec216/01a26b9e-ffc0-763f-b951-b258c41524ce": {
+   "at": "2026-12-13 11:37",
+   "channel": "kick:niemiec216",
+   "clips": 0,
+   "status": "done",
+   "title": "START AdrenalinaRP OG!"
   },
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
    "at": "2026-12-02 02:03",
