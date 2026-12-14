@@ -639,18 +639,18 @@
   "kick:bonak": {
    "box": [
     0.0,
-    0.5977,
-    0.4023,
-    0.4023
+    0.0,
+    1.0,
+    1.0
    ],
    "face": [
-    0.0509,
-    0.8291,
-    0.051,
-    0.1183
+    0.2668,
+    0.2446,
+    0.3142,
+    0.7464
    ],
    "frames": 16,
-   "hits": 12,
+   "hits": 6,
    "how": "вокруг лица"
   },
   "kick:borodatiyky": {
@@ -1106,7 +1106,7 @@
   "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
   "kick:askarick": "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35",
   "kick:bialkooo": "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe",
-  "kick:bonak": "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f",
+  "kick:bonak": "kick:bonak/01a269f8-0a68-73f7-b9a4-ae02bd9aa456",
   "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
   "kick:desertodtv": "kick:desertodtv/01a26aff-8788-79a0-8ee3-c257a7290deb",
   "kick:dosiaczux": "kick:dosiaczux/01a26b02-5e18-7a17-b688-c0520a27f578",
@@ -1149,6 +1149,7 @@
   "kick:askarick/01a26b97-33a8-7de3-9291-710c64eeadae": "kick:askarick",
   "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35": "kick:askarick",
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": "kick:bialkooo",
+  "kick:bonak/01a269f8-0a68-73f7-b9a4-ae02bd9aa456": "kick:bonak",
   "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f": "kick:bonak",
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": "kick:borodatiyky",
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": "kick:borodatiyky",
@@ -1328,6 +1329,13 @@
    "clips": 4,
    "status": "done",
    "title": "TRASKA DO BIAŁEGOSTOKU | PRZEDŁUŻANY DZIEŃ 12 #REKLAMA !casehug KOD: BIALKOOO"
+  },
+  "kick:bonak/01a269f8-0a68-73f7-b9a4-ae02bd9aa456": {
+   "at": "2026-12-14 13:10",
+   "channel": "kick:bonak",
+   "clips": 3,
+   "status": "done",
+   "title": "[232] Kodowanie rąk nie brudzi !tts"
   },
   "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f": {
    "at": "2026-12-14 11:59",
