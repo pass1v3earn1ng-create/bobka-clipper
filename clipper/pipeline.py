@@ -303,8 +303,11 @@ def pick_moments(raw, comments, cfg):
         lang = text.lang_name(" ".join(text.window_text(c["segs"], *c["win"]) for c in cands[:25]),
                               cfg.get("language"))
         log(f"демо: заголовки {lang}")
-        # one language for the whole sample, even where the streamer switches languages mid-stream
-        cfg["hook_lang"] = f"{lang} (every title in this one language, even where the streamer speaks another)"
+        # one language for the whole sample, even where the streamer switches languages mid-stream;
+        # with its own letters: dynksxmonster 14.12 got «plan ucieczki nie wypalil», «jak stracic 10 kola w sekunde»
+        cfg["hook_lang"] = (f"{lang}, spelled correctly with all of the language's own letters and accents, never "
+                            "plain Latin in their place (every title in this one language, even where the streamer "
+                            "speaks another)")
     sig = np.array([c["signal"] for c in cands], np.float32)
     ts = np.array([c["tscore"] for c in cands], np.float32)
     zs = (sig - sig.mean()) / (sig.std() + 1e-6)
