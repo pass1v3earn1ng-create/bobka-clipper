@@ -636,6 +636,23 @@
    "hits": 12,
    "how": "вокруг лица"
   },
+  "kick:bonak": {
+   "box": [
+    0.0,
+    0.5977,
+    0.4023,
+    0.4023
+   ],
+   "face": [
+    0.0509,
+    0.8291,
+    0.051,
+    0.1183
+   ],
+   "frames": 16,
+   "hits": 12,
+   "how": "вокруг лица"
+  },
   "kick:borodatiyky": {
    "box": [
     0.675,
@@ -670,6 +687,23 @@
    "hits": 13,
    "how": "рамка вебки"
   },
+  "kick:dynksxmonster": {
+   "box": [
+    0.1333,
+    0.7111,
+    0.1875,
+    0.2889
+   ],
+   "face": [
+    0.1737,
+    0.7102,
+    0.053,
+    0.1201
+   ],
+   "frames": 16,
+   "hits": 15,
+   "how": "рамка вебки"
+  },
   "kick:dziobaakk": {
    "box": [
     0.7646,
@@ -686,6 +720,23 @@
    "frames": 10,
    "hits": 10,
    "how": "рамка вебки"
+  },
+  "kick:ewwfoad": {
+   "box": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "face": [
+    0.4585,
+    0.1535,
+    0.1493,
+    0.3349
+   ],
+   "frames": 16,
+   "hits": 10,
+   "how": "вокруг лица"
   },
   "kick:frecia254": {
    "box": [
@@ -1055,11 +1106,14 @@
   "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
   "kick:askarick": "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35",
   "kick:bialkooo": "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe",
+  "kick:bonak": "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f",
   "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
   "kick:desertodtv": "kick:desertodtv/01a26aff-8788-79a0-8ee3-c257a7290deb",
   "kick:dosiaczux": "kick:dosiaczux/01a26b02-5e18-7a17-b688-c0520a27f578",
+  "kick:dynksxmonster": "kick:dynksxmonster/01a27063-d6e8-7e13-88d0-9e943c06394a",
   "kick:dziobaakk": "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c",
   "kick:edenitoo": "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8",
+  "kick:ewwfoad": "kick:ewwfoad/01a2705d-b880-7c2a-8150-9c8989df0c7e",
   "kick:frecia254": "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76",
   "kick:goodchaostv": "kick:goodchaostv/01a25eb1-3710-70be-bce1-51cfc5c85ca6",
   "kick:hipatty": "kick:hipatty/01a24bcb-6a80-7bf7-be00-963c61077d05",
@@ -1088,20 +1142,23 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.6-flash",
+ "gemini_ok": "gemini-3.7-flash",
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
   "kick:askarick/01a26b97-33a8-7de3-9291-710c64eeadae": "kick:askarick",
   "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35": "kick:askarick",
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": "kick:bialkooo",
+  "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f": "kick:bonak",
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": "kick:borodatiyky",
   "kick:borodatiyky/01a256e3-a040-7233-a486-5136b46b6eee": "kick:borodatiyky",
   "kick:desertodtv/01a26aff-8788-79a0-8ee3-c257a7290deb": "kick:desertodtv",
   "kick:dosiaczux/01a26b02-5e18-7a17-b688-c0520a27f578": "kick:dosiaczux",
+  "kick:dynksxmonster/01a27063-d6e8-7e13-88d0-9e943c06394a": "kick:dynksxmonster",
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": "kick:dziobaakk",
   "kick:edenitoo/01a23800-75e0-7559-afeb-9ea72cbcc255": "kick:edenitoo",
   "kick:edenitoo/01a23cb7-f6f8-7498-9589-da8901168cf8": "kick:edenitoo",
+  "kick:ewwfoad/01a2705d-b880-7c2a-8150-9c8989df0c7e": "kick:ewwfoad",
   "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76": "kick:frecia254",
   "kick:fullyhoodrich/01a1a457-dcc0-7f17-b497-26167b98352b": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a1a971-1190-7578-bf68-2ac6192af111": "kick:fullyhoodrich",
@@ -1272,6 +1329,13 @@
    "status": "done",
    "title": "TRASKA DO BIAŁEGOSTOKU | PRZEDŁUŻANY DZIEŃ 12 #REKLAMA !casehug KOD: BIALKOOO"
   },
+  "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f": {
+   "at": "2026-12-14 11:59",
+   "channel": "kick:bonak",
+   "clips": 0,
+   "status": "done",
+   "title": "[233] Zapraszam do puchy !tts"
+  },
   "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d": {
    "at": "2026-12-09 12:35",
    "channel": "kick:borodatiyky",
@@ -1300,6 +1364,13 @@
    "status": "done",
    "title": "BUDUJEMY SANKI A POTEM DOMEK Z PIERNIKA ft. Kijek | #reklama"
   },
+  "kick:dynksxmonster/01a27063-d6e8-7e13-88d0-9e943c06394a": {
+   "at": "2026-12-14 11:25",
+   "channel": "kick:dynksxmonster",
+   "clips": 4,
+   "status": "done",
+   "title": "GTA VI – SZUKAM SPOSOBU NA ZAROBEK BEZ PRZYPAŁU! #16"
+  },
   "kick:dziobaakk/01a23b81-18f0-7c06-b65e-cb7d484e301c": {
    "at": "2026-12-04 14:16",
    "channel": "kick:dziobaakk",
@@ -1320,6 +1391,13 @@
    "clips": 4,
    "status": "done",
    "title": "[Onbeat] PD POV NA CHWILE | NP LATER?"
+  },
+  "kick:ewwfoad/01a2705d-b880-7c2a-8150-9c8989df0c7e": {
+   "at": "2026-12-14 12:25",
+   "channel": "kick:ewwfoad",
+   "clips": 4,
+   "status": "done",
+   "title": "Прямая трансляция ewwfoad"
   },
   "kick:frecia254/01a24764-10f0-70bf-b65c-5aa1eb4d5e76": {
    "at": "2026-12-06 11:20",
