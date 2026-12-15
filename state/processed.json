@@ -671,6 +671,23 @@
    "hits": 12,
    "how": "вокруг лица"
   },
+  "kick:besi523": {
+   "box": [
+    0.7521,
+    0.037,
+    0.2479,
+    0.2815
+   ],
+   "face": [
+    0.86,
+    0.1368,
+    0.0263,
+    0.0611
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
+  },
   "kick:bonak": {
    "box": [
     0.0,
@@ -977,6 +994,23 @@
    "hits": 16,
    "how": "рамка вебки"
   },
+  "kick:nik-danet": {
+   "box": [
+    0.0,
+    0.2852,
+    0.2146,
+    0.3074
+   ],
+   "face": [
+    0.0793,
+    0.3814,
+    0.0445,
+    0.1045
+   ],
+   "frames": 16,
+   "hits": 16,
+   "how": "рамка вебки"
+  },
   "kick:oops-games": {
    "box": [
     0.7583,
@@ -1026,6 +1060,23 @@
    ],
    "frames": 16,
    "hits": 16,
+   "how": "рамка вебки"
+  },
+  "kick:squiddc": {
+   "box": [
+    0.0,
+    0.1963,
+    0.2583,
+    0.5593
+   ],
+   "face": [
+    0.1654,
+    0.2917,
+    0.0436,
+    0.1107
+   ],
+   "frames": 16,
+   "hits": 15,
    "how": "рамка вебки"
   },
   "kick:szukamkasyyt": {
@@ -1140,6 +1191,7 @@
   "kick:ahapulco": "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376",
   "kick:andrii_karpov": "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307",
   "kick:askarick": "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35",
+  "kick:besi523": "kick:besi523/01a275a1-25e8-7da2-a5ac-c1f766fd5400",
   "kick:bialkooo": "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe",
   "kick:bonak": "kick:bonak/01a269f8-0a68-73f7-b9a4-ae02bd9aa456",
   "kick:borodatiyky": "kick:borodatiyky/01a24ae6-afd0-7635-8477-e7d906aa454d",
@@ -1162,10 +1214,12 @@
   "kick:masle1": "kick:masle1/01a23cf4-9e50-7ea0-879a-b8ba20046261",
   "kick:melapustelnik": "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4",
   "kick:niemiec216": "kick:niemiec216/01a270fa-d340-7a59-a581-22adaa00fc65",
+  "kick:nik-danet": "kick:nik-danet/01a26634-5f30-7b0c-b5bd-e9f6adbe628b",
   "kick:oops-games": "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299",
   "kick:plagaplaga": "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6",
   "kick:pustun41k": "kick:pustun41k/01a24c9b-9390-7468-93ea-2f339babe709",
   "kick:richi-king": "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75",
+  "kick:squiddc": "kick:squiddc/01a2755b-6e40-7250-8117-219f5cc9ce20",
   "kick:szukamkasyyt": "kick:szukamkasyyt/01a24526-f618-7444-b4f3-0f469759d0d9",
   "kick:valerapm": "kick:valerapm/01a24250-6a00-78e3-8d96-73eb9d765af5",
   "kick:venom1994x": "kick:venom1994x/01a2653c-cc48-79ac-89a7-8401e7a5f708",
@@ -1183,6 +1237,7 @@
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
   "kick:askarick/01a26b97-33a8-7de3-9291-710c64eeadae": "kick:askarick",
   "kick:askarick/01a26c51-b5c0-7f92-9a4a-24d26dac5a35": "kick:askarick",
+  "kick:besi523/01a275a1-25e8-7da2-a5ac-c1f766fd5400": "kick:besi523",
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": "kick:bialkooo",
   "kick:bonak/01a269f8-0a68-73f7-b9a4-ae02bd9aa456": "kick:bonak",
   "kick:bonak/01a2700a-b680-7032-8a0e-d218e0ff3e0f": "kick:bonak",
@@ -1219,9 +1274,11 @@
   "kick:melapustelnik/01a25c1b-c6f0-7f61-91c5-9d9b9e4e68c4": "kick:melapustelnik",
   "kick:niemiec216/01a26b9e-ffc0-763f-b951-b258c41524ce": "kick:niemiec216",
   "kick:niemiec216/01a270fa-d340-7a59-a581-22adaa00fc65": "kick:niemiec216",
+  "kick:nik-danet/01a26634-5f30-7b0c-b5bd-e9f6adbe628b": "kick:nik-danet",
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": "kick:oops-games",
   "kick:plagaplaga/01a237e8-3ea8-7b3e-8482-9564ddf4b3b6": "kick:plagaplaga",
   "kick:richi-king/01a23f5f-c250-751f-8bdf-97c3879e7a75": "kick:richi-king",
+  "kick:squiddc/01a2755b-6e40-7250-8117-219f5cc9ce20": "kick:squiddc",
   "kick:szukamkasyyt/01a24526-f618-7444-b4f3-0f469759d0d9": "kick:szukamkasyyt",
   "kick:szukamkasyyt/01a245c1-de58-7c42-93b0-9100b91431a8": "kick:szukamkasyyt",
   "kick:venom1994x/01a2653c-cc48-79ac-89a7-8401e7a5f708": "kick:venom1994x",
@@ -1358,6 +1415,13 @@
    "clips": 2,
    "status": "done",
    "title": "Казахский Маргинал стримит"
+  },
+  "kick:besi523/01a275a1-25e8-7da2-a5ac-c1f766fd5400": {
+   "at": "2026-12-15 11:23",
+   "channel": "kick:besi523",
+   "clips": 4,
+   "status": "done",
+   "title": "Start 77 5.0 XD | Nowy start"
   },
   "kick:bialkooo/01a24cbc-2b50-7b18-8477-e8eb6cc3affe": {
    "at": "2026-12-10 11:48",
@@ -1674,6 +1738,13 @@
    "status": "done",
    "title": "AdrenalinaRP OG EDYCJA GRAMY!"
   },
+  "kick:nik-danet/01a26634-5f30-7b0c-b5bd-e9f6adbe628b": {
+   "at": "2026-12-15 11:55",
+   "channel": "kick:nik-danet",
+   "clips": 4,
+   "status": "done",
+   "title": "ИЩЕМ ТАЧКИ в GTA 6"
+  },
   "kick:oops-games/01a22e35-e248-74cc-b846-58e20e83b299": {
    "at": "2026-12-02 02:03",
    "attempts": 1,
@@ -1704,6 +1775,13 @@
    "clips": 4,
    "status": "done",
    "title": "GTA 6 ПРОХОДИМ НА 99999%"
+  },
+  "kick:squiddc/01a2755b-6e40-7250-8117-219f5cc9ce20": {
+   "at": "2026-12-15 12:20",
+   "channel": "kick:squiddc",
+   "clips": 4,
+   "status": "done",
+   "title": "Становлюсь популярным день 23"
   },
   "kick:szukamkasyyt/01a24526-f618-7444-b4f3-0f469759d0d9": {
    "at": "2026-12-06 11:45",
