@@ -54,6 +54,7 @@ def _post_json(url, body):
 # gives titles and times but no longer the playlist; the player asks for it by POST.
 
 _CID = {}
+_CHANNEL = {}   # the channel's own answer, kept from that same request: his links for the scout
 
 
 def creator_id(slug):
@@ -63,7 +64,26 @@ def creator_id(slug):
         if not cid:
             raise RuntimeError(f"Kick не знает канал {slug}")
         _CID[slug] = cid
+        _CHANNEL[slug] = js
     return _CID[slug]
+
+
+SOCIAL_URLS = {"instagram": "https://instagram.com/{}", "tiktok": "https://tiktok.com/@{}",
+               "youtube": "https://youtube.com/{}", "discord": "https://discord.gg/{}",
+               "twitter": "https://x.com/{}", "facebook": "https://facebook.com/{}"}
+
+
+def socials(slug):
+    """His links from the channel's About tab (instagram, discord…), out of the answer creator_id already got:
+    no extra request. Where to write him with a demo; {} when Kick gave none."""
+    js = _CHANNEL.get(slug)
+    user = js.get("user") if isinstance(js, dict) else None
+    out = {}
+    for k, pat in SOCIAL_URLS.items():
+        v = str((user or {}).get(k) or "").strip() if isinstance(user, dict) else ""
+        if v:
+            out[k] = v if v.lower().startswith("http") else pat.format(v.lstrip("@"))
+    return out
 
 
 def web_videos(slug):

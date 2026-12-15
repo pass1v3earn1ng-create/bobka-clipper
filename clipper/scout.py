@@ -136,6 +136,10 @@ def kick_enrich(lead):
         lead["last_vod"] = time.strftime("%Y-%m-%d", time.gmtime(start)) if start else ""
     lead["gamble"] = (any(w in c for c in cats for w in NOT_FOR_US)
                       or any(_gamble_in(t) for t in titles))
+    try:   # where to send him the demo: his instagram / discord from the About tab (Twitch leads have them already)
+        lead["socials"] = kick.socials(lead["login"]) or lead.get("socials") or {}
+    except Exception:
+        pass
     return lead
 
 
