@@ -156,7 +156,12 @@ GAMBLE_TITLE = ("казино", "casino", "лудоман", "stake", "стейк
                 "superbet", "betclic", "lvbet", "betfan", "totalbet", "bukmacher", "букмекер",
                 # kirpichtv 11.12: «105k dep ЛОВИМ МАКСВИН» passed as clean — slots slang
                 "максвин", "maxwin", "додеп", "додэп", "бонусбай", "бонус бай",
-                "bonus buy", "bonusbuy", "депаю", "депнул", "депаем")
+                "bonus buy", "bonusbuy", "депаю", "депнул", "депаем",
+                # 14.12: decoyjke «Розыгрыши бонусок + микролудка», kalashburmaldash228 — «лудка», «бурмалда» are casino slang
+                "лудк", "бурмалд", "burmald", "бонуск")
+# casino in the channel name itself (sweet-casino 12.12, kalashburmaldash228 14.12): only unmistakable words here,
+# a nickname is too short for the slang above
+GAMBLE_LOGIN = ("casino", "kazino", "burmald", "slots", "ludoman")
 # short slang only as a whole word: «dep» / «деп» (deposit) — not inside «depresja», «депутат»; «max win», not «max winter»
 GAMBLE_WORD_RE = re.compile(r"(?<![a-zа-яё])(dep|деп|дэп|max win|макс вин)(?![a-zа-яё])")
 
@@ -181,14 +186,19 @@ def gamble_word(titles):
 # watching TV, films, anime: the footage on such clips belongs to someone else (juli_storm 04.12: a TV show)
 WATCHING = ("дивимось", "дивимося", "смотрим", "oglądamy", "фильм", "фільм", "сериал", "серіал", "аниме",
             "аніме", "анімезал", "шоу", "кохання на виживання", "реакция на", "реакція на", "watchparty",
-            "watch party")
+            "watch party",
+            # 14.12: top4uuuk «ТОХА СМОТРИТ ДЕТЕКТОР ЛЖИ» — one person watching is a watch-along too
+            # (not «смотрю»: zadrot100lvl «СМОТРЮ ВПЕРВЫЕ … ПРОХОЖДЕНИЕ SILENT HILL 2» plays the game himself)
+            "смотрит")
 
 
 def _fits(x):
     """No gambling streams (her rule), no 24/7 reruns, no watch-alongs."""
     game, title = x.get("game", "").lower(), x.get("title", "").lower()
+    login = str(x.get("login") or "").lower()
     return (not any(w in game for w in NOT_FOR_US) and not any(w in title for w in RERUN)
-            and not _gamble_in(title) and not any(w in title for w in WATCHING))
+            and not _gamble_in(title) and not any(w in login for w in GAMBLE_LOGIN)
+            and not any(w in title for w in WATCHING))
 
 
 def _thumb(it):
