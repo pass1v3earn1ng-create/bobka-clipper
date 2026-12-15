@@ -466,12 +466,14 @@ LOOK_SYS = """You check moments picked from someone else's live stream before th
 For every clip you get a few frames from the stream at that moment, in order.{cam}
 Say what fills the picture{outside}:
 - "game": a video game the streamer plays;
-- "camera": the streamer's own camera: talking to the camera, his room, IRL outside, cooking, a guest next to him
-  or live on a call;
+- "camera": the streamer's own camera: talking to the camera, his room, IRL outside filmed live by him, cooking,
+  a guest next to him or live on a call;
 - "wallpaper": a still or looping stream background, a "starting soon" or "be right back" scene, an empty desktop:
   nothing happens there;
 - "foreign": footage the streamer only watches: a YouTube video, TikTok, a TV show, a film, news, someone else's
-  stream or clip — edited footage of other people who are not with him live;
+  stream or clip — edited footage of other people who are not with him live. Signs of it: the streamer's own face
+  laid over the footage see-through (semi-transparent), a recording stamp burnt into the picture (a phone model
+  and a date, "Shot on ..."), a video player's play button and timeline;
 - "strangers": a random video chat (chat roulette, OmeTV, Omegle-like sites with Next / Stop buttons): strangers
   he meets on camera and skips through — not a guest or a friend he called.
 Reply with JSON only: {{"clips": [{{"n": 1, "main": "game|camera|wallpaper|foreign|strangers", "why": "<3-6 words>"}}]}}"""
