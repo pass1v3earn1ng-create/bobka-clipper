@@ -476,12 +476,18 @@ Say what fills the picture{outside}:
   and a date, "Shot on ..."), a video player's play button and timeline;
 - "strangers": a random video chat (chat roulette, OmeTV, Omegle-like sites with Next / Stop buttons): strangers
   he meets on camera and skips through — not a guest or a friend he called.
-Reply with JSON only: {{"clips": [{{"n": 1, "main": "game|camera|wallpaper|foreign|strangers", "why": "<3-6 words>"}}]}}"""
+Also say "private": true when a frame shows other people's private data: an inbox of private messages or customer
+chats, client records or lists with people's names next to money amounts, credit scores, account or card numbers,
+phone numbers or home addresses. Game screens, the stream's own chat, public posts, ads and websites are not private.
+Reply with JSON only: {{"clips": [{{"n": 1, "main": "game|camera|wallpaper|foreign|strangers", "private": false, "why": "<3-6 words>"}}]}}"""
+
+LOOK_MAIN = ("game", "camera", "wallpaper", "foreign", "strangers")
 
 
 def look(cfg, clips, cam_marked=False):
     """Someone else's stream: what fills the picture in each clip (Gemini looks at its frames, image input is
-    free). clips: [[jpeg bytes, ...], ...]. Returns {clip number from 1: (main, why)}; None when the brain is out."""
+    free). clips: [[jpeg bytes, ...], ...]. Returns {clip number from 1: (main, why, private)} — main "" when the
+    model named none of LOOK_MAIN; None when the brain is out."""
     if provider(cfg) != "gemini" or not clips:
         return None
     imgs, lines = [], []
@@ -498,8 +504,9 @@ def look(cfg, clips, cam_marked=False):
     for it in items if isinstance(items, list) else []:
         try:
             main = str(it.get("main") or "").strip().lower()
-            if main in ("game", "camera", "wallpaper", "foreign", "strangers"):
-                res[int(it.get("n"))] = (main, str(it.get("why") or "")[:60])
+            private = it.get("private") is True or str(it.get("private")).strip().lower() == "true"
+            if main in LOOK_MAIN or private:
+                res[int(it.get("n"))] = (main if main in LOOK_MAIN else "", str(it.get("why") or "")[:60], private)
         except (TypeError, ValueError, AttributeError):
             continue
     return res
