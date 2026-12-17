@@ -549,6 +549,27 @@
    ],
    "key": "kick:fullyhoodrich:kick:fullyhoodrich/01a2775a-8a00-71fc-abe7-588c0cb98c94",
    "own": false
+  },
+  {
+   "at": 1797476719.8313706,
+   "clips": [
+    {
+     "brain": 8.5,
+     "caption": "#1 · 29:43 · 35 сек\n«manage your escalations if a client reaches out to you and they have a complaint the ai is gonna reach out to them message them in your voice like bruh it's gonna be some next level shit the automations everything everything is gonna be smooth if you wanna start your credit repair business right? an»\nкак автоматизировать бизнес по ремонту кредитов\nhttps://kick.com/fullyhoodrich/videos/a383cfb9-3bea-4c06-a381-ac1a1719de9f\n✍️ #ad @fullyhoodrich how to run a credit repair business without paying employees #hoodrich #credit",
+     "file_id": "BAACAgIAAxkDAAIGZWsjUZRvgnEkobSrExQnYrFqAlQoAAKHqgACP2ggScRlFdeqvT0GPQQ",
+     "mid": 1637,
+     "rank": 1
+    },
+    {
+     "brain": 8.5,
+     "caption": "#2 · 5:34 · 46 сек\n«there's tiers to credit like for example if you want to get a vehicle you got credit for auto loan it's called your auto loan credit your auto loan score so they're going to look at your auto loan score for let's say for example if they check an experian in that case they're going to look for your a»\nкак одобрить автокредит на trx\nhttps://kick.com/fullyhoodrich/videos/a383cfb9-3bea-4c06-a381-ac1a1719de9f\n✍️ #ad @fullyhoodrich what banks look at when you get approved for a truck #hoodrich #credit #funding",
+     "file_id": "BAACAgIAAxkDAAIGZmsjUb3o32eu_9JxOxGWifcZ0JfzAAKLqgACP2ggSUkoS9P1X5URPQQ",
+     "mid": 1638,
+     "rank": 2
+    }
+   ],
+   "key": "kick:fullyhoodrich:kick:fullyhoodrich/a383cfb9-3bea-4c06-a381-ac1a1719de9f",
+   "own": false
   }
  ],
  "cam": {
@@ -1231,7 +1252,7 @@
   "rpoxu": "2945421573",
   "v_vilsan": "2946436247"
  },
- "gemini_ok": "gemini-3.7-flash",
+ "gemini_ok": "gemini-3.8-flash",
  "kick_channel": {
   "kick:ahapulco/01a25367-9cc8-7de5-8ff2-e009595a7376": "kick:ahapulco",
   "kick:andrii_karpov/01a1ef97-f620-7049-97b7-e3c718fe7307": "kick:andrii_karpov",
@@ -1263,6 +1284,7 @@
   "kick:fullyhoodrich/01a262ac-cac8-725c-953b-983ba4b80884": "kick:fullyhoodrich",
   "kick:fullyhoodrich/01a2775a-8a00-71fc-abe7-588c0cb98c94": "kick:fullyhoodrich",
   "kick:fullyhoodrich/1a3719f4-7825-444f-868b-3611bbdec1e6": "kick:fullyhoodrich",
+  "kick:fullyhoodrich/a383cfb9-3bea-4c06-a381-ac1a1719de9f": "kick:fullyhoodrich",
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": "kick:fullyhoodrich",
   "kick:goodchaostv/01a25eb1-3710-70be-bce1-51cfc5c85ca6": "kick:goodchaostv",
   "kick:jerzykoficjalny/01a23b90-efa0-7cd2-8bb1-0868bc2b771a": "kick:jerzykoficjalny",
@@ -1626,12 +1648,25 @@
    "status": "skipped",
    "title": "get put on"
   },
+  "kick:fullyhoodrich/a383cfb9-3bea-4c06-a381-ac1a1719de9f": {
+   "at": "2026-12-17 03:06",
+   "channel": "kick:fullyhoodrich",
+   "clips": 2,
+   "status": "done",
+   "title": "get put on"
+  },
   "kick:fullyhoodrich/bb3204b4-9f46-4078-9f8e-d46f81e988dd": {
    "at": "2026-12-01 17:54",
    "channel": "kick:fullyhoodrich",
    "clips": 6,
    "note": "на Kick у записи больше нет видео",
    "status": "done",
+   "title": "get put on"
+  },
+  "kick:fullyhoodrich/be65677f-7ef2-47b1-9e8d-4cb0cd3ca2b8": {
+   "at": "2026-12-17 02:54",
+   "channel": "kick:fullyhoodrich",
+   "status": "skipped",
    "title": "get put on"
   },
   "kick:fullyhoodrich/f549fdf1-ecc6-4fac-9380-1766ecaf8bed": {
